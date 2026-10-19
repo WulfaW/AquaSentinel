@@ -1,0 +1,18 @@
+# Ekip rehberleri
+
+Türkiye'deki ekip için adım adım uygulama rehberleri. Yazılım ve dokümantasyon uzaktan (ABD) hazırlanır; donanım kurulumu, biyoloji ve testler laboratuvarda yapılır.
+
+| Rehber | Ne zaman | Kart gerekli mi? |
+|---|---|---|
+| [01 · Kart kurulumu ve uzaktan erişim](01-kart-kurulumu.md) | Kart gelince | Evet |
+| [02 · İlk test videoları](02-ilk-test-videolari.md) | **Hemen** | Hayır |
+
+Sıradaki rehberler: akış hücresinin baskısı ve sızdırmazlık testi, kablolama, temel (temiz su) ölçümleri, kirletici testleri, demo videosu çekimi.
+
+## Çalışma düzeni
+
+- **Görevler:** GitHub Issues. Her görevin bir sorumlusu olur; bitince Issue'ya not düşüp kapatın.
+- **Dosyalar:** Videolar, fotoğraflar ve ölçüm verileri ortak Drive klasörüne (GitHub'a değil). Kod ve dokümanlar GitHub'a.
+- **Saat farkı:** Türkiye, ABD Doğu saatinden 7 saat ileride (**1 Kasım'dan itibaren 8 saat**). ABD'de akşam gönderilen kod ve talimatlar Türkiye'de sabah hazır olur; sonuçlar ertesi sabah ABD'ye ulaşır.
+- **Fotoğraf çekin:** Kurulumun her aşamasını fotoğraflayın. Dokümantasyon jüri puanının büyük kısmını oluşturuyor ve bu fotoğraflar sonradan tekrar çekilemez.
+- **Güvenlik:** Laboratuvarda pompa, su ve elektrik bir arada kullanılacağı ve kimyasal testler yapılacağı için laboratuvar sorumlusundan önceden onay alın.

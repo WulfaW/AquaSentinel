@@ -1,0 +1,3 @@
+name: AquaSentinel
+icon: 🦐
+description: Daphnia-based water toxicity monitor. Vision on Linux, valve control and fail-safe on the MCU.
