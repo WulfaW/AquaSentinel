@@ -1,0 +1,135 @@
+# 03 · Kablolama ve bileşen testi
+
+**Amaç:** Vana, pompa, buzzer, buton ve sıcaklık sensörünü karta bağlamak ve her birini ayrı ayrı test etmek.
+
+**Süre:** Yaklaşık 3 saat · **Ön koşul:** [01 · Kart kurulumu](01-kart-kurulumu.md) tamamlandı (özellikle 5. bölümdeki 12 V VIN testi)
+
+Teknik ayrıntılar ve şema: [`hardware/wiring/README.md`](../../hardware/wiring/README.md)
+
+![Bağlantı şeması](../../hardware/wiring/schematic.svg)
+
+## Gerekenler
+
+- [ ] UNO Q, 12 V 3 A adaptör, vidalı DC jak
+- [ ] 2× D4184 MOSFET modülü, 2× 1N5819 diyot
+- [ ] Solenoid vana, peristaltik pompa
+- [ ] Aktif buzzer, BC337 (veya 2N2222) transistör, 1 kΩ direnç
+- [ ] 16 mm buton
+- [ ] Su geçirmez DS18B20, 4,7 kΩ direnç
+- [ ] 2× 10 kΩ direnç (pull-down)
+- [ ] Breadboard, jumper kablolar, 12 V hatları için kalın kablo (≥ 0,5 mm²)
+- [ ] Multimetre, küçük tornavida
+
+## Önce okuyun: güvenlik
+
+1. **Kablo takıp çıkarırken 12 V adaptör prizden çekili olsun.** Her seferinde.
+2. **Her adımdan sonra bağlantıyı şemayla karşılaştırın, sonra güç verin.**
+3. **İlk testler susuz yapılır.** Pompa ve vanadan su geçirmeden test edin; kısa süreli kuru çalışma zarar vermez.
+4. **12 V kabloları breadboard'a girmez.** 12 V yalnızca vidalı klemensler ve kalın kablo üzerinden gider. Breadboard yalnızca 3,3 V ve 5 V sinyaller içindir.
+5. **Diyot yönü önemli:** diyotun **çizgili ucu** her zaman **+12 V** tarafına gelir. Ters takılırsa MOSFET açıldığında kısa devre olur.
+6. **Her adımı fotoğraflayın.**
+
+## Pin haritası
+
+| Kart pini | Nereye | Ne yapar |
+|---|---|---|
+| **VIN** | DC jak + (12 V) | Kartın gücü |
+| **GND** | DC jak −, tüm GND'ler | Ortak toprak |
+| **5V** | Buzzer + | |
+| **3.3V** | DS18B20 kırmızı kablo, 4,7 kΩ | |
+| **D2** | DS18B20 sarı kablo | Sıcaklık |
+| **D4** | Buton (diğer bacağı GND) | Alarm sıfırlama |
+| **D5** | 1 numaralı MOSFET modülünün sinyal girişi | Vana |
+| **D6** | 2 numaralı MOSFET modülünün sinyal girişi | Pompa |
+| **D7** | 1 kΩ → transistör | Buzzer |
+
+**D0 ve D1'i kullanmayın.**
+
+> D4184 modüllerinin üzerindeki yazılar markaya göre değişir. Genellikle: güç girişi `DC+ DC−` (veya `VIN+ VIN−`), yük çıkışı `OUT+ OUT−`, sinyal girişi `PWM` (veya `TRIG`) ve `GND`. Modülünüzün fotoğrafını Issue'ya ekleyin; emin olamadığınız yerde birlikte bakalım.
+
+## Adım 0 · Test uygulamasını karta yükleyin
+
+Test uygulaması her parçayı ayrı ayrı çalıştırır ve sonucu yazar. Her kablolama adımından sonra yeniden çalıştırabilirsiniz; henüz bağlanmamış parçalar için "bulunamadı/basılmadı" yazması normaldir.
+
+**Kolay yol:** Doruk, Tailscale üzerinden uygulamayı uzaktan karta kurar ve çalıştırır. Siz yalnızca izler, sesleri dinlersiniz.
+
+**Kendiniz yapmak isterseniz** (repo bilgisayarınızda indirilmiş olmalı), repo klasöründe:
+
+```bash
+scp -r hardware/wiring/test-app arduino@aquasentinel.local:~/ArduinoApps/aquasentinel-hw-test
+```
+
+Sonra App Lab'da **AquaSentinel hardware test** uygulamasını açıp **Run**'a basın. Çıktılar App Lab'ın konsolunda görünür.
+
+> Bu uygulama henüz gerçek kartta denenmedi. Derleme veya çalıştırma hatası çıkarsa hata mesajını Issue'ya yapıştırın.
+
+## Adım 1 · 12 V güç dağıtımı
+
+1. DC jakın **+** vidasından üç kablo çıkar: kartın **VIN** pinine, 1 numaralı modülün **güç +** girişine, 2 numaralı modülün **güç +** girişine.
+2. DC jakın **−** vidasından üç kablo çıkar: kartın **GND** pinine, iki modülün **güç −** girişlerine.
+3. Bir vida klemensine birden fazla kablo giriyorsa uçları birlikte büküp sıkıca vidalayın; kablo çekince çıkmamalı.
+
+**Kontrol:** Adaptörü takın, kart açılmalı. Multimetreyle iki modülün güç girişlerinde de ≈ +12 V ölçün. Sonra adaptörü çekin.
+
+## Adım 2 · Vana (D5)
+
+1. Vananın iki kablosunu 1 numaralı modülün **OUT+** ve **OUT−** çıkışlarına bağlayın (vanada yön yok).
+2. Bir 1N5819 diyotu da aynı iki vidaya bağlayın: **çizgili uç OUT+**, diğer uç **OUT−**.
+3. Kartın **D5** pinini modülün **sinyal** girişine, kartın **GND**'sini modülün **sinyal GND**'sine bağlayın.
+4. Breadboard'da **D5** ile **GND** arasına **10 kΩ** direnç takın.
+
+**Test:** Test uygulamasının 4. adımında vana açılırken ve kapanırken "tık" sesi duyulmalı. Ses yoksa: modül LED'i yanıyor mu? Vana uçlarında 12 V ölçülüyor mu?
+
+## Adım 3 · Pompa (D6)
+
+1. Pompanın **+** kablosunu (genelde kırmızı) 2 numaralı modülün **OUT+**'ına, **−** kablosunu **OUT−**'ına bağlayın. Pompa ters yönde dönerse bu iki kabloyu yer değiştirin.
+2. İkinci 1N5819 diyotu: **çizgili uç OUT+**, diğer uç **OUT−**.
+3. **D6** → modülün sinyal girişi, **GND** → sinyal GND.
+4. **D6** ile **GND** arasına **10 kΩ**.
+
+**Test:** 5. adımda pompa 5 saniye dönmeli.
+
+## Adım 4 · Buzzer (D7)
+
+Transistörün düz yüzü size bakarken bacaklar soldan sağa: **BC337 → C, B, E** · **2N2222 (TO-92) → E, B, C**. Emin değilseniz paketin datasheet'ine bakın.
+
+1. Buzzer'ın **+** bacağını (uzun bacak veya + işareti) kartın **5V** pinine bağlayın.
+2. Buzzer'ın **−** bacağını transistörün **C** (collector) bacağına bağlayın.
+3. Transistörün **E** (emitter) bacağını **GND**'ye bağlayın.
+4. Kartın **D7** pinini **1 kΩ** direnç üzerinden transistörün **B** (base) bacağına bağlayın.
+
+**Test:** 3. adımda buzzer 1 saniye ötmeli.
+
+## Adım 5 · Buton (D4)
+
+Butonun bir bacağını **D4**'e, diğer bacağını **GND**'ye bağlayın. Direnç gerekmez; kart kendi iç direncini kullanır.
+
+**Test:** 2. adımda butona basınca "BASILDI ✓" yazmalı.
+
+## Adım 6 · Sıcaklık sensörü (D2)
+
+1. **Kırmızı** → **3.3V**, **siyah** → **GND**, **sarı** → **D2**. (Bazı kablolarda renkler farklıdır; ürün sayfasına veya etikete bakın.)
+2. **4,7 kΩ** direnci **sarı kablo (D2)** ile **3.3V** arasına takın.
+
+**Test:** 1. adımda oda sıcaklığına yakın bir değer görmelisiniz. Probu elinizde tutunca değer birkaç saniyede yükselmeli.
+
+> **Bilinen risk:** 2026 başında bu sensörün UNO Q'da bulunamadığı bildirildi (kartın yazılımındaki bir zamanlama hatası; sonraki güncellemelerle düzeldiği söyleniyor). Kablolama doğru olduğu halde "SENSÖR BULUNAMADI" yazarsa: önce App Lab'da kartın güncellemelerini kurup tekrar deneyin. Yine olmazsa Issue'ya yazın; yedek plan, analog pine bağlanan su geçirmez 10 kΩ NTC sıcaklık probu.
+
+## Sorun giderme
+
+| Belirti | Kontrol |
+|---|---|
+| Kart açılmıyor | DC jak kutupları; VIN ve GND doğru pinlerde mi? |
+| Vana veya pompa hiç çalışmıyor | Modülün güç girişinde 12 V var mı? Sinyal kablosu doğru pinde mi? Sinyal GND bağlı mı? |
+| Vana veya pompa sürekli çalışıyor | 10 kΩ pull-down takılı mı? Modülün OUT− ve OUT+ yerleri karışmış olabilir |
+| MOSFET modülü çok ısınıyor | Diyot ters olabilir; hemen gücü kesin |
+| Buzzer ötmüyor | Transistör bacak sırası; buzzer'ın + bacağı 5V'ta mı? |
+| Sıcaklık −127 | Sarı kablo D2'de mi, 4,7 kΩ 3.3V'a mı gidiyor? Yukarıdaki "Bilinen risk" notu |
+| Sıcaklık −126 | Gevşek bağlantı; kabloları kısaltın, direnci kontrol edin |
+
+## Issue'ya raporlayın
+
+- [ ] Test uygulamasının çıktısı (konsoldaki metni kopyalayın)
+- [ ] Her parçanın sonucu: sıcaklık · buton · buzzer · vana · pompa
+- [ ] Bitmiş kablolamanın üstten çekilmiş net bir fotoğrafı
+- [ ] MOSFET modülünüzün yakından fotoğrafı (üzerindeki yazılar okunacak şekilde)

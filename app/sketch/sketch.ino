@@ -4,15 +4,16 @@
 // fail-safe watchdog. The Linux side only sends heartbeats and alarm requests;
 // if those stop, this sketch closes the valve on its own.
 //
-// Not yet run on hardware. Pin numbers are provisional until the wiring guide is final.
+// Not yet run on hardware. Pins match hardware/wiring/README.md.
 
 #include "Arduino_RouterBridge.h"
 
 // --- Pins -------------------------------------------------------------------
+// D2 is reserved for the DS18B20 temperature probe (not read here yet).
 const int PIN_VALVE = 5;      // MOSFET module -> 12 V normally-closed solenoid (HIGH = open)
 const int PIN_PUMP = 6;       // MOSFET module -> 12 V peristaltic pump (HIGH = on)
-const int PIN_BUZZER = 7;     // Active buzzer (HIGH = on)
-const int PIN_RESET_BTN = 2;  // Push button to GND, internal pull-up
+const int PIN_BUZZER = 7;     // NPN transistor -> 5 V active buzzer (HIGH = on)
+const int PIN_RESET_BTN = 4;  // Push button to GND, internal pull-up
 
 // --- Timing -----------------------------------------------------------------
 const unsigned long HEARTBEAT_TIMEOUT_MS = 10000;  // Linux sends one every ~2 s
