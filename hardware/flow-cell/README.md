@@ -1,0 +1,68 @@
+# Flow cell
+
+A 3D-printed frame closed by two glass microscope slides. Water enters at one end, passes a mesh, crosses the viewing chamber where the Daphnia live, passes a second mesh and leaves at the other end. The camera looks down through the top slide; the backlight shines up through the bottom slide.
+
+![Flow cell sections, 4 mm depth](preview_d4.png)
+
+Print and assembly guide for the lab team (Turkish): [docs/ekip/04-akis-hucresi.md](../../docs/ekip/04-akis-hucresi.md).
+
+## Files
+
+| File | |
+|---|---|
+| [`flow_cell.py`](flow_cell.py) | Parametric model. Edit the `Params` defaults or pass `--depth` |
+| [`stl/flow_cell_d4.stl`](stl/flow_cell_d4.stl) | **Print this one first**: 4 mm water depth |
+| [`stl/flow_cell_d3.5.stl`](stl/flow_cell_d3.5.stl), [`stl/flow_cell_d5.stl`](stl/flow_cell_d5.stl) | Shallower and deeper variants, for comparing how well the animals stay in focus |
+
+Regenerate (and re-run the geometry checks):
+
+```bash
+pip install manifold3d trimesh matplotlib
+```
+
+```bash
+python hardware/flow-cell/flow_cell.py --preview
+```
+
+Every build checks that the mesh is a closed solid, that the bores, plenums, chamber, mesh slots and slide pocket are open, and that the walls around them are solid. Parameter combinations that can't be printed (glue lands under 3 mm, less than 0.6 mm of plastic between a bore and the glass pocket, barbs sticking out of the frame) are rejected with a message.
+
+## Key dimensions (4 mm version)
+
+| | |
+|---|---|
+| Frame | 81.4 × 31.4 × 5.1 mm (101.4 mm long with barbs) |
+| Viewing chamber | 40 × 15 × 4 mm |
+| Water volume | ≈ 3.0 ml including plenums |
+| Glass | 2 standard slides, 75 × 25 × 1–1.2 mm |
+| Glue lands | 5 mm along the sides, ≥ 12 mm at the ends |
+| Mesh strips | 2 × (17.7 × 4.0 mm), ~200 µm opening |
+| Hose barbs | 3.0 mm stem with 3.6 mm ridges, for 3 mm ID silicone tubing; 1.6 mm bore |
+| Inlet / outlet height | 2.0 mm / 2.6 mm above the bottom glass (outlet higher to carry bubbles out) |
+| Plastic | ≈ 10 g PETG |
+
+## Design choices
+
+- **Bottom glass glued flat, top glass in a pocket.** A pocket on the bottom face would need a 75 × 25 mm bridge while printing. With the bottom face flat on the bed, the cell prints with **no supports and no bridges**, and the bottom slide is glued straight onto the smooth first-layer surface.
+- **Mesh in slots, not glued over the bores.** The strips drop into slots from the top before the top slide goes on, so the glass holds them in place. The slots reach 1.5 mm into the side walls, so animals can't slip around the edges.
+- **Plenums before the mesh** spread the inlet jet across the chamber's full width, so the animals don't get a strong current at one point.
+- **Shallow chamber.** At 4 mm the animals stay close to the camera's focal plane and can't stack on top of each other; the 3.5 and 5 mm versions let the team check that trade-off in practice. Below 3.5 mm the barbs no longer fit within the frame thickness.
+
+## Print settings (PETG)
+
+| Setting | Value |
+|---|---|
+| Orientation | As exported: flat bottom face on the bed, pocket facing up |
+| Layer height | 0.2 mm |
+| Walls / perimeters | 4 |
+| Infill | 100% (the part is small; solid walls don't leak) |
+| Supports | None |
+| Bed surface | Smooth (glass or smooth PEI): the bottom face is a glue surface |
+| Ironing | Optional, on top surfaces: flatter glue lands for the top slide |
+
+After printing, push a 1.5 mm drill bit or needle through both bores by hand to clear any strings.
+
+## Open questions
+
+- **Flow rate.** The pump gives up to ~80 ml/min, which would replace the whole cell volume in about 2 seconds and is far too strong for the animals. Likely approach: run the pump in short pulses (for example 3 s per minute) or at low PWM. To be tuned in the first wet tests.
+- **Holder.** A stand that fixes the cell between the backlight and the camera at a repeatable distance comes next, once the camera is chosen.
+- **Material safety.** Printed PETG and cured silicone must pass the 48 h Daphnia soak test before real measurements (see the [hardware notes](../README.md#flow-cell-design-notes)).
