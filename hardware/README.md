@@ -1,0 +1,23 @@
+# Hardware
+
+| Path | Contents |
+|---|---|
+| [`bom.md`](bom.md) | Bill of materials |
+| `flow-cell/` | Flow cell CAD (source + STL/STEP) |
+| `enclosure/` | Electronics enclosure, camera and light mounts |
+| `wiring/` | Schematic (KiCad or Fritzing source + PDF export) |
+
+## Flow cell design notes
+
+- **Frame printed, window not.** FDM prints aren't optically clear. Print a PETG frame and glue glass microscope slides into it as the top and bottom windows.
+- **Depth.** Keep the chamber shallow (around 3–5 mm for adults) so the animals stay in the camera's focal plane and don't stack on top of each other.
+- **Containment.** Mesh (~200 µm) across the inlet and outlet keeps Daphnia in the cell while water flows through.
+- **Materials can be toxic.** Some filaments, resins and uncured silicones leach chemicals that harm Daphnia, which would fake a "pollution" signal. Before real tests: soak printed and sealed parts in culture water for 48 h, then check Daphnia survival and behaviour in that water against a control.
+- **No bubbles.** Bubbles look like animals to the tracker. Fill the cell slowly, design the outlet at the top, and avoid sharp corners in the channel.
+- **Light.** The backlight sits under the cell and the camera above it, and the whole optical path is enclosed so room lighting doesn't change between day and night.
+
+## Electrical safety
+
+- 12 V (pump, valve) and the board's logic are separate circuits joined only through the MOSFET modules and a common ground.
+- Electronics go in their own enclosure, above and away from any water; use drip loops on the cables.
+- Use the wiring guide's checklist before powering on for the first time.
