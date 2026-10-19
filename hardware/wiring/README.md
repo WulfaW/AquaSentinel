@@ -1,0 +1,60 @@
+# Wiring
+
+Draft wiring for the pump, valve, temperature probe, buzzer and reset button with the [BOM v1](../bom.md) parts. **The connection table below is the source of truth.** [`schematic.py`](schematic.py) draws the diagram from the same design; keep them in sync. The final schematic for the competition will be redrawn in KiCad or Fritzing.
+
+Step-by-step build instructions for the lab team (Turkish): [docs/ekip/03-kablolama.md](../../docs/ekip/03-kablolama.md).
+
+![Wiring schematic](schematic.svg)
+
+## Pin map
+
+| UNO Q pin | Net | Connects to | Notes |
+|---|---|---|---|
+| VIN | +12V | DC jack + | Board power, 7–24 V input |
+| GND | GND | DC jack −, all module and sensor grounds | One common ground |
+| 5V | +5V | Buzzer + | Board's 5 V rail (also live when powered from VIN) |
+| 3.3V | +3.3V | DS18B20 VDD, 4.7 kΩ pull-up | |
+| D2 | TEMP | DS18B20 DQ | D2 is the pin users report working for OneWire on the UNO Q |
+| D4 | BTN | Reset button → GND | Internal pull-up; pressed = LOW |
+| D5 | VALVE | D4184 module #1 signal input, 10 kΩ to GND | HIGH = valve open |
+| D6 | PUMP | D4184 module #2 signal input, 10 kΩ to GND | HIGH = pump on |
+| D7 | BUZZ | 1 kΩ → NPN base | HIGH = buzzer on |
+
+Avoid **D0/D1** (UART). The MCU's GPIOs are 3.3 V logic, 20 mA per pin max.
+
+## Connections
+
+| # | From | To | Wire |
+|---|---|---|---|
+| 1 | DC jack + | UNO Q VIN | signal-gauge jumper is fine |
+| 2 | DC jack + | Module #1 power + **and** module #2 power + | ≥ 0.5 mm² (≈ 20 AWG) |
+| 3 | DC jack − | UNO Q GND, module #1 power −, module #2 power − | ≥ 0.5 mm² |
+| 4 | Module #1 load + / load − | Valve coil (either way round) | ≥ 0.5 mm² |
+| 5 | Module #1 load + / load − | 1N5819: **stripe (cathode) to load +**, other end to load − | |
+| 6 | Module #2 load + / load − | Pump motor (+ to load +, sets the flow direction) | ≥ 0.5 mm² |
+| 7 | Module #2 load + / load − | 1N5819: **stripe to load +** | |
+| 8 | UNO Q D5 | Module #1 signal input; 10 kΩ from D5 to GND | |
+| 9 | UNO Q D6 | Module #2 signal input; 10 kΩ from D6 to GND | |
+| 10 | UNO Q GND | Module #1 and #2 signal GND | |
+| 11 | UNO Q 5V | Buzzer + | |
+| 12 | Buzzer − | NPN collector | |
+| 13 | NPN emitter | GND | |
+| 14 | UNO Q D7 | 1 kΩ → NPN base | |
+| 15 | UNO Q D4 | Button, other leg to GND | |
+| 16 | UNO Q 3.3V | DS18B20 VDD (red) | |
+| 17 | UNO Q D2 | DS18B20 DQ (yellow); 4.7 kΩ between DQ and 3.3V | |
+| 18 | UNO Q GND | DS18B20 GND (black) | |
+
+Terminal names differ between D4184 boards (e.g. `DC+ DC−` / `VIN+ VIN−` for power, `OUT+ OUT−` for the load, `PWM`/`TRIG` and `GND` for the signal). On these modules the load + terminal is tied to the supply +, and load − is the switched side.
+
+## Design notes
+
+- **Fail-closed at boot.** While the MCU is resetting, its pins float. The 10 kΩ pull-downs on D5 and D6 hold the MOSFETs off, so the normally-closed valve stays shut and the pump stays off. This backs up the firmware's `FAILSAFE` boot state.
+- **Flyback diodes.** The valve coil and pump motor produce a voltage spike when switched off. The diode across each load clamps it; reversed, it would short the supply when the MOSFET turns on.
+- **Buzzer via transistor.** The TMB12A05 needs 4–8 V and up to 30 mA, more than a 3.3 V GPIO can supply. The NPN switches it from the 5 V rail; with a 1 kΩ base resistor, base current is about 2.6 mA.
+- **DS18B20 on the UNO Q is a known risk.** Early 2026 reports on the [Arduino forum](https://forum.arduino.cc/t/ds18b20-onewire-not-detected-on-arduino-uno-q-zephyr-timing-gpio-rpc-issue/1422785) describe the sensor not being detected because of a microsecond-timing problem in the Zephyr core. Later posts report it working after updates. The [test app](test-app/) checks it first. Fallback: a waterproof 10 kΩ NTC thermistor on an analog pin (no timing requirements).
+- **12 V wiring stays off the breadboard.** Pump and valve currents go through the screw terminals and heavier wire; the breadboard carries only 3.3 V and 5 V signals.
+
+## Component test
+
+[`test-app/`](test-app/) is a separate App Lab app that checks each part on its own: temperature, button, buzzer, valve, pump. It's not the real application. It has not been compiled or run on a board yet.
