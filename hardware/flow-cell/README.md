@@ -13,6 +13,8 @@ Print and assembly guide for the lab team (Turkish): [docs/ekip/04-akis-hucresi.
 | [`flow_cell.py`](flow_cell.py) | Parametric model. Edit the `Params` defaults or pass `--depth` |
 | [`stl/flow_cell_d4.stl`](stl/flow_cell_d4.stl) | **Print this one first**: 4 mm water depth |
 | [`stl/flow_cell_d3.5.stl`](stl/flow_cell_d3.5.stl), [`stl/flow_cell_d5.stl`](stl/flow_cell_d5.stl) | Shallower and deeper variants, for comparing how well the animals stay in focus |
+| [`cad/akis_hucresi.blend`](cad/akis_hucresi.blend) | Blender scene of the cell, used for the renders below |
+| [`renders/`](renders/) | Assembled and exploded renders for the documentation and video |
 
 Regenerate (and re-run the geometry checks):
 
