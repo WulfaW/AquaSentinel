@@ -34,6 +34,27 @@ Runs as the Python half of an Arduino App Lab app.
 
 Live charts of speed and activity against the baseline, an event log (alarms, fail-safe trips, valve actions) and device health (last heartbeat, temperature). Read-only for the public demo.
 
+## Power
+
+One 12 V supply powers everything except the backlight.
+
+```mermaid
+flowchart LR
+    PSU["12 V 3 A adapter"] --> JACK[DC jack]
+    JACK -->|VIN 7–24 V| BOARD[UNO Q]
+    JACK --> M1[D4184 + 1N5819] --> PUMP[Peristaltic pump]
+    JACK --> M2[D4184 + 1N5819] --> VALVE[NC solenoid valve]
+    BOARD -->|USB-C via OTG adapter, 5 V from board| CAM[USB camera]
+    USBPSU[USB charger] --> PAD[LED tracing pad]
+```
+
+- **Board:** 12 V into VIN. The datasheet says VIN goes through a 7–24 V buck converter, and its 5 V output is diode-OR'd with USB-C VBUS onto the 5 V system rail. So a PC USB cable can stay plugged in during development.
+- **Camera:** connects to the board's only USB-C port through a plain OTG adapter. No hub is needed if the port supplies 5 V in host mode. The datasheet says a protected MOSFET "can source USB VBUS from 5V_SYS when the board operates as a USB host/OTG". It doesn't explicitly confirm this when the board runs from VIN, so the team tests it on day one ([board setup guide, step 5](ekip/01-kart-kurulumu.md#5--güç-ve-kamera-testi)).
+- **Fallback:** an externally powered USB-C hub with PD input, plus the Raspberry Pi 27 W adapter ([BOM](../hardware/bom.md#fallback-only-if-vin-power--otg-camera-fails-the-board-test)).
+- **Pump and valve:** low-side switched by D4184 MOSFET modules from 3.3 V GPIO, each with a 1N5819 flyback diode. The 12 V ground and board GND are common.
+- **Backlight:** an LED tracing pad on its own USB charger. Always use the same brightness setting (e.g. maximum), because the vision pipeline assumes constant illumination.
+- **Budget:** pump ≈ 0.42 A + valve < 0.5 A + board ≈ 1 A worst case at 12 V, about 2 A peak. A 3 A supply leaves margin.
+
 ## MCU state machine
 
 ```mermaid
@@ -66,6 +87,8 @@ The Bridge runs over an internal UART with a 256-byte message limit, so only hea
 | Temperature sensor | Included | Swimming speed rises with temperature; without it, a warm afternoon looks like an anomaly |
 | Heartbeat timing | 2 s period, 10 s timeout | Fast enough to matter, tolerant of short CPU spikes; tune during tests |
 | Boot state | `FAILSAFE` until a human resets | A crash-and-reboot of Linux must not silently reopen the valve |
+| Power | One 12 V supply via VIN, camera on an OTG adapter | Robotistan sells no PD hub; fewer parts and one plug. A PD hub is the fallback if the OTG test fails. |
+| Valve actuation | Direct-acting (0 bar) solenoid | Pilot-operated valves need line pressure and stay shut on gravity flow |
 | Offline behaviour | Device works fully without internet | Detection and valve control never depend on Supabase |
 
 ## Data model (first draft)
@@ -81,5 +104,6 @@ events    id, device_id, ts, type (ALARM | FAILSAFE | RESET | VALVE_OPEN | VALVE
 - [ ] Flow rate through the cell (keep animals comfortable vs. respond fast)
 - [ ] Number of Daphnia per cell (enough for statistics, few enough to avoid overlap)
 - [ ] Neonates (<24 h, as in OECD 202) or adults for monitoring
-- [ ] Final camera: UVC webcam with manual focus or a USB microscope camera
+- [ ] Final camera: lab equipment or a UVC USB microscope camera
+- [ ] Does the USB-C port power the camera in host mode when the board runs from VIN? (test on arrival)
 - [ ] 2 GB or 4 GB board (not received yet)

@@ -2,7 +2,7 @@
 
 **Amaç:** UNO Q'yu çalışır hale getirmek ve ABD'deki ekip üyesinin karta internet üzerinden bağlanabilmesini sağlamak. Bu sayede kod kurulumu ve hata ayıklama uzaktan yapılabilir; sizin her seferinde kartın başında olmanız gerekmez.
 
-**Süre:** Yaklaşık 1–1,5 saat · **Gerekenler:** UNO Q, USB-C kablo, Wi-Fi erişimi olan bir bilgisayar
+**Süre:** Yaklaşık 1,5–2 saat · **Gerekenler:** UNO Q, USB-C kablo, Wi-Fi erişimi olan bir bilgisayar; 5. adım için 12 V adaptör, DC jak, OTG adaptör, kamera ve multimetre
 
 ## 1 · Kartı teslim alınca
 
@@ -60,13 +60,18 @@ Kart listede görünüyorsa tamam. Kartın Tailscale adresini (`100.` ile başla
 
 > Bu kurulum kartın Debian sisteminde henüz denenmedi. Bir hata çıkarsa durmayın, hata mesajının ekran görüntüsünü Issue'ya ekleyin; birlikte çözeriz.
 
-## 5 · USB hub ve kamera
+## 5 · Güç ve kamera testi
 
-UNO Q'da tek bir USB-C bağlantı noktası var; kamera ve güç bir **USB-C hub** üzerinden bağlanır.
+Tasarımda kart, pompa ve vana tek bir **12 V adaptörden** beslenecek. Kart, gücü **VIN** pininden alacak; kamera da kartın tek USB-C girişine basit bir **OTG adaptörüyle** bağlanacak. Bu düzen kağıt üzerinde çalışıyor ama henüz denenmedi; bu adım onu test ediyor.
 
-1. Hub'ın **kendi güç adaptörü** olmalı (USB-C PD, en az 5 V / 3 A). Adaptörü hub'ın **PD** girişine takın.
-2. Hub'ı karta, kamerayı hub'ın USB girişine takın.
-3. Karta SSH ile bağlanıp kameranın görünüp görünmediğine bakın:
+**Gerekenler:** 12 V 3 A adaptör, vidalı DC jak, USB-C OTG adaptör (USB-C erkek → USB-A dişi), kamera, multimetre, 2 jumper kablo
+
+1. Adaptörü DC jaka takın ve prize bağlayın. **Multimetreyle ölçün:** jakın `+` vidası ile `−` vidası arasında yaklaşık **+12 V** görmelisiniz. Eksi bir değer görürseniz kutuplar terstir; devam etmeyin.
+2. Adaptörü prizden çekin. Kartın USB kablosunu çıkarın.
+3. Jakın **`+`** ucunu kartın **VIN** pinine, **`−`** ucunu bir **GND** pinine bağlayın. Bağlantıyı **bir kez daha** kontrol edin: ters bağlantı kartı bozabilir.
+4. Adaptörü prize takın. Kart açılmalı; Linux'un tamamen açılması yaklaşık 1 dakika sürebilir.
+5. Kamerayı OTG adaptöre, OTG adaptörü kartın USB-C girişine takın.
+6. Bilgisayardan Wi-Fi üzerinden SSH ile bağlanın (3. bölümdeki gibi) ve kameranın görünüp görünmediğine bakın:
 
 ```bash
 ls /dev/v4l/by-id/
@@ -74,7 +79,9 @@ ls /dev/v4l/by-id/
 
 Kamera adını içeren bir satır görmelisiniz. Bu çıktıyı Issue'ya yapıştırın.
 
-> Apple USB-C Digital AV Multiport Adapter bu kartla sorun çıkarıyor; kullanmayın.
+**Çalışmazsa** (kart açılmıyor ya da kamera listede yok): Kartı kapatın ve durumu fotoğrafla birlikte Issue'ya yazın. Yedek plan, harici güçlü ve PD girişli bir USB-C hub ile Raspberry Pi 27 W adaptör kullanmak ([BOM](../../hardware/bom.md#fallback-only-if-vin-power--otg-camera-fails-the-board-test)).
+
+> Geliştirme sırasında kart hem VIN'den hem de USB kablosuyla bilgisayardan beslenebilir; kart iki girişi içeride ayırıyor. Ama USB-C girişi tek olduğu için kamera takılıyken bilgisayar kablosu takılamaz. Bu sırada karta Wi-Fi üzerinden bağlanın.
 
 ## 6 · Issue'ya raporlayın
 
@@ -83,7 +90,8 @@ Kamera adını içeren bir satır görmelisiniz. Bu çıktıyı Issue'ya yapış
 - [ ] Model kodu (ABX00162 / ABX00173)
 - [ ] SSH bağlantısı çalıştı mı?
 - [ ] Tailscale adresi (veya karşılaşılan hata)
-- [ ] `ls /dev/v4l/by-id/` çıktısı
+- [ ] Kart 12 V VIN ile açıldı mı?
+- [ ] `ls /dev/v4l/by-id/` çıktısı (kamera OTG adaptörle)
 - [ ] Kartın ve kurulumun fotoğrafı
 
 **Şifreyi Issue'ya yazmayın.**
