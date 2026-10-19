@@ -3,9 +3,9 @@
 | Path | Contents |
 |---|---|
 | [`bom.md`](bom.md) | Bill of materials |
-| `flow-cell/` | Flow cell CAD (source + STL/STEP) |
-| `enclosure/` | Electronics enclosure, camera and light mounts |
-| `wiring/` | Schematic (KiCad or Fritzing source + PDF export) |
+| [`flow-cell/`](flow-cell/) | Parametric flow cell model (Python) and printable STL files |
+| `enclosure/` | Electronics enclosure, camera and light mounts (not started) |
+| [`wiring/`](wiring/) | Pin map, connection table, draft schematic, component test app |
 
 ## Flow cell design notes
 

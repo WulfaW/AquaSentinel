@@ -7,8 +7,9 @@ Türkiye'deki ekip için adım adım uygulama rehberleri. Yazılım ve dokümant
 | [01 · Kart kurulumu ve uzaktan erişim](01-kart-kurulumu.md) | Kart gelince | Evet |
 | [02 · İlk test videoları](02-ilk-test-videolari.md) | **Hemen** | Hayır |
 | [03 · Kablolama ve bileşen testi](03-kablolama.md) | Parçalar ve kart gelince | Evet |
+| [04 · Akış hücresi: baskı ve montaj](04-akis-hucresi.md) | **Hemen** (silikonun kuruması günler sürer) | Hayır |
 
-Sıradaki rehberler: akış hücresinin baskısı ve sızdırmazlık testi, temel (temiz su) ölçümleri, kirletici testleri, demo videosu çekimi.
+Sıradaki rehberler: temel (temiz su) ölçümleri, kirletici testleri, demo videosu çekimi.
 
 ## Çalışma düzeni
 
