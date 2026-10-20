@@ -91,13 +91,18 @@ The Bridge runs over an internal UART with a 256-byte message limit, so only hea
 | Valve actuation | Direct-acting (0 bar) solenoid | Pilot-operated valves need line pressure and stay shut on gravity flow |
 | Offline behaviour | Device works fully without internet | Detection and valve control never depend on Supabase |
 
-## Data model (first draft)
+## Data model
+
+Supabase Postgres; full definition in [dashboard/supabase/schema.sql](../dashboard/supabase/schema.sql).
 
 ```text
-devices   id, name, location, created_at
-readings  id, device_id, ts, speed_mm_s, active_fraction, n_detected, temp_c, state
-events    id, device_id, ts, type (ALARM | FAILSAFE | RESET | VALVE_OPEN | VALVE_CLOSE), detail
+devices   id, name, location, key_hash, created_at, last_seen
+readings  id, device_id, ts, window_s, fps, n_detected, n_tracks, speed, unit, active_fraction,
+          mean_y, temp_c, state, score, reason, mcu_state
+events    id, device_id, ts, type, detail
 ```
+
+The board writes only through `ingest()`, which checks a per-device secret; everything is publicly readable except the key hash.
 
 ## Open questions
 

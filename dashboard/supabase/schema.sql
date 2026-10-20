@@ -1,0 +1,156 @@
+-- AquaSentinel database: run once in Supabase → SQL Editor → New query → Run.
+--
+-- Security model
+--   * Anyone with the public URL + publishable key can READ readings and events
+--     (the dashboard is a public demo) and the device list without its key hash.
+--   * Nobody can write tables directly. The board writes only through ingest(),
+--     which checks a per-device secret. Only a SHA-256 hash of the secret is stored.
+--   * Devices are registered by hand in the SQL Editor (see the end of this file).
+
+create extension if not exists pgcrypto with schema extensions;
+
+-- ---------------------------------------------------------------------------
+-- Tables
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.devices (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null unique,
+  location    text,
+  key_hash    text not null,  -- sha256(device secret), hex
+  created_at  timestamptz not null default now(),
+  last_seen   timestamptz
+);
+
+-- One row per metrics window (default every 10 s).
+create table if not exists public.readings (
+  id               bigint generated always as identity primary key,
+  device_id        uuid not null references public.devices (id) on delete cascade,
+  ts               timestamptz not null,  -- end of the window
+  window_s         real,
+  fps              real,
+  n_detected       real,
+  n_tracks         integer,
+  speed            real,                  -- in `unit` per second
+  unit             text not null default 'mm' check (unit in ('mm', 'px')),
+  active_fraction  real,
+  mean_y           real,
+  temp_c           real,
+  state            text not null check (state in ('LEARNING', 'NORMAL', 'WARNING', 'ALARM', 'NO_DATA')),
+  score            real,
+  reason           text,
+  mcu_state        text
+);
+create index if not exists readings_device_ts on public.readings (device_id, ts desc);
+
+-- State changes and actions: detector state, MCU state, alarm sent, app start, ...
+create table if not exists public.events (
+  id         bigint generated always as identity primary key,
+  device_id  uuid not null references public.devices (id) on delete cascade,
+  ts         timestamptz not null,
+  type       text not null,
+  detail     text
+);
+create index if not exists events_device_ts on public.events (device_id, ts desc);
+
+-- ---------------------------------------------------------------------------
+-- Access: public read, no direct writes
+-- ---------------------------------------------------------------------------
+
+alter table public.devices  enable row level security;
+alter table public.readings enable row level security;
+alter table public.events   enable row level security;
+
+drop policy if exists "public read" on public.devices;
+drop policy if exists "public read" on public.readings;
+drop policy if exists "public read" on public.events;
+create policy "public read" on public.devices  for select to anon, authenticated using (true);
+create policy "public read" on public.readings for select to anon, authenticated using (true);
+create policy "public read" on public.events   for select to anon, authenticated using (true);
+
+-- Row security can't hide a column, so key_hash is hidden with column privileges.
+revoke all on public.devices, public.readings, public.events from anon, authenticated;
+grant select (id, name, location, created_at, last_seen) on public.devices to anon, authenticated;
+grant select on public.readings, public.events to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Ingest: the only way in
+-- ---------------------------------------------------------------------------
+
+create or replace function public.ingest(
+  device_name text,
+  device_key  text,
+  readings    jsonb default '[]'::jsonb,
+  events      jsonb default '[]'::jsonb
+) returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  dev uuid;
+  n   integer;
+begin
+  if jsonb_array_length(readings) > 500 or jsonb_array_length(events) > 500 then
+    raise exception 'batch too large (max 500 readings and 500 events)';
+  end if;
+
+  select id into dev
+  from public.devices
+  where name = device_name
+    and key_hash = encode(extensions.digest(device_key, 'sha256'), 'hex');
+  if dev is null then
+    raise exception 'unknown device or wrong key' using errcode = '28000';
+  end if;
+
+  insert into public.readings (device_id, ts, window_s, fps, n_detected, n_tracks, speed, unit,
+                               active_fraction, mean_y, temp_c, state, score, reason, mcu_state)
+  select dev, r.ts, r.window_s, r.fps, r.n_detected, r.n_tracks, r.speed, coalesce(r.unit, 'mm'),
+         r.active_fraction, r.mean_y, r.temp_c, r.state, r.score, r.reason, r.mcu_state
+  from jsonb_to_recordset(readings) as r (
+    ts timestamptz, window_s real, fps real, n_detected real, n_tracks integer, speed real, unit text,
+    active_fraction real, mean_y real, temp_c real, state text, score real, reason text, mcu_state text
+  );
+  get diagnostics n = row_count;
+
+  insert into public.events (device_id, ts, type, detail)
+  select dev, e.ts, e.type, e.detail
+  from jsonb_to_recordset(events) as e (ts timestamptz, type text, detail text);
+
+  update public.devices set last_seen = now() where id = dev;
+  return n;
+end;
+$$;
+
+revoke all on function public.ingest(text, text, jsonb, jsonb) from public, anon, authenticated;
+grant execute on function public.ingest(text, text, jsonb, jsonb) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Live updates for the dashboard
+-- ---------------------------------------------------------------------------
+
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    if not exists (select 1 from pg_publication_tables
+                   where pubname = 'supabase_realtime' and tablename = 'readings') then
+      alter publication supabase_realtime add table public.readings;
+    end if;
+    if not exists (select 1 from pg_publication_tables
+                   where pubname = 'supabase_realtime' and tablename = 'events') then
+      alter publication supabase_realtime add table public.events;
+    end if;
+  end if;
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- Register a device (run separately, once per board, with your own secret)
+-- ---------------------------------------------------------------------------
+--
+--   insert into public.devices (name, location, key_hash)
+--   values ('lab-1', 'Lab, Istanbul',
+--           encode(extensions.digest('PASTE-A-LONG-RANDOM-SECRET-HERE', 'sha256'), 'hex'));
+--
+-- Then put the same name and secret into the board's data/config.json
+-- ("device_name", "device_key"). Never commit the secret.
