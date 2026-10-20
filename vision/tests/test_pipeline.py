@@ -7,22 +7,19 @@ import pytest
 
 import replay
 import synthetic
-from aquasentinel import Detector, MetricsWindow, Tracker
+from aquasentinel import AnomalyConfig, AnomalyDetector, Detector, Pipeline, PipelineConfig, State
 
 FPS = 30.0
 SIZE = (640, 480)
 MM_PER_PX = 0.05
 
 
-def run(frames, window_s=5.0):
-    detector = Detector(synthetic.background_frame(SIZE))
-    tracker = Tracker(max_jump_px=40 / FPS / MM_PER_PX)
-    window = MetricsWindow(FPS, window_s, SIZE[1], MM_PER_PX, active_threshold=1.0)
+def run(frames, window_s=5.0, size=SIZE, fps=FPS):
+    pipeline = Pipeline(synthetic.background_frame(size), PipelineConfig(mm_per_px=MM_PER_PX, window_s=window_s))
     results, counts = [], []
     for i, (frame, _) in enumerate(frames):
-        detections = detector.detect(frame)
-        counts.append(len(detections))
-        result = window.add(i, detections, tracker.update(i, detections))
+        result = pipeline.process(i / fps, frame)
+        counts.append(len(pipeline.detections))
         if result:
             results.append(result)
     return results, counts
@@ -74,3 +71,19 @@ def test_replay_cli_writes_metrics_csv(tmp_path):
     assert len(table) == 3
     assert float(table[0]["speed_mm_s"]) == pytest.approx(60 * MM_PER_PX, rel=0.15)
     assert (tmp_path / "clip_annotated.mp4").stat().st_size > 0
+
+
+def test_simulated_pollutant_raises_alarm_only_after_exposure():
+    # 3.5 min at 320x240, 15 FPS. Clean water for 2 min (the first 50 s are learning),
+    # then swimming slows to 30% over 40 s and half the swimmers stop.
+    size, fps, toxic_at = (320, 240), 15.0, 120.0
+    frames = synthetic.render(n_moving=10, n_still=0, speed_px_s=40.0, fps=fps, seconds=210, size=size,
+                              speed_jitter=0.2, toxic_at_s=toxic_at, toxic_ramp_s=40.0, seed=7)
+    results, _ = run(frames, window_s=5.0, size=size, fps=fps)
+    detector = AnomalyDetector(AnomalyConfig(learn_windows=10))
+    verdicts = [(r, detector.update(r)) for r in results]
+
+    before = [v.state for r, v in verdicts if r.t_end_s <= toxic_at]
+    assert State.ALARM not in before and State.WARNING not in before
+    alarm = next(r for r, v in verdicts if v.state == State.ALARM)
+    assert toxic_at < alarm.t_end_s <= toxic_at + 40

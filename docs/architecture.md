@@ -13,7 +13,7 @@ Runs as the Python half of an Arduino App Lab app.
 | `capture` | Read frames from the USB camera, or from a recorded video in replay mode. Fixed exposure and focus. |
 | `tracker` | Background subtraction → blob detection → per-animal tracks. Pixel → mm calibration from a scale in the frame. |
 | `metrics` | Per time window (e.g. 10 s): mean speed (mm/s), fraction of animals active, number detected, vertical position. |
-| `detector` | Compares metrics with a rolling clean-water baseline and returns `NORMAL` / `WARNING` / `ALARM`. Starts with z-score + persistence; CUSUM if needed. |
+| `anomaly` | Compares metrics with a rolling clean-water baseline (robust z-scores) and accumulates persistent deviations with a two-sided CUSUM → `LEARNING` / `NORMAL` / `WARNING` / `ALARM` / `NO_DATA`. `ALARM` latches until reset. |
 | `link` | Sends a heartbeat and the decided state to the MCU over Bridge; receives temperature and the actuator state. |
 | `telemetry` | Pushes metrics and events to Supabase. Buffers locally (SQLite) when offline. |
 

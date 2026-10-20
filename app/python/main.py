@@ -1,38 +1,162 @@
 """AquaSentinel — Linux side of the App Lab app.
 
-Keeps the MCU watchdog fed. The vision pipeline, anomaly detector and
-Supabase telemetry plug into loop() as they are built.
+camera → detection and tracking → behaviour metrics per window → anomaly
+detector → MCU. Also keeps the MCU watchdog fed and logs every window to
+data/metrics.csv, so baseline runs can be analysed afterwards.
+
+Settings come from data/config.json (created with defaults on first start).
 """
 
+import csv
+import json
+import os
 import time
+from pathlib import Path
 
+import cv2
+import numpy as np
+from arduino.app_peripherals.camera import Camera
 from arduino.app_utils import App, Bridge
 
+from aquasentinel import AnomalyConfig, AnomalyDetector, Pipeline, PipelineConfig, State, median_background
+
+DATA = Path(os.environ.get("AQUASENTINEL_DATA", Path(__file__).resolve().parent.parent / "data"))
+CONFIG_PATH = DATA / "config.json"
+BACKGROUND_PATH = DATA / "background.png"
+METRICS_PATH = DATA / "metrics.csv"
+
+DEFAULTS = {
+    "resolution": [640, 480],
+    "fps": 30,
+    "mm_per_px": None,  # measure with vision/calibrate.py at this resolution
+    "window_s": 10.0,
+    "learn_windows": 30,
+    "threshold": 40,
+    # true: rebuild data/background.png from the camera at start. The cell must be EMPTY.
+    "capture_background": False,
+    "background_frames": 60,
+}
 HEARTBEAT_PERIOD_S = 2.0
-STATE_NAMES = {0: "NORMAL", 1: "ALARM", 2: "FAILSAFE"}
-
-last_state = None
+MCU_STATES = {0: "NORMAL", 1: "ALARM", 2: "FAILSAFE"}
 
 
-def send_heartbeat():
-    global last_state
-    try:
-        Bridge.call("heartbeat", timeout=2)
-        state = STATE_NAMES.get(Bridge.call("get_state", timeout=2), "UNKNOWN")
-    except (TimeoutError, ValueError) as err:
-        print(f"MCU link error: {err}")
-        return
-    if state != last_state:
-        print(f"MCU state: {state}")
-        last_state = state
+def log(text):
+    print(text, flush=True)
 
 
-def loop():
-    send_heartbeat()
-    # TODO: capture frame -> tracker -> metrics -> detector
-    # TODO: on ALARM decision: Bridge.call("raise_alarm")
-    # TODO: push metrics and events to Supabase
-    time.sleep(HEARTBEAT_PERIOD_S)
+def load_config() -> dict:
+    DATA.mkdir(parents=True, exist_ok=True)
+    if not CONFIG_PATH.exists():
+        CONFIG_PATH.write_text(json.dumps(DEFAULTS, indent=2))
+        log(f"wrote default settings to {CONFIG_PATH}")
+    return {**DEFAULTS, **json.loads(CONFIG_PATH.read_text())}
 
 
-App.run(user_loop=loop)
+def grab(camera) -> np.ndarray | None:
+    frame = camera.capture()
+    return None if frame is None else np.asarray(frame)
+
+
+def load_background(camera, config) -> np.ndarray:
+    if BACKGROUND_PATH.exists() and not config["capture_background"]:
+        return cv2.imread(str(BACKGROUND_PATH), cv2.IMREAD_GRAYSCALE)
+    n = config["background_frames"]
+    log(f"capturing background from {n} frames: the cell should be EMPTY "
+        "(animals that don't move would otherwise be missed)")
+    frames = []
+    while len(frames) < n:
+        frame = grab(camera)
+        if frame is not None:
+            frames.append(frame)
+        time.sleep(0.5)
+    background = median_background(frames)
+    cv2.imwrite(str(BACKGROUND_PATH), background)
+    log(f"saved {BACKGROUND_PATH}; set capture_background to false to keep it")
+    return background
+
+
+class Monitor:
+    def __init__(self):
+        config = load_config()
+        width, height = config["resolution"]
+        self.camera = Camera(resolution=(width, height), fps=config["fps"])
+        self.camera.start()
+        background = load_background(self.camera, config)
+        self.pipeline = Pipeline(background, PipelineConfig(
+            mm_per_px=config["mm_per_px"], window_s=config["window_s"], threshold=config["threshold"]))
+        self.detector = AnomalyDetector(AnomalyConfig(learn_windows=config["learn_windows"]))
+        if not config["mm_per_px"]:
+            log("mm_per_px not set: speeds are in px/s")
+
+        self.t0 = time.monotonic()
+        self.last_heartbeat = -HEARTBEAT_PERIOD_S
+        self.mcu_state = None
+        self.alarm_sent = False
+        self.frames = 0
+        self.state = None
+        self._open_log()
+
+    def _open_log(self):
+        new = not METRICS_PATH.exists()
+        self.log_file = open(METRICS_PATH, "a", newline="")
+        self.csv = csv.writer(self.log_file)
+        if new:
+            self.csv.writerow(["wall_time", "t_end_s", "fps", "n_detected", "n_tracks",
+                               f"speed_{self.pipeline.unit}_s", "active_fraction", "mean_y",
+                               "state", "score", "reason", "mcu_state"])
+
+    def heartbeat(self, t):
+        if t - self.last_heartbeat < HEARTBEAT_PERIOD_S:
+            return
+        self.last_heartbeat = t
+        try:
+            Bridge.call("heartbeat", timeout=2)
+            mcu_state = MCU_STATES.get(Bridge.call("get_state", timeout=2), "UNKNOWN")
+        except (TimeoutError, ValueError) as err:
+            log(f"MCU link error: {err}")
+            return
+        if mcu_state != self.mcu_state:
+            log(f"MCU state: {mcu_state}")
+            # A human reset the MCU (button or dashboard): start collecting evidence afresh.
+            if mcu_state == "NORMAL" and self.detector.latched:
+                self.detector.reset()
+                self.alarm_sent = False
+                log("detector reset after MCU reset")
+            self.mcu_state = mcu_state
+
+    def on_window(self, metrics, t):
+        verdict = self.detector.update(metrics)
+        fps = self.frames / max(metrics.t_end_s - metrics.t_start_s, 1e-6)
+        self.frames = 0
+        self.csv.writerow([time.strftime("%Y-%m-%d %H:%M:%S"), f"{metrics.t_end_s:.1f}", f"{fps:.1f}",
+                           metrics.n_detected, metrics.n_tracks, f"{metrics.speed:.3f}",
+                           f"{metrics.active_fraction:.3f}", f"{metrics.mean_y:.3f}",
+                           verdict.state.value, f"{verdict.score:.2f}", verdict.reason, self.mcu_state])
+        self.log_file.flush()
+        if verdict.state != self.state:
+            log(f"detector: {verdict.state.value}" + (f" ({verdict.reason}, score {verdict.score:.1f})"
+                                                       if verdict.reason else "") + f" at {fps:.1f} FPS")
+            self.state = verdict.state
+        if verdict.state == State.ALARM and not self.alarm_sent:
+            try:
+                Bridge.call("raise_alarm", timeout=2)
+                self.alarm_sent = True
+                log("ALARM sent to MCU: valve closing")
+            except (TimeoutError, ValueError) as err:
+                log(f"could not send ALARM to MCU, will retry: {err}")
+
+    def step(self):
+        t = time.monotonic() - self.t0
+        self.heartbeat(t)
+        frame = grab(self.camera)
+        if frame is None:
+            time.sleep(0.01)
+            return
+        self.frames += 1
+        metrics = self.pipeline.process(t, frame)
+        if metrics:
+            self.on_window(metrics, t)
+
+
+monitor = Monitor()
+App.run(user_loop=monitor.step)
