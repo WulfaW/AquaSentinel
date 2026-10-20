@@ -28,13 +28,14 @@ The MCU boots into `FAILSAFE` and only opens the valve after Linux is alive **an
 
 ## What main.py does
 
-Every frame: camera → detection and tracking. Every window (10 s): behaviour metrics → anomaly detector → on `ALARM`, `raise_alarm` to the MCU, once. Every 2 s: heartbeat plus MCU state check. When a human resets the MCU (button or dashboard), the detector's evidence is cleared too.
+Every frame: camera → detection and tracking. Every window (10 s): behaviour metrics → anomaly detector → on `ALARM`, `raise_alarm` to the MCU, once. Every 2 s: heartbeat plus MCU state check. When a human resets the MCU (button or dashboard), the detector's evidence is cleared too. If configured, every window and every state change also goes to the dashboard.
 
 Files in the app's `data/` folder on the board (git-ignored):
 
 | File | |
 |---|---|
-| `config.json` | Settings, created with defaults on first start: `resolution`, `fps`, `mm_per_px`, `window_s`, `learn_windows`, `threshold`, `capture_background`, `background_frames` |
+| `config.json` | Settings, created with defaults on first start: `resolution`, `fps`, `mm_per_px`, `window_s`, `learn_windows`, `threshold`, `capture_background`, `background_frames`, and the dashboard upload settings `supabase_url`, `supabase_key`, `device_name`, `device_key` ([setup](../dashboard/README.md#one-time-setup)). **Holds the device secret: never commit it.** |
+| `outbox.db` | Readings and events waiting to be uploaded (only grows while the dashboard is unreachable) |
 | `background.png` | Empty-cell reference image. Captured from the camera on first start, or whenever `capture_background` is `true`. **The cell must be empty then.** |
 | `metrics.csv` | One row per window: metrics, detector verdict, measured FPS, MCU state. Copy it off the board to analyse baseline runs. |
 
@@ -42,7 +43,8 @@ Files in the app's `data/` folder on the board (git-ignored):
 
 - **Sketch:** watchdog, state machine and Bridge wiring. Not yet compiled or run on a board.
 - **`main.py`:** full pipeline. Tested on a laptop by `vision/tests/test_app_main.py`, which runs it with stand-ins for the camera, Bridge and MCU against a synthetic pollutant. **Not yet run on a board**, and the `Camera` API (constructor arguments, `capture()` return type) is taken from Arduino's examples, not verified.
-- Still to come: temperature, LED matrix, telemetry to Supabase, threshold calibration on real baseline data.
+- **Dashboard upload:** `aquasentinel/telemetry.py` sends readings and events to Supabase from a background thread, buffering in SQLite when offline. Tested against a local stand-in server (`vision/tests/test_telemetry.py`) and inside the `main.py` test.
+- Still to come: temperature, LED matrix, threshold calibration on real baseline data.
 
 ## Notes for development
 

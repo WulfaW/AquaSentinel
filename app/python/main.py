@@ -1,8 +1,9 @@
 """AquaSentinel — Linux side of the App Lab app.
 
 camera → detection and tracking → behaviour metrics per window → anomaly
-detector → MCU. Also keeps the MCU watchdog fed and logs every window to
-data/metrics.csv, so baseline runs can be analysed afterwards.
+detector → MCU. Also keeps the MCU watchdog fed, logs every window to
+data/metrics.csv, and (when configured) uploads readings and events to
+Supabase for the dashboard.
 
 Settings come from data/config.json (created with defaults on first start).
 """
@@ -19,11 +20,13 @@ from arduino.app_peripherals.camera import Camera
 from arduino.app_utils import App, Bridge
 
 from aquasentinel import AnomalyConfig, AnomalyDetector, Pipeline, PipelineConfig, State, median_background
+from aquasentinel.telemetry import Telemetry
 
 DATA = Path(os.environ.get("AQUASENTINEL_DATA", Path(__file__).resolve().parent.parent / "data"))
 CONFIG_PATH = DATA / "config.json"
 BACKGROUND_PATH = DATA / "background.png"
 METRICS_PATH = DATA / "metrics.csv"
+OUTBOX_PATH = DATA / "outbox.db"
 
 DEFAULTS = {
     "resolution": [640, 480],
@@ -35,6 +38,11 @@ DEFAULTS = {
     # true: rebuild data/background.png from the camera at start. The cell must be EMPTY.
     "capture_background": False,
     "background_frames": 60,
+    # Dashboard upload (all four needed; leave empty to run offline). Never commit these.
+    "supabase_url": "",
+    "supabase_key": "",  # the project's publishable (anon) key, NOT the secret key
+    "device_name": "",
+    "device_key": "",  # the secret registered for this device in the database
 }
 HEARTBEAT_PERIOD_S = 2.0
 MCU_STATES = {0: "NORMAL", 1: "ALARM", 2: "FAILSAFE"}
@@ -87,6 +95,15 @@ class Monitor:
         self.detector = AnomalyDetector(AnomalyConfig(learn_windows=config["learn_windows"]))
         if not config["mm_per_px"]:
             log("mm_per_px not set: speeds are in px/s")
+        self.window_s = config["window_s"]
+        self.telemetry = None
+        upload = [config[k] for k in ("supabase_url", "supabase_key", "device_name", "device_key")]
+        if all(upload):
+            self.telemetry = Telemetry(*upload, buffer_path=OUTBOX_PATH, log=log)
+            self.telemetry.event("START", f"{width}x{height}, window {self.window_s:g} s")
+            log(f"uploading to {config['supabase_url']} as {config['device_name']}")
+        else:
+            log("dashboard upload not configured: running offline")
 
         self.t0 = time.monotonic()
         self.last_heartbeat = -HEARTBEAT_PERIOD_S
@@ -117,11 +134,13 @@ class Monitor:
             return
         if mcu_state != self.mcu_state:
             log(f"MCU state: {mcu_state}")
+            self.send_event(f"MCU_{mcu_state}")
             # A human reset the MCU (button or dashboard): start collecting evidence afresh.
             if mcu_state == "NORMAL" and self.detector.latched:
                 self.detector.reset()
                 self.alarm_sent = False
                 log("detector reset after MCU reset")
+                self.send_event("RESET", "detector evidence cleared after MCU reset")
             self.mcu_state = mcu_state
 
     def on_window(self, metrics, t):
@@ -133,7 +152,15 @@ class Monitor:
                            f"{metrics.active_fraction:.3f}", f"{metrics.mean_y:.3f}",
                            verdict.state.value, f"{verdict.score:.2f}", verdict.reason, self.mcu_state])
         self.log_file.flush()
+        if self.telemetry:
+            self.telemetry.reading(
+                window_s=self.window_s, fps=round(fps, 1), n_detected=metrics.n_detected,
+                n_tracks=metrics.n_tracks, speed=metrics.speed, unit=self.pipeline.unit,
+                active_fraction=metrics.active_fraction, mean_y=metrics.mean_y, temp_c=None,
+                state=verdict.state.value, score=round(verdict.score, 2), reason=verdict.reason,
+                mcu_state=self.mcu_state)
         if verdict.state != self.state:
+            self.send_event(verdict.state.value, verdict.reason)
             log(f"detector: {verdict.state.value}" + (f" ({verdict.reason}, score {verdict.score:.1f})"
                                                        if verdict.reason else "") + f" at {fps:.1f} FPS")
             self.state = verdict.state
@@ -142,8 +169,13 @@ class Monitor:
                 Bridge.call("raise_alarm", timeout=2)
                 self.alarm_sent = True
                 log("ALARM sent to MCU: valve closing")
+                self.send_event("ALARM_SENT", f"valve closing ({verdict.reason})")
             except (TimeoutError, ValueError) as err:
                 log(f"could not send ALARM to MCU, will retry: {err}")
+
+    def send_event(self, type_, detail=""):
+        if self.telemetry:
+            self.telemetry.event(type_, detail)
 
     def step(self):
         t = time.monotonic() - self.t0

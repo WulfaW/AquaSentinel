@@ -16,6 +16,7 @@ from pathlib import Path
 import cv2
 
 import synthetic
+from test_telemetry import FakeSupabase
 
 MAIN = Path(__file__).resolve().parents[2] / "app" / "python" / "main.py"
 SIZE, FPS, TOXIC_AT = (320, 240), 15.0, 120.0
@@ -77,8 +78,11 @@ class FakeApp:
 
 
 def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
+    supabase = FakeSupabase()
     (tmp_path / "config.json").write_text(json.dumps({
         "resolution": list(SIZE), "fps": FPS, "mm_per_px": 0.05, "window_s": 5.0, "learn_windows": 10,
+        "supabase_url": supabase.url, "supabase_key": "sb_publishable_test",
+        "device_name": "lab-1", "device_key": "secret",
     }))
     cv2.imwrite(str(tmp_path / "background.png"), synthetic.background_frame(SIZE))
     monkeypatch.setenv("AQUASENTINEL_DATA", str(tmp_path))
@@ -99,7 +103,9 @@ def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
         monkeypatch.setitem(sys.modules, name, module)
     monkeypatch.syspath_prepend(str(MAIN.parent))
 
-    runpy.run_path(str(MAIN), run_name="__main__")
+    app = runpy.run_path(str(MAIN), run_name="__main__")
+    app["monitor"].telemetry.close()
+    supabase.close()
 
     start = 1000.0
     assert mcu.heartbeats >= 100  # every 2 s over 210 s
@@ -114,3 +120,11 @@ def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
     states = [r["state"] for r in rows]
     assert states[0] == "LEARNING" and "ALARM" in states
     assert all(s in ("LEARNING", "NORMAL") for r, s in zip(rows, states) if float(r["t_end_s"]) <= TOXIC_AT)
+
+    # Dashboard upload: every window and the key events reached "Supabase".
+    assert len(supabase.readings()) == len(rows)
+    assert {r["state"] for r in supabase.readings()} >= {"LEARNING", "NORMAL", "ALARM"}
+    event_types = [e["type"] for e in supabase.events()]
+    assert event_types[0] == "START"
+    for expected in ("MCU_FAILSAFE", "MCU_NORMAL", "ALARM", "ALARM_SENT", "MCU_ALARM"):
+        assert expected in event_types, expected
