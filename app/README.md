@@ -7,7 +7,7 @@ app/
 ├── app.yaml          App Lab manifest
 ├── python/
 │   ├── main.py       Linux side (runs in App Lab's Python container)
-│   └── aquasentinel/ Vision core: detection, tracking, metrics (also used by vision/ tools)
+│   └── aquasentinel/ Vision core: detection, tracking, metrics, anomaly detector (also used by vision/ tools)
 └── sketch/
     ├── sketch.ino    MCU side (STM32U585)
     └── sketch.yaml   Build profile (platform arduino:zephyr, FQBN arduino:zephyr:unoq)
@@ -26,11 +26,23 @@ The MCU exposes these functions; Python calls them with `Bridge.call(name)`:
 
 The MCU boots into `FAILSAFE` and only opens the valve after Linux is alive **and** someone resets it.
 
+## What main.py does
+
+Every frame: camera → detection and tracking. Every window (10 s): behaviour metrics → anomaly detector → on `ALARM`, `raise_alarm` to the MCU, once. Every 2 s: heartbeat plus MCU state check. When a human resets the MCU (button or dashboard), the detector's evidence is cleared too.
+
+Files in the app's `data/` folder on the board (git-ignored):
+
+| File | |
+|---|---|
+| `config.json` | Settings, created with defaults on first start: `resolution`, `fps`, `mm_per_px`, `window_s`, `learn_windows`, `threshold`, `capture_background`, `background_frames` |
+| `background.png` | Empty-cell reference image. Captured from the camera on first start, or whenever `capture_background` is `true`. **The cell must be empty then.** |
+| `metrics.csv` | One row per window: metrics, detector verdict, measured FPS, MCU state. Copy it off the board to analyse baseline runs. |
+
 ## Status
 
-- **Sketch and `main.py`:** watchdog, state machine and Bridge wiring only. Not yet compiled or run on a board.
-- **`aquasentinel/` vision core:** tested on a laptop against synthetic video (see [vision/](../vision/README.md)), but not yet connected to `main.py` or the camera.
-- Still to come: detector thresholds, temperature, LED matrix, telemetry.
+- **Sketch:** watchdog, state machine and Bridge wiring. Not yet compiled or run on a board.
+- **`main.py`:** full pipeline. Tested on a laptop by `vision/tests/test_app_main.py`, which runs it with stand-ins for the camera, Bridge and MCU against a synthetic pollutant. **Not yet run on a board**, and the `Camera` API (constructor arguments, `capture()` return type) is taken from Arduino's examples, not verified.
+- Still to come: temperature, LED matrix, telemetry to Supabase, threshold calibration on real baseline data.
 
 ## Notes for development
 

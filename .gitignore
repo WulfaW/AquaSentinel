@@ -7,6 +7,8 @@ secrets.*
 # Recordings and datasets live in the shared drive, not in git
 data/raw/
 data/processed/
+# App Lab runtime data on the board (settings, background, metrics log)
+app/data/
 *.mp4
 *.avi
 *.mov

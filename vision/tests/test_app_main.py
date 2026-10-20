@@ -1,0 +1,116 @@
+"""Runs the real app/python/main.py with stand-ins for the UNO Q's camera, Bridge and MCU.
+
+Checks the glue between the pipeline, the anomaly detector and the MCU:
+heartbeats flow, the alarm is sent once and only after the pollutant arrives,
+and every window is logged.
+"""
+
+import csv
+import json
+import runpy
+import sys
+import time
+import types
+from pathlib import Path
+
+import cv2
+
+import synthetic
+
+MAIN = Path(__file__).resolve().parents[2] / "app" / "python" / "main.py"
+SIZE, FPS, TOXIC_AT = (320, 240), 15.0, 120.0
+
+
+class Clock:
+    def __init__(self):
+        self.t = 1000.0
+
+    def __call__(self):
+        return self.t
+
+
+class FakeMcu:
+    """Mirrors the sketch: boots in FAILSAFE, a human reset makes it NORMAL."""
+
+    def __init__(self):
+        self.state = 2
+        self.heartbeats = 0
+        self.alarms = []
+        self.clock = None
+
+    def call(self, name, *args, timeout=10):
+        if name == "heartbeat":
+            self.heartbeats += 1
+            if self.heartbeats == 3:  # operator presses the reset button
+                self.state = 0
+        elif name == "get_state":
+            return self.state
+        elif name == "raise_alarm":
+            self.alarms.append(self.clock.t)
+            if self.state == 0:
+                self.state = 1
+        return None
+
+
+class FakeCamera:
+    def __init__(self, resolution, fps):
+        assert tuple(resolution) == SIZE
+        self.frames = synthetic.render(n_moving=10, n_still=0, speed_px_s=40.0, fps=FPS, seconds=210, size=SIZE,
+                                       speed_jitter=0.2, toxic_at_s=TOXIC_AT, toxic_ramp_s=40.0, seed=7)
+
+    def start(self):
+        pass
+
+    def capture(self):
+        FakeCamera.clock.t += 1 / FPS
+        return next(self.frames)[0]
+
+
+class FakeApp:
+    @staticmethod
+    def run(user_loop):
+        try:
+            while True:
+                user_loop()
+        except StopIteration:  # synthetic video finished
+            pass
+
+
+def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
+    (tmp_path / "config.json").write_text(json.dumps({
+        "resolution": list(SIZE), "fps": FPS, "mm_per_px": 0.05, "window_s": 5.0, "learn_windows": 10,
+    }))
+    cv2.imwrite(str(tmp_path / "background.png"), synthetic.background_frame(SIZE))
+    monkeypatch.setenv("AQUASENTINEL_DATA", str(tmp_path))
+
+    clock, mcu = Clock(), FakeMcu()
+    mcu.clock = FakeCamera.clock = clock
+    monkeypatch.setattr(time, "monotonic", clock)
+    monkeypatch.setattr(time, "sleep", lambda s: None)
+
+    arduino = types.ModuleType("arduino")
+    utils = types.ModuleType("arduino.app_utils")
+    utils.App, utils.Bridge = FakeApp, mcu
+    peripherals = types.ModuleType("arduino.app_peripherals")
+    camera = types.ModuleType("arduino.app_peripherals.camera")
+    camera.Camera = FakeCamera
+    for name, module in {"arduino": arduino, "arduino.app_utils": utils,
+                         "arduino.app_peripherals": peripherals, "arduino.app_peripherals.camera": camera}.items():
+        monkeypatch.setitem(sys.modules, name, module)
+    monkeypatch.syspath_prepend(str(MAIN.parent))
+
+    runpy.run_path(str(MAIN), run_name="__main__")
+
+    start = 1000.0
+    assert mcu.heartbeats >= 100  # every 2 s over 210 s
+    assert len(mcu.alarms) == 1
+    assert TOXIC_AT < mcu.alarms[0] - start <= TOXIC_AT + 40
+    assert mcu.state == 1  # MCU went NORMAL -> ALARM
+
+    with open(tmp_path / "metrics.csv") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) >= 40
+    assert "speed_mm_s" in rows[0]
+    states = [r["state"] for r in rows]
+    assert states[0] == "LEARNING" and "ALARM" in states
+    assert all(s in ("LEARNING", "NORMAL") for r, s in zip(rows, states) if float(r["t_end_s"]) <= TOXIC_AT)

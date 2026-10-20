@@ -6,9 +6,9 @@ The pipeline itself lives in [`app/python/aquasentinel/`](../app/python/aquasent
 
 | File | Purpose |
 |---|---|
-| `replay.py` | Run the pipeline on a video → metrics CSV, optional annotated video, processing FPS |
+| `replay.py` | Run the pipeline and anomaly detector on a video → metrics CSV with the detector's verdict, optional annotated video, processing FPS |
 | `calibrate.py` | Click two points on the ruler in the frame → `--mm-per-px` value |
-| `synthetic.py` | Generate test videos with known speeds and still animals |
+| `synthetic.py` | Generate test videos with known speeds, still animals and an optional simulated pollutant |
 | `tests/` | Checks against synthetic ground truth (`pytest vision/tests`) |
 
 ## Setup
@@ -50,12 +50,32 @@ python vision/replay.py data/raw/2026-10-24_normal_az_01.mp4 --background data/r
 | `speed_mm_s` | Median of each animal's mean swimming speed |
 | `active_fraction` | Share of measured animals faster than 1 mm/s |
 | `mean_y` | Average vertical position (0 = top, 1 = bottom) |
+| `state` | Detector verdict: `LEARNING`, `NORMAL`, `WARNING`, `ALARM` or `NO_DATA` |
+| `score` | Accumulated evidence (CUSUM), in baseline standard deviations; `ALARM` at 7 |
+| `reason` | Which metric moved and which way, e.g. `speed down` |
 
 ## How it works
 
 1. **Detect by darkness, not motion.** Each frame is compared with the empty-cell background; pixels clearly darker are animals. An animal that stops moving is still detected, and immobility is exactly the toxic response we want to see. Global brightness drift is compensated.
 2. **Track.** Greedy nearest-neighbour linking between frames, limited by the fastest plausible swimming speed (`--max-speed`, default 40 mm/s).
 3. **Measure.** Per time window (default 10 s), every animal's mean speed is computed, then the median over animals. Medians make the result robust to tracking errors when animals cross.
+4. **Decide.** The first windows (`--learn`, default 30 = 5 min) of clean water form the baseline. Each later window's speed and active fraction become robust z-scores against it, and a two-sided CUSUM adds up persistent deviations: one odd window does nothing, a sustained drop (or the hyperactivity some toxicants cause first) builds up fast. `WARNING` at 4, `ALARM` at 7; `ALARM` stays until reset, like the valve. Details: [`anomaly.py`](../app/python/aquasentinel/anomaly.py).
+
+## Simulating a pollutant
+
+Generate 6 minutes of video in which a pollutant arrives at 4:00 (swimming slows to 30% over a minute and half the animals stop), then replay it with a 2-minute learning period:
+
+```bash
+python vision/synthetic.py data/raw/toxic.mp4 --empty data/raw/toxic_empty.mp4 --moving 10 --still 0 --seconds 360 --toxic-at 240
+```
+
+```bash
+python vision/replay.py data/raw/toxic.mp4 --background data/raw/toxic_empty.mp4 --mm-per-px 0.05 --learn 12 --annotate --out data/processed
+```
+
+Result: `NORMAL` until the pollutant, `ALARM (speed down)` at **270.9 s**, 31 s after onset, when the median speed had dropped about 25%. The annotated video shows the verdict in a coloured bar at the bottom.
+
+On generated clean-water noise, five independent 24-hour runs raised no alarm. A sudden 30% drop alarms within 1 minute, and a slow 1%-per-window decline is caught rather than absorbed into the baseline (`tests/test_anomaly.py`). **Real recordings are noisier and correlated over time, so the thresholds must be checked against the lab's multi-day baseline runs.**
 
 ## Tuning
 
