@@ -3,7 +3,7 @@
 // Exposes each part to Python one at a time so the lab team can check the
 // wiring step by step. All outputs start OFF. Not the real application.
 //
-// Not yet compiled or run on hardware. Pins match hardware/wiring/README.md.
+// Compiles for arduino:zephyr:unoq; not yet run on hardware. Pins match hardware/wiring/README.md.
 
 #include "Arduino_RouterBridge.h"
 #include <OneWire.h>

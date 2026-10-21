@@ -4,7 +4,7 @@
 // fail-safe watchdog. The Linux side only sends heartbeats and alarm requests;
 // if those stop, this sketch closes the valve on its own.
 //
-// Not yet run on hardware. Pins match hardware/wiring/README.md.
+// Compiles for arduino:zephyr:unoq; not yet run on hardware. Pins match hardware/wiring/README.md.
 
 #include "Arduino_RouterBridge.h"
 

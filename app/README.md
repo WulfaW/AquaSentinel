@@ -41,7 +41,7 @@ Files in the app's `data/` folder on the board (git-ignored):
 
 ## Status
 
-- **Sketch:** watchdog, state machine and Bridge wiring. Not yet compiled or run on a board.
+- **Sketch:** watchdog, state machine and Bridge wiring. **Compiles and links** for `arduino:zephyr:unoq` (board package 1.0.0, Arduino_RouterBridge 0.4.4): 92 KB flash (11%), 36 KB RAM (14%), no warnings. Check with `scripts/compile-sketches.sh`. Not yet run on a board.
 - **`main.py`:** full pipeline. Tested on a laptop by `vision/tests/test_app_main.py`, which runs it with stand-ins for the camera, Bridge and MCU against a synthetic pollutant. **Not yet run on a board**, and the `Camera` API (constructor arguments, `capture()` return type) is taken from Arduino's examples, not verified.
 - **Dashboard upload:** `aquasentinel/telemetry.py` sends readings and events to Supabase from a background thread, buffering in SQLite when offline. Tested against a local stand-in server (`vision/tests/test_telemetry.py`) and inside the `main.py` test.
 - Still to come: temperature, LED matrix, threshold calibration on real baseline data.
