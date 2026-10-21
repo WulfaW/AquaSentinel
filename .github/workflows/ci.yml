@@ -1,0 +1,98 @@
+name: CI
+
+# Runs on every pull request and on main. Three independent jobs:
+#   python    – vision/detector/telemetry/app tests, lint, LED matrix pictures, flow cell geometry
+#   dashboard – type check, database security checks (PGlite), production build
+#   firmware  – compile both MCU sketches for the Arduino UNO Q
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13" # same as the App Lab container on the board
+          cache: pip
+          cache-dependency-path: vision/requirements.txt
+
+      - name: Install dependencies
+        # Headless OpenCV: the runner has no display libraries.
+        run: |
+          python -m pip install --upgrade pip
+          pip install opencv-python-headless numpy pytest pyflakes manifold3d trimesh
+
+      - name: Lint
+        run: python -m pyflakes app/python vision scripts hardware/flow-cell hardware/wiring
+
+      - name: Tests
+        run: python -m pytest vision/tests -q
+
+      - name: LED matrix pictures
+        run: python scripts/matrix_preview.py --check
+
+      - name: Flow cell model builds and passes its geometry checks
+        run: python hardware/flow-cell/flow_cell.py --out "$RUNNER_TEMP/stl"
+
+  dashboard:
+    name: Dashboard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+
+      - run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Database security checks
+        run: npm run test:sql
+
+      - name: Production build
+        run: npm run build
+
+  firmware:
+    name: Firmware compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Cache board package and libraries
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.arduino15
+            ~/Arduino/libraries
+          key: arduino-${{ runner.os }}-${{ hashFiles('scripts/compile-sketches.sh') }}
+
+      - name: Compile sketches
+        run: bash scripts/compile-sketches.sh
