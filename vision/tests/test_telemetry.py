@@ -17,12 +17,14 @@ class FakeSupabase:
     def __init__(self):
         self.bodies, self.headers = [], []
         self.fail_with = None  # e.g. 503, or 400
+        self.failed = 0  # requests answered with fail_with
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 if outer.fail_with:
+                    outer.failed += 1
                     self.send_response(outer.fail_with)
                     self.send_header("Content-Type", "application/json")
                     self.end_headers()
@@ -113,7 +115,7 @@ def test_keeps_records_while_offline_and_sends_them_later(server, tmp_path):
     t = make(server, tmp_path, interval_s=0.1)
     for i in range(5):
         t.reading(speed=float(i), state="NORMAL")
-    time.sleep(0.8)
+    assert wait_for(lambda: server.failed >= 1)  # an upload was really attempted and refused
     assert server.readings() == []
     server.fail_with = None
     # Back-off doubles from 0.1 s, so the retry comes within a few seconds.
@@ -126,7 +128,7 @@ def test_buffer_survives_a_restart(server, tmp_path):
     server.fail_with = 503
     t = make(server, tmp_path)
     t.reading(speed=1.0, state="NORMAL")
-    time.sleep(0.5)
+    assert wait_for(lambda: server.failed >= 1)
     t.close()
     server.fail_with = None
     t2 = make(server, tmp_path)  # same outbox.db, e.g. after a reboot
@@ -138,7 +140,8 @@ def test_rejected_data_is_dropped_so_it_cannot_block_the_queue(server, tmp_path)
     server.fail_with = 400
     t = make(server, tmp_path)
     t.reading(speed=1.0, state="BOGUS")
-    time.sleep(0.6)
+    # Wait for the rejection itself; a fixed sleep raced the upload thread on slower machines.
+    assert wait_for(lambda: server.failed >= 1)
     server.fail_with = None
     t.reading(speed=2.0, state="NORMAL")
     assert wait_for(lambda: len(server.readings()) == 1)
