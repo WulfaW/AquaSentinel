@@ -26,6 +26,16 @@ The MCU exposes these functions; Python calls them with `Bridge.call(name)`:
 
 The MCU boots into `FAILSAFE` and only opens the valve after Linux is alive **and** someone resets it.
 
+## LED matrix
+
+The MCU shows its own state on the board's 13 × 8 LED matrix, so the status is visible even without the dashboard or a network:
+
+![LED matrix states](../docs/images/led-matrix-states.png)
+
+`FAIL` also shows from power-on until Linux is up and someone resets the alarm. The pictures are plain text (`ART_OK`, `ART_ALARM`, `ART_FAIL`) at the top of `sketch.ino`. After editing them, run `python scripts/matrix_preview.py` to check the size and redraw this image. Which way up the matrix is on the physical board hasn't been checked yet; if a picture appears mirrored, flip the strings.
+
+Only fixed pictures are used. The library's scrolling text blocks `loop()` while it scrolls, which would stall the watchdog and the Bridge.
+
 ## What main.py does
 
 Every frame: camera → detection and tracking. Every window (10 s): behaviour metrics → anomaly detector → on `ALARM`, `raise_alarm` to the MCU, once. Every 2 s: heartbeat plus MCU state check. When a human resets the MCU (button or dashboard), the detector's evidence is cleared too. If configured, every window and every state change also goes to the dashboard.
@@ -41,7 +51,7 @@ Files in the app's `data/` folder on the board (git-ignored):
 
 ## Status
 
-- **Sketch:** watchdog, state machine and Bridge wiring. Not yet compiled or run on a board.
+- **Sketch:** watchdog, state machine, Bridge wiring and LED matrix status. **Compiles and links** for `arduino:zephyr:unoq` (board package 1.0.0, Arduino_RouterBridge 0.4.4): 94 KB flash (11%), 37 KB RAM (14%), no warnings. Check with `scripts/compile-sketches.sh`. Not yet run on a board.
 - **`main.py`:** full pipeline. Tested on a laptop by `vision/tests/test_app_main.py`, which runs it with stand-ins for the camera, Bridge and MCU against a synthetic pollutant. **Not yet run on a board**, and the `Camera` API (constructor arguments, `capture()` return type) is taken from Arduino's examples, not verified.
 - **Dashboard upload:** `aquasentinel/telemetry.py` sends readings and events to Supabase from a background thread, buffering in SQLite when offline. Tested against a local stand-in server (`vision/tests/test_telemetry.py`) and inside the `main.py` test.
 - Still to come: temperature, LED matrix, threshold calibration on real baseline data.
