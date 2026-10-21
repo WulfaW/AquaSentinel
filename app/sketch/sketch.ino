@@ -6,6 +6,7 @@
 //
 // Compiles for arduino:zephyr:unoq; not yet run on hardware. Pins match hardware/wiring/README.md.
 
+#include "Arduino_LED_Matrix.h"
 #include "Arduino_RouterBridge.h"
 
 // --- Pins -------------------------------------------------------------------
@@ -19,6 +20,8 @@ const int PIN_RESET_BTN = 4;  // Push button to GND, internal pull-up
 const unsigned long HEARTBEAT_TIMEOUT_MS = 10000;  // Linux sends one every ~2 s
 const unsigned long BUZZER_PULSE_MS = 500;         // FAILSAFE beep period
 const unsigned long DEBOUNCE_MS = 50;
+const unsigned long ALARM_BLINK_MS = 250;     // fast blink on the LED matrix
+const unsigned long FAILSAFE_BLINK_MS = 600;  // slow blink
 
 enum State { NORMAL = 0, ALARM = 1, FAILSAFE = 2 };
 
@@ -26,6 +29,75 @@ enum State { NORMAL = 0, ALARM = 1, FAILSAFE = 2 };
 State state = FAILSAFE;
 unsigned long lastHeartbeatMs = 0;
 bool heartbeatSeen = false;
+
+// --- Onboard LED matrix (13 x 8) -----------------------------------------------
+// The state is visible on the board itself, without the dashboard.
+// '#' = LED on. Edit freely; scripts/matrix_preview.py renders these to an image.
+const char *const ART_OK[8] = {
+  "..###..#...#.",
+  ".#...#.#..#..",
+  ".#...#.#.#...",
+  ".#...#.##....",
+  ".#...#.#.#...",
+  ".#...#.#..#..",
+  "..###..#...#.",
+  ".............",
+};
+const char *const ART_ALARM[8] = {
+  "......#......",
+  ".....###.....",
+  "....##.##....",
+  "...###.###...",
+  "..####.####..",
+  ".###########.",
+  "######.######",
+  "#############",
+};
+const char *const ART_FAIL[8] = {
+  ".............",
+  "###..#..#.#..",
+  "#...#.#.#.#..",
+  "##..###.#.#..",
+  "#...#.#.#.#..",
+  "#...#.#.#.###",
+  ".............",
+  ".............",
+};
+
+Arduino_LED_Matrix matrix;
+uint8_t frameOk[104], frameAlarm[104], frameFail[104], frameBlank[104];
+const uint8_t *shownFrame = nullptr;
+
+void toFrame(const char *const art[8], uint8_t *frame) {
+  for (int y = 0; y < 8; y++) {
+    for (int x = 0; x < 13; x++) {
+      frame[y * 13 + x] = art[y][x] == '#' ? 7 : 0;  // 3-bit grayscale, 7 = full brightness
+    }
+  }
+}
+
+void show(const uint8_t *frame) {
+  if (frame == shownFrame) return;
+  matrix.draw(frame);
+  shownFrame = frame;
+}
+
+// Non-blocking: called every loop(). The library's scrolling text would block
+// loop() and starve the watchdog, so only fixed pictures are used.
+void updateMatrix() {
+  unsigned long now = millis();
+  switch (state) {
+    case NORMAL:
+      show(frameOk);
+      break;
+    case ALARM:
+      show((now / ALARM_BLINK_MS) % 2 ? frameBlank : frameAlarm);
+      break;
+    case FAILSAFE:
+      show((now / FAILSAFE_BLINK_MS) % 2 ? frameBlank : frameFail);
+      break;
+  }
+}
 
 bool heartbeatFresh() {
   return heartbeatSeen && (millis() - lastHeartbeatMs) < HEARTBEAT_TIMEOUT_MS;
@@ -78,6 +150,14 @@ void setup() {
   pinMode(PIN_RESET_BTN, INPUT_PULLUP);
   applyOutputs();
 
+  matrix.begin();
+  matrix.setGrayscaleBits(3);
+  toFrame(ART_OK, frameOk);
+  toFrame(ART_ALARM, frameAlarm);
+  toFrame(ART_FAIL, frameFail);
+  memset(frameBlank, 0, sizeof(frameBlank));
+  show(frameFail);  // visible while Linux boots and Bridge.begin() waits
+
   Bridge.begin();
   Bridge.provide_safe("heartbeat", heartbeat);
   Bridge.provide_safe("raise_alarm", raiseAlarm);
@@ -93,6 +173,7 @@ void loop() {
   if (state == FAILSAFE) {
     digitalWrite(PIN_BUZZER, (millis() / BUZZER_PULSE_MS) % 2 ? HIGH : LOW);
   }
+  updateMatrix();
 
   // Non-blocking button: a stuck button must never stall the watchdog.
   static unsigned long pressedSince = 0;
@@ -109,5 +190,4 @@ void loop() {
   }
 
   // TODO: DS18B20 temperature -> Bridge.notify("temperature", celsius)
-  // TODO: show state on the onboard LED matrix
 }

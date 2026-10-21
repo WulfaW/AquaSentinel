@@ -27,7 +27,7 @@ Runs as the Python half of an Arduino App Lab app.
 | Watchdog | Expects a heartbeat from Linux every 2 s; more than 10 s without one → `FAILSAFE` |
 | Actuators | Peristaltic pump (MOSFET, PWM), solenoid valve (MOSFET), buzzer |
 | Sensors | DS18B20 water temperature, reported to Linux (speed depends strongly on temperature) |
-| Local display | Onboard LED matrix shows the state, so status is visible without the dashboard |
+| Local display | Onboard LED matrix: `OK` steady, warning triangle blinking fast on `ALARM`, `FAIL` blinking slowly on `FAILSAFE` ([pictures](../app/README.md#led-matrix)) |
 | Manual reset | Button to acknowledge an alarm and reopen the valve |
 
 ### Dashboard (Next.js + Supabase)
