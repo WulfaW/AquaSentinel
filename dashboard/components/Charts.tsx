@@ -13,6 +13,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { useLang } from "@/lib/i18n";
 import type { Reading } from "@/lib/types";
 import { ALARM_SCORE, SCORE_DISPLAY_MAX, WARNING_SCORE } from "@/lib/types";
 
@@ -61,8 +62,6 @@ function bands(readings: Reading[]): { from: number; to: number; state: string }
   return out;
 }
 
-const time = (t: number) => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-const stamp = (t: number) => new Date(t).toLocaleString([], { dateStyle: "short", timeStyle: "medium" });
 
 function Chart({
   title,
@@ -73,6 +72,7 @@ function Chart({
   shading,
   domain,
   thresholds = [],
+  locale,
 }: {
   title: string;
   data: Point[];
@@ -82,7 +82,10 @@ function Chart({
   shading: { from: number; to: number; state: string }[];
   domain?: [number, number | "auto"];
   thresholds?: { value: number; label: string; colour: string }[];
+  locale: string;
 }) {
+  const time = (t: number) => new Date(t).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" });
+  const stamp = (t: number) => new Date(t).toLocaleString(locale, { dateStyle: "short", timeStyle: "medium" });
   return (
     <figure className="chart">
       <figcaption>{title}</figcaption>
@@ -142,19 +145,20 @@ export function Charts({ readings }: { readings: Reading[] }) {
   const data = useMemo(() => downsample(readings), [readings]);
   const shading = useMemo(() => bands(readings), [readings]);
   const unit = readings[readings.length - 1]?.unit ?? "mm";
+  const { t } = useLang();
+  const common = { data, shading, locale: t.locale };
 
-  if (!readings.length) return <p className="empty">No readings in this time range yet.</p>;
+  if (!readings.length) return <p className="empty">{t.charts.empty}</p>;
   return (
     <div className="charts">
-      <Chart title={`Swimming speed (${unit}/s)`} data={data} dataKey="speed" unit={`${unit}/s`}
-             colour="var(--series-1)" shading={shading} />
-      <Chart title="Active animals (%)" data={data} dataKey="active" unit="%" colour="var(--series-2)"
-             shading={shading} domain={[0, 100]} />
-      <Chart title={`Evidence score (CUSUM, shown up to ${SCORE_DISPLAY_MAX})`} data={data} dataKey="score" unit=""
-             colour="var(--series-3)" shading={shading} domain={[0, SCORE_DISPLAY_MAX]}
+      <Chart title={t.charts.speed(unit)} dataKey="speed" unit={`${unit}/s`} colour="var(--series-1)" {...common} />
+      <Chart title={t.charts.active} dataKey="active" unit="%" colour="var(--series-2)" domain={[0, 100]}
+             {...common} />
+      <Chart title={t.charts.score(SCORE_DISPLAY_MAX)} dataKey="score" unit="" colour="var(--series-3)"
+             domain={[0, SCORE_DISPLAY_MAX]} {...common}
              thresholds={[
-               { value: WARNING_SCORE, label: "warning", colour: "var(--warning)" },
-               { value: ALARM_SCORE, label: "alarm", colour: "var(--alarm)" },
+               { value: WARNING_SCORE, label: t.charts.warning, colour: "var(--warning)" },
+               { value: ALARM_SCORE, label: t.charts.alarm, colour: "var(--alarm)" },
              ]} />
     </div>
   );

@@ -4,11 +4,15 @@ import { useEffect, useState } from "react";
 
 import { Charts } from "@/components/Charts";
 import { EventLog } from "@/components/EventLog";
+import { HowItWorks } from "@/components/HowItWorks";
+import { Logo } from "@/components/Logo";
 import { StatusPanel } from "@/components/StatusPanel";
+import { translateReason, useLang, type Lang } from "@/lib/i18n";
 import { useDashboardData, useDevices } from "@/lib/useDashboardData";
 import { RANGES, type RangeKey } from "@/lib/types";
 
 export default function Dashboard() {
+  const { t, lang, setLang } = useLang();
   const { devices, error: deviceError } = useDevices();
   const [deviceId, setDeviceId] = useState<string | null>(null);
   const [range, setRange] = useState<RangeKey>("6h");
@@ -30,54 +34,63 @@ export default function Dashboard() {
   return (
     <main>
       <header className="top">
-        <div>
-          <h1>AquaSentinel</h1>
-          <p className="subtitle">Live water toxicity monitoring with <em>Daphnia magna</em> on Arduino UNO Q</p>
+        <div className="brand">
+          <Logo size={40} />
+          <div>
+            <h1>AquaSentinel</h1>
+            <p className="subtitle">{t.subtitle}</p>
+          </div>
         </div>
         <div className="controls">
           {devices.length > 1 ? (
-            <select value={deviceId ?? ""} onChange={(e) => setDeviceId(e.target.value)} aria-label="Device">
+            <select value={deviceId ?? ""} onChange={(e) => setDeviceId(e.target.value)} aria-label={t.facts.device}>
               {devices.map((d) => (
                 <option key={d.id} value={d.id}>{d.name}</option>
               ))}
             </select>
           ) : null}
-          <div className="range" role="group" aria-label="Time range">
+          <div className="seg" role="group" aria-label="Time range">
             {(Object.keys(RANGES) as RangeKey[]).map((r) => (
               <button key={r} className={r === range ? "on" : ""} onClick={() => setRange(r)}>{r}</button>
             ))}
           </div>
-          <span className={`live ${data.live ? "live-on" : ""}`}>{data.live ? "● live" : "○ connecting"}</span>
+          <div className="seg" role="group" aria-label="Language">
+            {(["tr", "en"] as Lang[]).map((l) => (
+              <button key={l} className={l === lang ? "on" : ""} onClick={() => setLang(l)} lang={l}>
+                {l.toUpperCase()}
+              </button>
+            ))}
+          </div>
+          <span className={`live ${data.live ? "live-on" : ""}`}>{data.live ? t.live : t.connecting}</span>
         </div>
       </header>
 
       {data.mode === "demo" ? (
         <p className="banner">
-          Demo mode: simulated data. Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_KEY</code> to
-          show the real device.
+          <strong>{t.demoBanner}</strong> {t.demoHint}
         </p>
       ) : null}
-      {error ? <p className="banner banner-error">Could not load data: {error}</p> : null}
-      {data.mode === "live" && !devices.length && !error ? (
-        <p className="banner">No devices registered yet. See dashboard/README.md.</p>
-      ) : null}
+      {error ? <p className="banner banner-error">{t.loadError} {error}</p> : null}
+      {data.mode === "live" && !devices.length && !error ? <p className="banner">{t.noDevices}</p> : null}
 
       <StatusPanel device={device} latest={latest} now={now} />
 
       <div className="grid">
         <section>
-          <h2>Behaviour</h2>
-          {data.status === "loading" ? <p className="empty">Loading…</p> : <Charts readings={data.readings} />}
+          <h2>{t.behaviour}</h2>
+          {data.status === "loading" ? <p className="empty">{t.loading}</p> : <Charts readings={data.readings} />}
         </section>
         <section>
-          <h2>Events</h2>
+          <h2>{t.events}</h2>
           <EventLog events={data.events} />
         </section>
       </div>
 
+      <HowItWorks />
+
       <footer>
-        {device ? `${device.name}${device.location ? ` · ${device.location}` : ""} · ` : ""}
-        Readings every {latest?.window_s ?? 10} s · Speeds are medians over all tracked animals
+        {device ? `${device.name}${device.location ? ` · ${translateReason(device.location, t)}` : ""} · ` : ""}
+        {t.footer(latest?.window_s ?? 10)}
       </footer>
     </main>
   );
