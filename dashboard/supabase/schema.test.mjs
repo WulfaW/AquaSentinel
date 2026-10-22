@@ -40,7 +40,8 @@ ok(JSON.stringify(pub.rows.map(r => r.tablename)) === '["events","readings"]', "
 await db.exec("set role anon");
 
 const reading = (state, speed) => ({ ts: new Date().toISOString(), window_s: 10, fps: 18.2, n_detected: 12,
-  n_tracks: 11, speed, unit: "mm", active_fraction: 0.8, mean_y: 0.5, temp_c: null, state, score: 0.4,
+  n_tracks: 11, speed, unit: "mm", active_fraction: 0.8, mean_y: 0.5, temp_c: null, speed_baseline: 3.3,
+  speed_sigma: 0.17, state, score: 0.4,
   reason: "", mcu_state: "NORMAL" });
 
 const res = await db.query(`select public.ingest($1, $2, $3::jsonb, $4::jsonb) as n`,
@@ -50,6 +51,9 @@ ok(res.rows[0].n === 2, "ingest() with the right key inserts readings (incl. a n
 
 const rows = await db.query(`select count(*)::int as n from public.readings`);
 ok(rows.rows[0].n === 2, "anon can read readings");
+const base = await db.query(`select speed_baseline, speed_sigma from public.readings limit 1`);
+ok(Math.abs(base.rows[0].speed_baseline - 3.3) < 1e-6 && Math.abs(base.rows[0].speed_sigma - 0.17) < 1e-6,
+   "ingest() stores the detector baseline (speed_baseline, speed_sigma)");
 const ev = await db.query(`select type from public.events`);
 ok(ev.rows.length === 1 && ev.rows[0].type === "START", "anon can read events");
 const dev = await db.query(`select id, name, last_seen from public.devices`);

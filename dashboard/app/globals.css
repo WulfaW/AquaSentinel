@@ -12,6 +12,8 @@
   --series-1: #1f78b4;
   --series-2: #12936f;
   --series-3: #7a4fd0;
+  --series-4: #c0582a;
+  --series-5: #1f78b4;
   --brand: #0b6f8f;
   --brand-soft: #e3f3f6;
   color-scheme: light;
@@ -32,6 +34,8 @@
     --series-1: #5fb0e8;
     --series-2: #3fc79c;
     --series-3: #a888ff;
+    --series-4: #f08a5d;
+    --series-5: #5fb0e8;
     --brand: #3fb6c4;
     --brand-soft: #102a31;
     color-scheme: dark;
@@ -92,6 +96,10 @@ code { font-size: 13px; }
 .charts { display: flex; flex-direction: column; gap: 6px; }
 .chart { margin: 0; }
 .chart figcaption { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.section-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.section-head h2 { margin: 0; }
+.btn { border: 1px solid var(--border); background: var(--panel); color: var(--text); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.btn:hover { border-color: var(--brand); color: var(--brand); }
 .empty { color: var(--muted); }
 
 .events { list-style: none; margin: 0; padding: 0; max-height: 640px; overflow-y: auto; }
