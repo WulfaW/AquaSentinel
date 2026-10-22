@@ -21,6 +21,7 @@ from arduino.app_peripherals.camera import Camera
 from arduino.app_utils import App, Bridge
 
 from aquasentinel import AnomalyConfig, AnomalyDetector, Pipeline, PipelineConfig, State, median_background
+from aquasentinel.notify import TelegramNotifier
 from aquasentinel.snapshot import annotate, encode_jpeg
 from aquasentinel.telemetry import Telemetry
 
@@ -43,6 +44,11 @@ DEFAULTS = {
     "background_frames": 60,
     # Annotated camera image: saved to data/snapshot.jpg and sent to the dashboard. 0 = off.
     "snapshot_period_s": 30,
+    # Telegram alerts to the team (both needed; see app/README.md). Never commit the token.
+    "telegram_bot_token": "",
+    "telegram_chat_id": "",
+    "notify_lang": "tr",
+    "telegram_api": "https://api.telegram.org",
     # Dashboard upload (all four needed; leave empty to run offline). Never commit these.
     "supabase_url": "",
     "supabase_key": "",  # the project's publishable (anon) key, NOT the secret key
@@ -109,6 +115,13 @@ class Monitor:
             log(f"uploading to {config['supabase_url']} as {config['device_name']}")
         else:
             log("dashboard upload not configured: running offline")
+        self.notifier = None
+        if config["telegram_bot_token"] and config["telegram_chat_id"]:
+            self.notifier = TelegramNotifier(
+                config["telegram_bot_token"], config["telegram_chat_id"], lang=config["notify_lang"],
+                device=config["device_name"] or "AquaSentinel", api=config["telegram_api"], log=log)
+            self.notifier.notify("START", f"{width}x{height}")
+            log("Telegram alerts on")
 
         self.t0 = time.monotonic()
         self.last_heartbeat = -HEARTBEAT_PERIOD_S
@@ -117,6 +130,7 @@ class Monitor:
         self.alarm_sent = False
         self.frames = 0
         self.state = None
+        self.last_frame = None
         self.snapshot_period_s = config["snapshot_period_s"]
         self.last_snapshot = -math.inf
         self._open_log()
@@ -144,12 +158,16 @@ class Monitor:
         if mcu_state != self.mcu_state:
             log(f"MCU state: {mcu_state}")
             self.send_event(f"MCU_{mcu_state}")
+            # Fail-safe while running (not the normal one at power-on) means Linux went quiet.
+            if mcu_state == "FAILSAFE" and self.mcu_state in ("NORMAL", "ALARM"):
+                self.alert("FAILSAFE")
             # A human reset the MCU (button or dashboard): start collecting evidence afresh.
             if mcu_state == "NORMAL" and self.detector.latched:
                 self.detector.reset()
                 self.alarm_sent = False
                 log("detector reset after MCU reset")
                 self.send_event("RESET", "detector evidence cleared after MCU reset")
+                self.alert("NORMAL")
             self.mcu_state = mcu_state
 
     def on_window(self, metrics, t):
@@ -177,6 +195,10 @@ class Monitor:
                 mcu_state=self.mcu_state)
         if verdict.state != self.state:
             self.send_event(verdict.state.value, verdict.reason)
+            if verdict.state == State.WARNING:
+                self.alert("WARNING", verdict.reason)
+            elif verdict.state == State.ALARM:
+                self.alert("ALARM", verdict.reason, photo=self.make_snapshot(self.last_frame, "ALARM"))
             log(f"detector: {verdict.state.value}" + (f" ({verdict.reason}, score {verdict.score:.1f})"
                                                        if verdict.reason else "") + f" at {fps:.1f} FPS")
             self.state = verdict.state
@@ -198,11 +220,16 @@ class Monitor:
         elif not valid and self.temp_c is not None:
             log("temperature sensor lost (no valid DS18B20 reading)")
             self.send_event("TEMP_SENSOR_LOST")
+            self.alert("TEMP_SENSOR_LOST")
         self.temp_c = round(float(value), 2) if valid else None
 
     def send_event(self, type_, detail=""):
         if self.telemetry:
             self.telemetry.event(type_, detail)
+
+    def alert(self, kind, detail="", photo=None):
+        if self.notifier:
+            self.notifier.notify(kind, detail, photo)
 
     def step(self):
         t = time.monotonic() - self.t0
@@ -212,6 +239,7 @@ class Monitor:
             time.sleep(0.01)
             return
         self.frames += 1
+        self.last_frame = frame
         metrics = self.pipeline.process(t, frame)
         if metrics:
             self.on_window(metrics, t)
@@ -219,13 +247,21 @@ class Monitor:
             self.last_snapshot = t
             self.take_snapshot(frame)
 
-    def take_snapshot(self, frame):
-        state = self.state.value if self.state else "LEARNING"
+    def make_snapshot(self, frame, state=None):
+        """Annotated JPEG of a frame, or None if that fails (it must never stop monitoring)."""
+        if frame is None:
+            return None
+        state = state or (self.state.value if self.state else "LEARNING")
         label = "" if self.temp_c is None else f"{self.temp_c:.1f} C"
         try:
-            jpeg = encode_jpeg(annotate(frame, self.pipeline.detections, state, label))
-        except Exception as err:  # a bad frame must never stop monitoring
+            return encode_jpeg(annotate(frame, self.pipeline.detections, state, label))
+        except Exception as err:
             log(f"snapshot failed: {err}")
+            return None
+
+    def take_snapshot(self, frame):
+        jpeg = self.make_snapshot(frame)
+        if jpeg is None:
             return
         SNAPSHOT_PATH.write_bytes(jpeg)
         if self.telemetry:

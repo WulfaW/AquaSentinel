@@ -77,6 +77,20 @@ const en = {
     download: "Download CSV",
   },
   eventsEmpty: "No events yet.",
+  alerts: {
+    off: "Alerts",
+    on: "Alerts on",
+    blocked: "Alerts blocked in this browser",
+    unsupported: "This browser can't show notifications",
+    hint: "Desktop notifications for warnings and alarms while this page is open",
+    testTitle: "AquaSentinel alerts are on",
+    testBody: "You'll be notified about warnings and alarms while this page is open.",
+    titles: {
+      ALARM: "🚨 Toxicity alarm",
+      WARNING: "⚠️ Warning",
+      MCU_FAILSAFE: "⛔ Fail-safe: valve closed",
+    } as Record<string, string>,
+  },
   camera: {
     title: "Camera",
     updated: "updated",
@@ -188,6 +202,20 @@ const tr: Dict = {
     download: "CSV indir",
   },
   eventsEmpty: "Henüz olay yok.",
+  alerts: {
+    off: "Uyarılar",
+    on: "Uyarılar açık",
+    blocked: "Bu tarayıcıda bildirimler engelli",
+    unsupported: "Bu tarayıcı bildirim gösteremiyor",
+    hint: "Bu sayfa açıkken uyarı ve alarmlar için masaüstü bildirimi",
+    testTitle: "AquaSentinel uyarıları açık",
+    testBody: "Bu sayfa açıkken uyarı ve alarmlardan haberdar olacaksınız.",
+    titles: {
+      ALARM: "🚨 Toksisite alarmı",
+      WARNING: "⚠️ Uyarı",
+      MCU_FAILSAFE: "⛔ Güvenli mod: vana kapalı",
+    },
+  },
   camera: {
     title: "Kamera",
     updated: "güncellendi",

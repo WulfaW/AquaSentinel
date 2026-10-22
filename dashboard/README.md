@@ -8,6 +8,8 @@ Without Supabase settings it runs in **demo mode** with simulated data.
 |---|---|
 | ![Dashboard in demo mode, English](screenshot-demo.jpg) | ![Dashboard in demo mode, Turkish](screenshot-demo-tr.jpg) |
 
+**Alerts:** the 🔔 button turns on browser notifications for new warnings, alarms and fail-safe events while the page is open. For alerts when nobody has the page open, the board sends Telegram messages (see [app/README.md](../app/README.md#telegram-alerts)).
+
 **Language:** Turkish or English, from the TR/EN switch (remembered per browser), a link with `?lang=tr` or `?lang=en` (handy for the jury), or else the browser's language. All texts are in [`lib/i18n.tsx`](lib/i18n.tsx), English and Turkish side by side; add a string to both.
 
 ## How data flows

@@ -104,6 +104,9 @@ code { font-size: 13px; }
 .section-head h2 { margin: 0; }
 .btn { border: 1px solid var(--border); background: var(--panel); color: var(--text); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; }
 .btn:hover { border-color: var(--brand); color: var(--brand); }
+.btn-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-on:hover { color: #fff; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .empty { color: var(--muted); }
 
 .events { list-style: none; margin: 0; padding: 0; max-height: 520px; overflow-y: auto; }

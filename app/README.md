@@ -27,6 +27,29 @@ The MCU exposes these functions; Python calls them with `Bridge.call(name)`:
 
 The MCU boots into `FAILSAFE` and only opens the valve after Linux is alive **and** someone resets it.
 
+## Telegram alerts
+
+The board can message the team's Telegram chat directly. That works even when nobody has the dashboard open:
+
+| When | Message |
+|---|---|
+| App starts | "AquaSentinel başladı" (confirms the bot is set up) |
+| Detector `WARNING` | Reason, e.g. "yüzme hızı düştü". At most one every 10 minutes. |
+| Detector `ALARM` | Reason, **with the annotated camera image**; the valve has been closed |
+| Valve controller drops to fail-safe while running | Linux went quiet or the board restarted. The normal fail-safe at power-on is not reported. |
+| Alarm reset by a person | Back to normal |
+| Temperature sensor lost | Once |
+
+Messages are in Turkish (`"notify_lang": "en"` for English). Sending never blocks monitoring: a failed message is retried 3 times over about a minute, then dropped (the dashboard keeps the full log).
+
+**Setup (5 minutes):**
+1. In Telegram, message **@BotFather** → `/newbot` → pick a name. It replies with a **bot token**.
+2. Create a group with the team and add the bot, then send any message in the group.
+3. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser. The group's `"chat":{"id":-100…}` is the **chat id**.
+4. In `data/config.json` on the board set `"telegram_bot_token"` and `"telegram_chat_id"`, then restart the app. The start-up message should arrive.
+
+The token lets anyone post as the bot, so keep it out of the repo and out of chat; it belongs only in `config.json` on the board.
+
 ## LED matrix
 
 The MCU shows its own state on the board's 13 × 8 LED matrix, so the status is visible even without the dashboard or a network:
