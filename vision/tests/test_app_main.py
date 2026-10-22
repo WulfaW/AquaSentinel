@@ -5,6 +5,7 @@ heartbeats flow, the alarm is sent once and only after the pollutant arrives,
 and every window is logged.
 """
 
+import base64
 import csv
 import json
 import runpy
@@ -131,6 +132,10 @@ def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
     # Dashboard upload: every window and the key events reached "Supabase".
     assert len(supabase.readings()) == len(rows)
     assert {r["state"] for r in supabase.readings()} >= {"LEARNING", "NORMAL", "ALARM"}
+    # Annotated camera snapshots: saved on the board and sent to the dashboard.
+    jpeg_magic = bytes([0xFF, 0xD8])
+    assert (tmp_path / "snapshot.jpg").read_bytes()[:2] == jpeg_magic
+    assert supabase.snapshots and base64.b64decode(supabase.snapshots[-1]["jpeg"])[:2] == jpeg_magic
     learned = [r for r in supabase.readings() if r["state"] != "LEARNING"]
     assert all(r["speed_baseline"] > 0 and r["speed_sigma"] > 0 for r in learned)
     assert all(r["speed_baseline"] is None for r in supabase.readings() if r["state"] == "LEARNING")

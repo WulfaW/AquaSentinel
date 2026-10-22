@@ -134,6 +134,53 @@ revoke all on function public.ingest(text, text, jsonb, jsonb) from public, anon
 grant execute on function public.ingest(text, text, jsonb, jsonb) to anon, authenticated;
 
 -- ---------------------------------------------------------------------------
+-- Camera snapshot: only the latest image per device, written through a checked function
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.snapshots (
+  device_id  uuid primary key references public.devices (id) on delete cascade,
+  ts         timestamptz not null,
+  jpeg       text not null  -- base64-encoded JPEG, small (~40 KB)
+);
+
+alter table public.snapshots enable row level security;
+drop policy if exists "public read" on public.snapshots;
+create policy "public read" on public.snapshots for select to anon, authenticated using (true);
+revoke all on public.snapshots from anon, authenticated;
+grant select on public.snapshots to anon, authenticated;
+
+create or replace function public.upload_snapshot(
+  device_name text,
+  device_key  text,
+  jpeg        text,
+  ts          timestamptz default now()
+) returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  dev uuid;
+begin
+  if length(jpeg) > 400000 then
+    raise exception 'snapshot too large (max 400000 base64 characters)';
+  end if;
+  select id into dev
+  from public.devices
+  where name = device_name
+    and key_hash = encode(extensions.digest(device_key, 'sha256'), 'hex');
+  if dev is null then
+    raise exception 'unknown device or wrong key' using errcode = '28000';
+  end if;
+  insert into public.snapshots (device_id, ts, jpeg) values (dev, upload_snapshot.ts, upload_snapshot.jpeg)
+  on conflict (device_id) do update set ts = excluded.ts, jpeg = excluded.jpeg;
+end;
+$$;
+
+revoke all on function public.upload_snapshot(text, text, text, timestamptz) from public, anon, authenticated;
+grant execute on function public.upload_snapshot(text, text, text, timestamptz) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
 -- Live updates for the dashboard
 -- ---------------------------------------------------------------------------
 

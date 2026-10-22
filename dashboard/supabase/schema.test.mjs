@@ -75,6 +75,18 @@ await expectError(`select public.ingest($1, $2, $3::jsonb, '[]'::jsonb)`, ["lab-
 const after = await db.query(`select count(*)::int as n from public.readings`);
 ok(after.rows[0].n === 2, "rejected calls inserted nothing");
 
+// --- camera snapshot ---
+const jpeg = Buffer.from("fake jpeg bytes").toString("base64");
+await db.query(`select public.upload_snapshot('lab-1', 's3cret', $1)`, [jpeg]);
+await db.query(`select public.upload_snapshot('lab-1', 's3cret', $1)`, [jpeg + "QQ=="]);
+const snap = await db.query(`select jpeg from public.snapshots`);
+ok(snap.rows.length === 1 && snap.rows[0].jpeg === jpeg + "QQ==", "upload_snapshot() keeps only the latest image per device");
+await expectError(`select public.upload_snapshot('lab-1', 'wrong', 'AAAA')`, [], "snapshot with a wrong key is rejected", /wrong key/);
+await expectError(`select public.upload_snapshot('lab-1', 's3cret', $1)`, ["A".repeat(400001)],
+  "oversized snapshot is rejected", /too large/);
+await expectError(`insert into public.snapshots (device_id, ts, jpeg) select id, now(), 'x' from public.devices`, [],
+  "anon cannot write snapshots directly", /permission denied/);
+
 await db.exec("reset role");
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

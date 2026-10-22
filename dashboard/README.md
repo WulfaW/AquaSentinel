@@ -20,7 +20,8 @@ flowchart LR
 
 - The board calls the database function `ingest(device_name, device_key, readings, events)` with the project's **publishable** key and a **per-device secret**. Only a SHA-256 hash of the secret is stored.
 - The dashboard reads `readings`, `events` and `devices` with the publishable key, and gets new rows live through Supabase Realtime.
-- No one can write tables directly; the publishable key can only read, plus call `ingest()`.
+- No one can write tables directly; the publishable key can only read, plus call `ingest()` and `upload_snapshot()`.
+- **Camera:** every 30 s the board sends a small annotated JPEG (~15–40 KB) through `upload_snapshot()`, which checks the same device secret. Only the newest image per device is kept (`snapshots` table), so storage doesn't grow. The dashboard polls it every 20 s.
 
 Schema, security rules and realtime setup: [`supabase/schema.sql`](supabase/schema.sql).
 

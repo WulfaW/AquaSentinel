@@ -21,6 +21,7 @@ from arduino.app_peripherals.camera import Camera
 from arduino.app_utils import App, Bridge
 
 from aquasentinel import AnomalyConfig, AnomalyDetector, Pipeline, PipelineConfig, State, median_background
+from aquasentinel.snapshot import annotate, encode_jpeg
 from aquasentinel.telemetry import Telemetry
 
 DATA = Path(os.environ.get("AQUASENTINEL_DATA", Path(__file__).resolve().parent.parent / "data"))
@@ -28,6 +29,7 @@ CONFIG_PATH = DATA / "config.json"
 BACKGROUND_PATH = DATA / "background.png"
 METRICS_PATH = DATA / "metrics.csv"
 OUTBOX_PATH = DATA / "outbox.db"
+SNAPSHOT_PATH = DATA / "snapshot.jpg"
 
 DEFAULTS = {
     "resolution": [640, 480],
@@ -39,6 +41,8 @@ DEFAULTS = {
     # true: rebuild data/background.png from the camera at start. The cell must be EMPTY.
     "capture_background": False,
     "background_frames": 60,
+    # Annotated camera image: saved to data/snapshot.jpg and sent to the dashboard. 0 = off.
+    "snapshot_period_s": 30,
     # Dashboard upload (all four needed; leave empty to run offline). Never commit these.
     "supabase_url": "",
     "supabase_key": "",  # the project's publishable (anon) key, NOT the secret key
@@ -113,6 +117,8 @@ class Monitor:
         self.alarm_sent = False
         self.frames = 0
         self.state = None
+        self.snapshot_period_s = config["snapshot_period_s"]
+        self.last_snapshot = -math.inf
         self._open_log()
 
     def _open_log(self):
@@ -209,6 +215,21 @@ class Monitor:
         metrics = self.pipeline.process(t, frame)
         if metrics:
             self.on_window(metrics, t)
+        if self.snapshot_period_s and t - self.last_snapshot >= self.snapshot_period_s:
+            self.last_snapshot = t
+            self.take_snapshot(frame)
+
+    def take_snapshot(self, frame):
+        state = self.state.value if self.state else "LEARNING"
+        label = "" if self.temp_c is None else f"{self.temp_c:.1f} C"
+        try:
+            jpeg = encode_jpeg(annotate(frame, self.pipeline.detections, state, label))
+        except Exception as err:  # a bad frame must never stop monitoring
+            log(f"snapshot failed: {err}")
+            return
+        SNAPSHOT_PATH.write_bytes(jpeg)
+        if self.telemetry:
+            self.telemetry.snapshot(jpeg)
 
 
 monitor = Monitor()
