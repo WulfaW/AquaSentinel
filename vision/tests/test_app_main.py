@@ -46,6 +46,11 @@ class FakeMcu:
                 self.state = 0
         elif name == "get_state":
             return self.state
+        elif name == "get_temperature":
+            # No reading for the first 10 s, then 20.5 °C, then the sensor drops out.
+            if self.heartbeats <= 5 or self.heartbeats > 90:
+                return float("nan")
+            return 20.5
         elif name == "raise_alarm":
             self.alarms.append(self.clock.t)
             if self.state == 0:
@@ -117,6 +122,8 @@ def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
         rows = list(csv.DictReader(f))
     assert len(rows) >= 40
     assert "speed_mm_s" in rows[0]
+    temps = [r["temp_c"] for r in rows]
+    assert temps[0] == "" and "20.50" in temps and temps[-1] == ""  # NaN from the MCU is logged as empty
     states = [r["state"] for r in rows]
     assert states[0] == "LEARNING" and "ALARM" in states
     assert all(s in ("LEARNING", "NORMAL") for r, s in zip(rows, states) if float(r["t_end_s"]) <= TOXIC_AT)
@@ -124,7 +131,10 @@ def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
     # Dashboard upload: every window and the key events reached "Supabase".
     assert len(supabase.readings()) == len(rows)
     assert {r["state"] for r in supabase.readings()} >= {"LEARNING", "NORMAL", "ALARM"}
+    uploaded = [r["temp_c"] for r in supabase.readings()]
+    assert 20.5 in uploaded and uploaded[0] is None and uploaded[-1] is None
     event_types = [e["type"] for e in supabase.events()]
     assert event_types[0] == "START"
-    for expected in ("MCU_FAILSAFE", "MCU_NORMAL", "ALARM", "ALARM_SENT", "MCU_ALARM"):
+    for expected in ("MCU_FAILSAFE", "MCU_NORMAL", "TEMP_SENSOR_OK", "ALARM", "ALARM_SENT", "MCU_ALARM",
+                     "TEMP_SENSOR_LOST"):
         assert expected in event_types, expected
