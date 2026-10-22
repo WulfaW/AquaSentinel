@@ -1,4 +1,5 @@
 # Laptop development only. The App Lab container on the board ships its own OpenCV.
 opencv-python>=4.8
 numpy>=1.24
+matplotlib>=3.8  # baseline_report.py plots
 pytest>=8

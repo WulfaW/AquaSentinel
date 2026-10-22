@@ -9,6 +9,7 @@ The pipeline itself lives in [`app/python/aquasentinel/`](../app/python/aquasent
 | `replay.py` | Run the pipeline and anomaly detector on a video → metrics CSV with the detector's verdict, optional annotated video, processing FPS |
 | `calibrate.py` | Click two points on the ruler in the frame → `--mm-per-px` value |
 | `synthetic.py` | Generate test videos with known speeds, still animals and an optional simulated pollutant |
+| `baseline_report.py` | Analyse clean-water baseline runs (`metrics.csv`) and suggest detector thresholds |
 | `tests/` | Checks against synthetic ground truth (`pytest vision/tests`) |
 
 ## Setup
@@ -76,6 +77,31 @@ python vision/replay.py data/raw/toxic.mp4 --background data/raw/toxic_empty.mp4
 Result: `NORMAL` until the pollutant, `ALARM (speed down)` at **270.9 s**, 31 s after onset, when the median speed had dropped about 25%. The annotated video shows the verdict in a coloured bar at the bottom.
 
 On generated clean-water noise, five independent 24-hour runs raised no alarm. A sudden 30% drop alarms within 1 minute, and a slow 1%-per-window decline is caught rather than absorbed into the baseline (`tests/test_anomaly.py`). **Real recordings are noisier and correlated over time, so the thresholds must be checked against the lab's multi-day baseline runs.**
+
+## Analysing baseline runs
+
+Before any pollutant tests, the lab records clean water for **at least 24 h, ideally 48 h**. Copy `data/metrics.csv` off the board (one file per run) and run:
+
+```bash
+python vision/baseline_report.py data/raw/lab1_day1.csv data/raw/lab1_day2.csv --out data/processed/baseline
+```
+
+`baseline_report.md` and its plots cover:
+- how much data there is, animals tracked, camera FPS
+- the noise of speed and active fraction, and how correlated it is from window to window
+- the temperature effect on speed (Q10)
+- **false alarms the current detector would raise on this clean water**
+- **suggested thresholds**, with how fast they catch a 20% and 30% speed drop injected into the same data
+
+Try it without real data:
+
+```bash
+python vision/baseline_report.py --demo
+```
+
+On the demo (48 h, ±1.5 °C day/night swing, correlated noise), the current thresholds (warning 4, alarm 7) raise **3 false alarms a day**. The suggested ones (13.7 / 24) raise none and still catch a 30% drop in about 1 minute and a 20% drop in about 1.5 minutes. Real data will differ: **set the final thresholds from the lab's own baseline report.**
+
+![Baseline report time series (demo)](../docs/images/baseline-demo.png)
 
 ## Tuning
 
