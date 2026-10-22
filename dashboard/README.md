@@ -4,7 +4,11 @@ Live web dashboard for AquaSentinel: detector state, valve controller state, swi
 
 Without Supabase settings it runs in **demo mode** with simulated data.
 
-![Dashboard in demo mode](screenshot-demo.jpg)
+| English (light) | Türkçe (dark) |
+|---|---|
+| ![Dashboard in demo mode, English](screenshot-demo.jpg) | ![Dashboard in demo mode, Turkish](screenshot-demo-tr.jpg) |
+
+**Language:** Turkish or English, from the TR/EN switch (remembered per browser), a link with `?lang=tr` or `?lang=en` (handy for the jury), or else the browser's language. All texts are in [`lib/i18n.tsx`](lib/i18n.tsx), English and Turkish side by side; add a string to both.
 
 ## How data flows
 
