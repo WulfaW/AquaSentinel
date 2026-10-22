@@ -20,6 +20,8 @@ export interface Reading {
   active_fraction: number | null;
   mean_y: number | null;
   temp_c: number | null;
+  speed_baseline: number | null; // detector's learned normal speed, null while learning
+  speed_sigma: number | null;
   state: DetectorState;
   score: number | null;
   reason: string | null;

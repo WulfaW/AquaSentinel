@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { Charts } from "@/components/Charts";
+import { Charts, downloadCsv } from "@/components/Charts";
 import { EventLog } from "@/components/EventLog";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Logo } from "@/components/Logo";
@@ -77,7 +77,22 @@ export default function Dashboard() {
 
       <div className="grid">
         <section>
-          <h2>{t.behaviour}</h2>
+          <div className="section-head">
+            <h2>{t.behaviour}</h2>
+            {data.readings.length ? (
+              <button
+                className="btn"
+                onClick={() =>
+                  downloadCsv(
+                    data.readings,
+                    `aquasentinel_${device?.name ?? "device"}_${range}_${new Date().toISOString().slice(0, 10)}.csv`,
+                  )
+                }
+              >
+                ⬇ {t.charts.download}
+              </button>
+            ) : null}
+          </div>
           {data.status === "loading" ? <p className="empty">{t.loading}</p> : <Charts readings={data.readings} />}
         </section>
         <section>

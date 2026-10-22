@@ -131,6 +131,9 @@ def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
     # Dashboard upload: every window and the key events reached "Supabase".
     assert len(supabase.readings()) == len(rows)
     assert {r["state"] for r in supabase.readings()} >= {"LEARNING", "NORMAL", "ALARM"}
+    learned = [r for r in supabase.readings() if r["state"] != "LEARNING"]
+    assert all(r["speed_baseline"] > 0 and r["speed_sigma"] > 0 for r in learned)
+    assert all(r["speed_baseline"] is None for r in supabase.readings() if r["state"] == "LEARNING")
     uploaded = [r["temp_c"] for r in supabase.readings()]
     assert 20.5 in uploaded and uploaded[0] is None and uploaded[-1] is None
     event_types = [e["type"] for e in supabase.events()]

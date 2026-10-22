@@ -122,7 +122,7 @@ class Monitor:
         if new:
             self.csv.writerow(["wall_time", "t_end_s", "fps", "n_detected", "n_tracks",
                                f"speed_{self.pipeline.unit}_s", "active_fraction", "mean_y",
-                               "temp_c", "state", "score", "reason", "mcu_state"])
+                               "temp_c", "speed_baseline", "speed_sigma", "state", "score", "reason", "mcu_state"])
 
     def heartbeat(self, t):
         if t - self.last_heartbeat < HEARTBEAT_PERIOD_S:
@@ -147,6 +147,9 @@ class Monitor:
             self.mcu_state = mcu_state
 
     def on_window(self, metrics, t):
+        # The normal range this window is judged against (read before the update), for the
+        # dashboard's baseline band. None while the detector is still learning.
+        base, sigma = self.detector.baseline("speed") if self.detector.learned else (None, None)
         verdict = self.detector.update(metrics)
         fps = self.frames / max(metrics.t_end_s - metrics.t_start_s, 1e-6)
         self.frames = 0
@@ -154,6 +157,7 @@ class Monitor:
                            metrics.n_detected, metrics.n_tracks, f"{metrics.speed:.3f}",
                            f"{metrics.active_fraction:.3f}", f"{metrics.mean_y:.3f}",
                            "" if self.temp_c is None else f"{self.temp_c:.2f}",
+                           "" if base is None else f"{base:.3f}", "" if sigma is None else f"{sigma:.3f}",
                            verdict.state.value, f"{verdict.score:.2f}", verdict.reason, self.mcu_state])
         self.log_file.flush()
         if self.telemetry:
@@ -161,6 +165,8 @@ class Monitor:
                 window_s=self.window_s, fps=round(fps, 1), n_detected=metrics.n_detected,
                 n_tracks=metrics.n_tracks, speed=metrics.speed, unit=self.pipeline.unit,
                 active_fraction=metrics.active_fraction, mean_y=metrics.mean_y, temp_c=self.temp_c,
+                speed_baseline=None if base is None else round(base, 3),
+                speed_sigma=None if sigma is None else round(sigma, 3),
                 state=verdict.state.value, score=round(verdict.score, 2), reason=verdict.reason,
                 mcu_state=self.mcu_state)
         if verdict.state != self.state:
