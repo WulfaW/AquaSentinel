@@ -17,6 +17,7 @@ from pathlib import Path
 import cv2
 
 import synthetic
+from test_notify import FakeTelegram
 from test_telemetry import FakeSupabase
 
 MAIN = Path(__file__).resolve().parents[2] / "app" / "python" / "main.py"
@@ -85,10 +86,13 @@ class FakeApp:
 
 def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
     supabase = FakeSupabase()
+    telegram = FakeTelegram()
     (tmp_path / "config.json").write_text(json.dumps({
         "resolution": list(SIZE), "fps": FPS, "mm_per_px": 0.05, "window_s": 5.0, "learn_windows": 10,
         "supabase_url": supabase.url, "supabase_key": "sb_publishable_test",
         "device_name": "lab-1", "device_key": "secret",
+        "telegram_bot_token": "TOKEN", "telegram_chat_id": "-100123", "notify_lang": "en",
+        "telegram_api": telegram.url,
     }))
     cv2.imwrite(str(tmp_path / "background.png"), synthetic.background_frame(SIZE))
     monkeypatch.setenv("AQUASENTINEL_DATA", str(tmp_path))
@@ -111,7 +115,9 @@ def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
 
     app = runpy.run_path(str(MAIN), run_name="__main__")
     app["monitor"].telemetry.close()
+    app["monitor"].notifier.close()
     supabase.close()
+    telegram.close()
 
     start = 1000.0
     assert mcu.heartbeats >= 100  # every 2 s over 210 s
@@ -146,3 +152,11 @@ def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
     for expected in ("MCU_FAILSAFE", "MCU_NORMAL", "TEMP_SENSOR_OK", "ALARM", "ALARM_SENT", "MCU_ALARM",
                      "TEMP_SENSOR_LOST"):
         assert expected in event_types, expected
+
+    # Telegram: start message, then the alarm with the annotated photo. The fail-safe state the
+    # MCU boots in is not reported (only a fail-safe while running is).
+    kinds = [(method, text.split(":")[0]) for method, text, _ in telegram.calls]
+    assert kinds[0] == ("sendMessage", "AquaSentinel started")
+    alarm = [c for c in telegram.calls if "TOXICITY ALARM" in c[1]]
+    assert len(alarm) == 1 and alarm[0][0] == "sendPhoto" and jpeg_magic in alarm[0][2]
+    assert not any("Fail-safe" in text for _, text, _ in telegram.calls)

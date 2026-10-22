@@ -9,6 +9,7 @@ import { HowItWorks } from "@/components/HowItWorks";
 import { Logo } from "@/components/Logo";
 import { StatusPanel } from "@/components/StatusPanel";
 import { translateReason, useLang, type Lang } from "@/lib/i18n";
+import { useAlerts } from "@/lib/useAlerts";
 import { useDashboardData, useDevices, useSnapshot } from "@/lib/useDashboardData";
 import { RANGES, type RangeKey } from "@/lib/types";
 
@@ -29,6 +30,7 @@ export default function Dashboard() {
 
   const data = useDashboardData(deviceId, range);
   const snapshot = useSnapshot(deviceId);
+  const alerts = useAlerts(data.events, data.status === "ready", t);
   const device = devices.find((d) => d.id === deviceId) ?? null;
   const latest = data.readings[data.readings.length - 1] ?? null;
   const error = deviceError ?? data.error;
@@ -63,6 +65,17 @@ export default function Dashboard() {
               </button>
             ))}
           </div>
+          {alerts.status !== "unsupported" ? (
+            <button
+              className={`btn ${alerts.status === "on" ? "btn-on" : ""}`}
+              onClick={alerts.toggle}
+              disabled={alerts.status === "blocked"}
+              title={alerts.status === "blocked" ? t.alerts.blocked : t.alerts.hint}
+              aria-pressed={alerts.status === "on"}
+            >
+              🔔 {alerts.status === "on" ? t.alerts.on : t.alerts.off}
+            </button>
+          ) : null}
           <span className={`live ${data.live ? "live-on" : ""}`}>{data.live ? t.live : t.connecting}</span>
         </div>
       </header>
