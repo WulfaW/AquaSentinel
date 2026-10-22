@@ -23,6 +23,7 @@ The MCU exposes these functions; Python calls them with `Bridge.call(name)`:
 | `raise_alarm` | `NORMAL` → `ALARM`: valve closes, buzzer on, pump keeps sampling |
 | `request_reset` | Back to `NORMAL`, only if heartbeats are fresh. For the dashboard's reset button. |
 | `get_state` | Returns `0` NORMAL, `1` ALARM, `2` FAILSAFE |
+| `get_temperature` | Latest water temperature from the DS18B20 in °C, or NaN when there's no valid reading. The MCU measures every 5 s without blocking `loop()`. |
 
 The MCU boots into `FAILSAFE` and only opens the valve after Linux is alive **and** someone resets it.
 
@@ -38,7 +39,7 @@ Only fixed pictures are used. The library's scrolling text blocks `loop()` while
 
 ## What main.py does
 
-Every frame: camera → detection and tracking. Every window (10 s): behaviour metrics → anomaly detector → on `ALARM`, `raise_alarm` to the MCU, once. Every 2 s: heartbeat plus MCU state check. When a human resets the MCU (button or dashboard), the detector's evidence is cleared too. If configured, every window and every state change also goes to the dashboard.
+Every frame: camera → detection and tracking. Every window (10 s): behaviour metrics → anomaly detector → on `ALARM`, `raise_alarm` to the MCU, once. Every 2 s: heartbeat, MCU state and water temperature. When a human resets the MCU (button or dashboard), the detector's evidence is cleared too. If configured, every window and every state change also goes to the dashboard.
 
 Files in the app's `data/` folder on the board (git-ignored):
 
@@ -51,10 +52,11 @@ Files in the app's `data/` folder on the board (git-ignored):
 
 ## Status
 
-- **Sketch:** watchdog, state machine, Bridge wiring and LED matrix status. **Compiles and links** for `arduino:zephyr:unoq` (board package 1.0.0, Arduino_RouterBridge 0.4.4): 94 KB flash (11%), 37 KB RAM (14%), no warnings. Check with `scripts/compile-sketches.sh`. Not yet run on a board.
+- **Sketch:** watchdog, state machine, Bridge wiring, LED matrix status and DS18B20 temperature. **Compiles and links** for `arduino:zephyr:unoq` (board package 1.0.0, Arduino_RouterBridge 0.4.4, OneWire 2.3.8): 99 KB flash (12%), 40 KB RAM (15%), no warnings from our code. Check with `scripts/compile-sketches.sh`. Not yet run on a board.
 - **`main.py`:** full pipeline. Tested on a laptop by `vision/tests/test_app_main.py`, which runs it with stand-ins for the camera, Bridge and MCU against a synthetic pollutant. **Not yet run on a board**, and the `Camera` API (constructor arguments, `capture()` return type) is taken from Arduino's examples, not verified.
 - **Dashboard upload:** `aquasentinel/telemetry.py` sends readings and events to Supabase from a background thread, buffering in SQLite when offline. Tested against a local stand-in server (`vision/tests/test_telemetry.py`) and inside the `main.py` test.
-- Still to come: temperature, LED matrix, threshold calibration on real baseline data.
+- **Temperature:** read on the MCU, fetched with the heartbeat, logged in `metrics.csv` (`temp_c`) and uploaded. A missing or lost sensor is logged once and sent as an event; detection carries on without it.
+- Still to come: temperature compensation of swimming speed, threshold calibration on real baseline data.
 
 ## Notes for development
 

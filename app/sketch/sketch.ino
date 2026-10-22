@@ -8,9 +8,10 @@
 
 #include "Arduino_LED_Matrix.h"
 #include "Arduino_RouterBridge.h"
+#include <OneWire.h>
 
 // --- Pins -------------------------------------------------------------------
-// D2 is reserved for the DS18B20 temperature probe (not read here yet).
+const int PIN_TEMP = 2;      // DS18B20 data, 4.7 kOhm pull-up to 3.3 V
 const int PIN_VALVE = 5;      // MOSFET module -> 12 V normally-closed solenoid (HIGH = open)
 const int PIN_PUMP = 6;       // MOSFET module -> 12 V peristaltic pump (HIGH = on)
 const int PIN_BUZZER = 7;     // NPN transistor -> 5 V active buzzer (HIGH = on)
@@ -20,6 +21,8 @@ const int PIN_RESET_BTN = 4;  // Push button to GND, internal pull-up
 const unsigned long HEARTBEAT_TIMEOUT_MS = 10000;  // Linux sends one every ~2 s
 const unsigned long BUZZER_PULSE_MS = 500;         // FAILSAFE beep period
 const unsigned long DEBOUNCE_MS = 50;
+const unsigned long TEMP_PERIOD_MS = 5000;      // one temperature reading every 5 s
+const unsigned long TEMP_CONVERSION_MS = 800;   // DS18B20 needs up to 750 ms at 12 bits
 const unsigned long ALARM_BLINK_MS = 250;     // fast blink on the LED matrix
 const unsigned long FAILSAFE_BLINK_MS = 600;  // slow blink
 
@@ -137,6 +140,52 @@ void requestReset() {
   tryReset();
 }
 
+// --- Water temperature (DS18B20) ------------------------------------------------
+// Non-blocking: start a conversion, come back 800 ms later to read it, so loop()
+// (watchdog, button, matrix) never waits. NAN means no valid reading.
+OneWire probe(PIN_TEMP);
+float lastTempC = NAN;
+unsigned long tempStartedMs = 0;
+bool tempConverting = false;
+
+bool startConversion() {
+  if (!probe.reset()) return false;  // no sensor answered
+  probe.skip();
+  probe.write(0x44);
+  return true;
+}
+
+float readConversion() {
+  if (!probe.reset()) return NAN;
+  probe.skip();
+  probe.write(0xBE);  // read scratchpad
+  uint8_t data[9];
+  for (int i = 0; i < 9; i++) data[i] = probe.read();
+  if (OneWire::crc8(data, 8) != data[8]) return NAN;
+  int16_t raw = (int16_t)((data[1] << 8) | data[0]);
+  float celsius = raw / 16.0;
+  // 85.0 is the power-on value, seen when a conversion didn't really run.
+  return (celsius == 85.0f || celsius < -55.0f || celsius > 125.0f) ? NAN : celsius;
+}
+
+void updateTemperature() {
+  unsigned long now = millis();
+  if (tempConverting) {
+    if (now - tempStartedMs >= TEMP_CONVERSION_MS) {
+      lastTempC = readConversion();
+      tempConverting = false;
+    }
+  } else if (now - tempStartedMs >= TEMP_PERIOD_MS) {
+    tempStartedMs = now;
+    tempConverting = startConversion();
+    if (!tempConverting) lastTempC = NAN;
+  }
+}
+
+float getTemperature() {
+  return lastTempC;
+}
+
 int getState() {
   return state;
 }
@@ -163,6 +212,7 @@ void setup() {
   Bridge.provide_safe("raise_alarm", raiseAlarm);
   Bridge.provide_safe("request_reset", requestReset);
   Bridge.provide_safe("get_state", getState);
+  Bridge.provide_safe("get_temperature", getTemperature);
 }
 
 void loop() {
@@ -174,6 +224,7 @@ void loop() {
     digitalWrite(PIN_BUZZER, (millis() / BUZZER_PULSE_MS) % 2 ? HIGH : LOW);
   }
   updateMatrix();
+  updateTemperature();
 
   // Non-blocking button: a stuck button must never stall the watchdog.
   static unsigned long pressedSince = 0;
@@ -189,5 +240,4 @@ void loop() {
     pressHandled = false;
   }
 
-  // TODO: DS18B20 temperature -> Bridge.notify("temperature", celsius)
 }

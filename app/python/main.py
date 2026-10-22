@@ -10,6 +10,7 @@ Settings come from data/config.json (created with defaults on first start).
 
 import csv
 import json
+import math
 import os
 import time
 from pathlib import Path
@@ -108,6 +109,7 @@ class Monitor:
         self.t0 = time.monotonic()
         self.last_heartbeat = -HEARTBEAT_PERIOD_S
         self.mcu_state = None
+        self.temp_c = None  # water temperature from the MCU's DS18B20, None if unavailable
         self.alarm_sent = False
         self.frames = 0
         self.state = None
@@ -120,7 +122,7 @@ class Monitor:
         if new:
             self.csv.writerow(["wall_time", "t_end_s", "fps", "n_detected", "n_tracks",
                                f"speed_{self.pipeline.unit}_s", "active_fraction", "mean_y",
-                               "state", "score", "reason", "mcu_state"])
+                               "temp_c", "state", "score", "reason", "mcu_state"])
 
     def heartbeat(self, t):
         if t - self.last_heartbeat < HEARTBEAT_PERIOD_S:
@@ -129,6 +131,7 @@ class Monitor:
         try:
             Bridge.call("heartbeat", timeout=2)
             mcu_state = MCU_STATES.get(Bridge.call("get_state", timeout=2), "UNKNOWN")
+            self.update_temperature(Bridge.call("get_temperature", timeout=2))
         except (TimeoutError, ValueError) as err:
             log(f"MCU link error: {err}")
             return
@@ -150,13 +153,14 @@ class Monitor:
         self.csv.writerow([time.strftime("%Y-%m-%d %H:%M:%S"), f"{metrics.t_end_s:.1f}", f"{fps:.1f}",
                            metrics.n_detected, metrics.n_tracks, f"{metrics.speed:.3f}",
                            f"{metrics.active_fraction:.3f}", f"{metrics.mean_y:.3f}",
+                           "" if self.temp_c is None else f"{self.temp_c:.2f}",
                            verdict.state.value, f"{verdict.score:.2f}", verdict.reason, self.mcu_state])
         self.log_file.flush()
         if self.telemetry:
             self.telemetry.reading(
                 window_s=self.window_s, fps=round(fps, 1), n_detected=metrics.n_detected,
                 n_tracks=metrics.n_tracks, speed=metrics.speed, unit=self.pipeline.unit,
-                active_fraction=metrics.active_fraction, mean_y=metrics.mean_y, temp_c=None,
+                active_fraction=metrics.active_fraction, mean_y=metrics.mean_y, temp_c=self.temp_c,
                 state=verdict.state.value, score=round(verdict.score, 2), reason=verdict.reason,
                 mcu_state=self.mcu_state)
         if verdict.state != self.state:
@@ -172,6 +176,17 @@ class Monitor:
                 self.send_event("ALARM_SENT", f"valve closing ({verdict.reason})")
             except (TimeoutError, ValueError) as err:
                 log(f"could not send ALARM to MCU, will retry: {err}")
+
+    def update_temperature(self, value):
+        """Store the MCU's latest reading; log once when the sensor appears or disappears."""
+        valid = isinstance(value, (int, float)) and not math.isnan(value)
+        if valid and self.temp_c is None:
+            log(f"temperature sensor OK: {value:.2f} °C")
+            self.send_event("TEMP_SENSOR_OK", f"{value:.2f} °C")
+        elif not valid and self.temp_c is not None:
+            log("temperature sensor lost (no valid DS18B20 reading)")
+            self.send_event("TEMP_SENSOR_LOST")
+        self.temp_c = round(float(value), 2) if valid else None
 
     def send_event(self, type_, detail=""):
         if self.telemetry:

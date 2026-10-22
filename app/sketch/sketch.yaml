@@ -3,4 +3,5 @@ profiles:
     platforms:
       - platform: arduino:zephyr
     libraries:
+      - OneWire (2.3.8)
 default_profile: default

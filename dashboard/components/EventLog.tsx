@@ -12,11 +12,13 @@ const LABELS: Record<string, string> = {
   MCU_NORMAL: "Valve controller: normal (valve open)",
   MCU_ALARM: "Valve controller: alarm (valve closed)",
   MCU_FAILSAFE: "Valve controller: fail-safe (valve closed)",
+  TEMP_SENSOR_OK: "Temperature sensor reading",
+  TEMP_SENSOR_LOST: "Temperature sensor lost",
 };
 
 function tone(type: string): string {
   if (type.includes("ALARM") || type.includes("FAILSAFE")) return "alarm";
-  if (type === "WARNING") return "warning";
+  if (type === "WARNING" || type === "TEMP_SENSOR_LOST") return "warning";
   if (type === "NORMAL" || type === "MCU_NORMAL") return "ok";
   return "neutral";
 }
