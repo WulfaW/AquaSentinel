@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { demoHistory, DEMO_DEVICE } from "./demo";
 import { supabase } from "./supabase";
-import type { Device, DeviceEvent, RangeKey, Reading } from "./types";
+import type { Device, DeviceEvent, RangeKey, Reading, Snapshot } from "./types";
 import { RANGES } from "./types";
 
 const PAGE = 1000; // Supabase returns at most 1000 rows per request
@@ -140,4 +140,34 @@ export function useDashboardData(deviceId: string | null, range: RangeKey): Dash
     error,
     live,
   };
+}
+
+const SNAPSHOT_POLL_MS = 20_000;
+
+/** Latest annotated camera image. Polled: images are too big for realtime messages. */
+export function useSnapshot(deviceId: string | null): Snapshot | null {
+  const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  useEffect(() => {
+    if (!deviceId) return;
+    if (!supabase) {
+      setSnapshot({ ts: new Date().toISOString(), src: "/demo-snapshot.jpg" });
+      return;
+    }
+    let cancelled = false;
+    const load = async () => {
+      const { data } = await supabase!
+        .from("snapshots")
+        .select("ts, jpeg")
+        .eq("device_id", deviceId)
+        .maybeSingle();
+      if (!cancelled && data) setSnapshot({ ts: data.ts, src: `data:image/jpeg;base64,${data.jpeg}` });
+    };
+    load();
+    const timer = setInterval(load, SNAPSHOT_POLL_MS);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [deviceId]);
+  return snapshot;
 }

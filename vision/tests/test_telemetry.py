@@ -1,5 +1,6 @@
 """Telemetry uploader against a local stand-in for Supabase's ingest() endpoint."""
 
+import base64
 import json
 import math
 import threading
@@ -15,7 +16,7 @@ class FakeSupabase:
     """Accepts POST /rest/v1/rpc/ingest. Can be switched to fail with a given status."""
 
     def __init__(self):
-        self.bodies, self.headers = [], []
+        self.bodies, self.headers, self.snapshots = [], [], []
         self.fail_with = None  # e.g. 503, or 400
         self.failed = 0  # requests answered with fail_with
         outer = self
@@ -30,8 +31,11 @@ class FakeSupabase:
                     self.end_headers()
                     self.wfile.write(json.dumps({"message": "simulated failure"}).encode())
                     return
-                assert self.path == "/rest/v1/rpc/ingest"
-                outer.bodies.append(body)
+                if self.path == "/rest/v1/rpc/upload_snapshot":
+                    outer.snapshots.append(body)
+                else:
+                    assert self.path == "/rest/v1/rpc/ingest"
+                    outer.bodies.append(body)
                 outer.headers.append(dict(self.headers))
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
@@ -148,3 +152,17 @@ def test_rejected_data_is_dropped_so_it_cannot_block_the_queue(server, tmp_path)
     t.close()
     assert server.readings()[0]["speed"] == 2.0
     assert not math.isnan(server.readings()[0]["speed"])
+
+
+def test_only_the_newest_snapshot_is_sent(server, tmp_path):
+    server.fail_with = 503
+    t = make(server, tmp_path, interval_s=0.1)
+    for i in range(3):
+        t.snapshot(f"image {i}".encode())
+    assert wait_for(lambda: server.failed >= 1)
+    server.fail_with = None
+    assert wait_for(lambda: len(server.snapshots) == 1)
+    t.close()
+    body = server.snapshots[0]
+    assert base64.b64decode(body["jpeg"]) == b"image 2"
+    assert body["device_name"] == "lab-1" and body["device_key"] == "secret" and "ts" in body

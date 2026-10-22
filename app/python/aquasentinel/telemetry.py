@@ -9,6 +9,7 @@ and valve control never depend on any of this.
 Standard library only, so nothing needs installing in the App Lab container.
 """
 
+import base64
 import json
 import math
 import queue
@@ -40,6 +41,7 @@ class Telemetry:
         log=print,
     ):
         self.endpoint = url.rstrip("/") + "/rest/v1/rpc/ingest"
+        self.snapshot_endpoint = url.rstrip("/") + "/rest/v1/rpc/upload_snapshot"
         self.headers = {"apikey": key, "Content-Type": "application/json"}
         if not key.startswith("sb_"):
             # Legacy anon keys are JWTs and also go in Authorization; new publishable keys must not.
@@ -51,6 +53,10 @@ class Telemetry:
         self.inbox: queue.Queue = queue.Queue()
         self.uploaded = 0
         self.last_error: str | None = None
+        self.snapshots_sent = 0
+        # Only the newest camera snapshot is kept, in memory: an old picture is worthless.
+        self._snapshot: dict | None = None
+        self._snapshot_lock = threading.Lock()
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, name="telemetry", daemon=True)
         self._thread.start()
@@ -64,6 +70,11 @@ class Telemetry:
 
     def event(self, type_: str, detail: str = "", ts: str | None = None) -> None:
         self.inbox.put(("event", {"ts": ts or utc_now(), "type": type_, "detail": detail}))
+
+    def snapshot(self, jpeg: bytes) -> None:
+        """Queue a camera image; replaces any image not sent yet."""
+        with self._snapshot_lock:
+            self._snapshot = {"ts": utc_now(), "jpeg": base64.b64encode(jpeg).decode("ascii")}
 
     def close(self, timeout: float = 5.0) -> None:
         """Try one last upload, then stop."""
@@ -82,7 +93,7 @@ class Telemetry:
             stopping = self._stop.wait(0.5)
             self._drain_inbox(db)
             if time.monotonic() >= next_try or stopping:
-                ok = self._upload_all(db)
+                ok = self._upload_all(db) and self._upload_snapshot()
                 if ok:
                     backoff = self.interval_s
                 else:
@@ -140,9 +151,30 @@ class Telemetry:
         self.last_error = message
         return False
 
-    def _post(self, body: dict) -> None:
+    def _upload_snapshot(self) -> bool:
+        with self._snapshot_lock:
+            pending = self._snapshot
+        if pending is None:
+            return True
+        try:
+            self._post({**self.device, **pending}, self.snapshot_endpoint)
+        except Exception as err:
+            return self._failed_snapshot(self._describe(err))
+        with self._snapshot_lock:
+            if self._snapshot is pending:  # not replaced by a newer one meanwhile
+                self._snapshot = None
+        self.snapshots_sent += 1
+        return True
+
+    def _failed_snapshot(self, message: str) -> bool:
+        if message != self.last_error:
+            self.log(f"telemetry: snapshot upload failed: {message}")
+        self.last_error = message
+        return False
+
+    def _post(self, body: dict, endpoint: str | None = None) -> None:
         request = urllib.request.Request(
-            self.endpoint, data=json.dumps(body).encode(), headers=self.headers, method="POST")
+            endpoint or self.endpoint, data=json.dumps(body).encode(), headers=self.headers, method="POST")
         with urllib.request.urlopen(request, timeout=15) as response:
             response.read()
 

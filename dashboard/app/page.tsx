@@ -3,12 +3,13 @@
 import { useEffect, useState } from "react";
 
 import { Charts, downloadCsv } from "@/components/Charts";
+import { CameraPanel } from "@/components/CameraPanel";
 import { EventLog } from "@/components/EventLog";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Logo } from "@/components/Logo";
 import { StatusPanel } from "@/components/StatusPanel";
 import { translateReason, useLang, type Lang } from "@/lib/i18n";
-import { useDashboardData, useDevices } from "@/lib/useDashboardData";
+import { useDashboardData, useDevices, useSnapshot } from "@/lib/useDashboardData";
 import { RANGES, type RangeKey } from "@/lib/types";
 
 export default function Dashboard() {
@@ -27,6 +28,7 @@ export default function Dashboard() {
   }, []);
 
   const data = useDashboardData(deviceId, range);
+  const snapshot = useSnapshot(deviceId);
   const device = devices.find((d) => d.id === deviceId) ?? null;
   const latest = data.readings[data.readings.length - 1] ?? null;
   const error = deviceError ?? data.error;
@@ -95,10 +97,13 @@ export default function Dashboard() {
           </div>
           {data.status === "loading" ? <p className="empty">{t.loading}</p> : <Charts readings={data.readings} />}
         </section>
-        <section>
-          <h2>{t.events}</h2>
-          <EventLog events={data.events} />
-        </section>
+        <div className="side">
+          <CameraPanel snapshot={snapshot} demo={data.mode === "demo"} now={now} />
+          <section>
+            <h2>{t.events}</h2>
+            <EventLog events={data.events} />
+          </section>
+        </div>
       </div>
 
       <HowItWorks />

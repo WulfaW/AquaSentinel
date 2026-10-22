@@ -36,6 +36,11 @@ export interface DeviceEvent {
   detail: string | null;
 }
 
+export interface Snapshot {
+  ts: string;
+  src: string; // data URL or image path
+}
+
 export const RANGES = {
   "1h": 3600e3,
   "6h": 6 * 3600e3,

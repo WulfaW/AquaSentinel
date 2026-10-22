@@ -77,6 +77,13 @@ const en = {
     download: "Download CSV",
   },
   eventsEmpty: "No events yet.",
+  camera: {
+    title: "Camera",
+    updated: "updated",
+    empty: "No camera image yet.",
+    demo: "Simulated image (demo mode)",
+    alt: "Latest annotated camera image of the flow cell",
+  },
   eventLabels: {
     START: "App started",
     LEARNING: "Learning baseline",
@@ -181,6 +188,13 @@ const tr: Dict = {
     download: "CSV indir",
   },
   eventsEmpty: "Henüz olay yok.",
+  camera: {
+    title: "Kamera",
+    updated: "güncellendi",
+    empty: "Henüz kamera görüntüsü yok.",
+    demo: "Simüle görüntü (demo modu)",
+    alt: "Akış hücresinin işaretlenmiş son kamera görüntüsü",
+  },
   eventLabels: {
     START: "Uygulama başladı",
     LEARNING: "Referans öğreniliyor",
