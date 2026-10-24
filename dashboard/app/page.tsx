@@ -7,10 +7,13 @@ import { CameraPanel } from "@/components/CameraPanel";
 import { EventLog } from "@/components/EventLog";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Logo } from "@/components/Logo";
+import { ResetControl } from "@/components/ResetControl";
 import { StatusPanel } from "@/components/StatusPanel";
+import { TeamLogin } from "@/components/TeamLogin";
 import { translateReason, useLang, type Lang } from "@/lib/i18n";
 import { useAlerts } from "@/lib/useAlerts";
 import { useDashboardData, useDevices, useSnapshot } from "@/lib/useDashboardData";
+import { useTeam } from "@/lib/useTeam";
 import { RANGES, type RangeKey } from "@/lib/types";
 
 export default function Dashboard() {
@@ -31,9 +34,12 @@ export default function Dashboard() {
   const data = useDashboardData(deviceId, range);
   const snapshot = useSnapshot(deviceId);
   const alerts = useAlerts(data.events, data.status === "ready", t);
+  const team = useTeam();
   const device = devices.find((d) => d.id === deviceId) ?? null;
   const latest = data.readings[data.readings.length - 1] ?? null;
   const error = deviceError ?? data.error;
+  const seen = latest?.ts ?? device?.last_seen ?? null;
+  const online = seen !== null && now - Date.parse(seen) < 60_000;
 
   return (
     <main>
@@ -76,6 +82,7 @@ export default function Dashboard() {
               🔔 {alerts.status === "on" ? t.alerts.on : t.alerts.off}
             </button>
           ) : null}
+          <TeamLogin team={team} />
           <span className={`live ${data.live ? "live-on" : ""}`}>{data.live ? t.live : t.connecting}</span>
         </div>
       </header>
@@ -89,6 +96,9 @@ export default function Dashboard() {
       {data.mode === "live" && !devices.length && !error ? <p className="banner">{t.noDevices}</p> : null}
 
       <StatusPanel device={device} latest={latest} now={now} />
+      {team.status === "member" ? (
+        <ResetControl deviceId={deviceId} latest={latest} events={data.events} online={online} now={now} />
+      ) : null}
 
       <div className="grid">
         <section>

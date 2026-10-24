@@ -18,6 +18,11 @@ const expectError = async (sql, params, msg, pattern) => {
 await db.exec(`
   create role anon nologin; create role authenticated nologin;
   create schema extensions; grant usage on schema extensions to anon, authenticated;
+  -- Supabase's auth.jwt(): the signed-in user's token claims (set per test below).
+  create schema auth; grant usage on schema auth to anon, authenticated;
+  create function auth.jwt() returns jsonb language sql stable as
+    $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+  grant execute on function auth.jwt() to anon, authenticated;
   create publication supabase_realtime;
   grant usage on schema public to anon, authenticated;
   -- Supabase's default: everything in public is granted to the API roles.
@@ -86,6 +91,47 @@ await expectError(`select public.upload_snapshot('lab-1', 's3cret', $1)`, ["A".r
   "oversized snapshot is rejected", /too large/);
 await expectError(`insert into public.snapshots (device_id, ts, jpeg) select id, now(), 'x' from public.devices`, [],
   "anon cannot write snapshots directly", /permission denied/);
+
+// --- remote reset ---
+await db.exec("reset role");
+await db.query(`insert into public.team_members (email) values ('member@lab.org')`);
+const devId = (await db.query(`select id from public.devices where name = 'lab-1'`)).rows[0].id;
+const asUser = async (role, email) => {
+  await db.exec("reset role");
+  await db.query(`select set_config('request.jwt.claims', $1, false)`, [email ? JSON.stringify({ email }) : ""]);
+  await db.exec(`set role ${role}`);
+};
+
+await asUser("anon", null);
+await expectError(`select public.request_reset($1)`, [devId], "anon cannot request a reset", /permission denied/);
+ok((await db.query(`select public.is_team_member() as m`)).rows[0].m === false, "anon is not a team member");
+
+await asUser("authenticated", "stranger@example.com");
+await expectError(`select public.request_reset($1)`, [devId], "a signed-in non-member cannot reset", /only team members/);
+await expectError(`select * from public.team_members`, [], "the team list is not readable", /permission denied/);
+
+await asUser("authenticated", "Member@Lab.org");
+ok((await db.query(`select public.is_team_member() as m`)).rows[0].m === true, "team member recognised (case-insensitive)");
+const first = (await db.query(`select public.request_reset($1) as id`, [devId])).rows[0].id;
+const again = (await db.query(`select public.request_reset($1) as id`, [devId])).rows[0].id;
+ok(first === again, "repeated clicks don't queue a second reset");
+const seen = await db.query(`select requested_by from public.commands`);
+ok(seen.rows.length === 1 && seen.rows[0].requested_by === "member@lab.org", "team member sees commands; requester recorded");
+
+await asUser("anon", null);
+await expectError(`select * from public.commands`, [], "anon cannot read commands", /permission denied/);
+await expectError(`select * from public.fetch_commands('lab-1', 'wrong')`, [], "fetch with a wrong key is rejected", /wrong key/);
+const got = await db.query(`select * from public.fetch_commands('lab-1', 's3cret')`);
+ok(got.rows.length === 1 && got.rows[0].command_type === "RESET", "the device fetches the reset");
+const twice = await db.query(`select * from public.fetch_commands('lab-1', 's3cret')`);
+ok(twice.rows.length === 0, "a command is delivered only once");
+
+await db.exec("reset role");
+await db.query(`insert into public.commands (device_id, type, requested_by, created_at)
+                values ($1, 'RESET', 'member@lab.org', now() - interval '11 minutes')`, [devId]);
+await db.exec("set role anon");
+const stale = await db.query(`select * from public.fetch_commands('lab-1', 's3cret')`);
+ok(stale.rows.length === 0, "commands older than 10 minutes expire");
 
 await db.exec("reset role");
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");

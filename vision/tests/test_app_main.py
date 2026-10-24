@@ -2,7 +2,7 @@
 
 Checks the glue between the pipeline, the anomaly detector and the MCU:
 heartbeats flow, the alarm is sent once and only after the pollutant arrives,
-and every window is logged.
+every window is logged, and a reset from the dashboard reaches the MCU.
 """
 
 import base64
@@ -38,7 +38,7 @@ class FakeMcu:
     def __init__(self):
         self.state = 2
         self.heartbeats = 0
-        self.alarms = []
+        self.alarms, self.resets = [], []
         self.clock = None
 
     def call(self, name, *args, timeout=10):
@@ -57,6 +57,9 @@ class FakeMcu:
             self.alarms.append(self.clock.t)
             if self.state == 0:
                 self.state = 1
+        elif name == "request_reset":  # remote reset; heartbeats are fresh in this test
+            self.resets.append(self.clock.t)
+            self.state = 0
         return None
 
 
@@ -84,9 +87,8 @@ class FakeApp:
             pass
 
 
-def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
-    supabase = FakeSupabase()
-    telegram = FakeTelegram()
+def run_main(tmp_path, monkeypatch, mcu, supabase, telegram):
+    """Runs main.py on the synthetic video until it ends; returns when all uploads are done."""
     (tmp_path / "config.json").write_text(json.dumps({
         "resolution": list(SIZE), "fps": FPS, "mm_per_px": 0.05, "window_s": 5.0, "learn_windows": 10,
         "supabase_url": supabase.url, "supabase_key": "sb_publishable_test",
@@ -97,7 +99,7 @@ def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
     cv2.imwrite(str(tmp_path / "background.png"), synthetic.background_frame(SIZE))
     monkeypatch.setenv("AQUASENTINEL_DATA", str(tmp_path))
 
-    clock, mcu = Clock(), FakeMcu()
+    clock = Clock()
     mcu.clock = FakeCamera.clock = clock
     monkeypatch.setattr(time, "monotonic", clock)
     monkeypatch.setattr(time, "sleep", lambda s: None)
@@ -118,6 +120,11 @@ def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
     app["monitor"].notifier.close()
     supabase.close()
     telegram.close()
+
+
+def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
+    mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
+    run_main(tmp_path, monkeypatch, mcu, supabase, telegram)
 
     start = 1000.0
     assert mcu.heartbeats >= 100  # every 2 s over 210 s
@@ -160,3 +167,22 @@ def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
     alarm = [c for c in telegram.calls if "TOXICITY ALARM" in c[1]]
     assert len(alarm) == 1 and alarm[0][0] == "sendPhoto" and jpeg_magic in alarm[0][2]
     assert not any("Fail-safe" in text for _, text, _ in telegram.calls)
+
+
+def test_dashboard_reset_reopens_the_valve(tmp_path, monkeypatch):
+    mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
+    # A team member presses "Reset" on the dashboard once the alarm is on.
+    supabase.pending_commands = [{"command_id": 1, "command_type": "RESET", "requested_by": "member@lab.org",
+                                  "requested_at": "2026-10-24T10:00:00Z"}]
+    supabase.release_commands = lambda: mcu.state == 1
+    run_main(tmp_path, monkeypatch, mcu, supabase, telegram)
+
+    assert len(mcu.alarms) >= 1 and len(mcu.resets) == 1
+    assert mcu.resets[0] > mcu.alarms[0]
+    events = [(e["type"], e.get("detail")) for e in supabase.events()]
+    event_types = [t for t, _ in events]
+    assert ("REMOTE_RESET", "requested by member@lab.org") in events
+    assert "REMOTE_RESET_REFUSED" not in event_types
+    after = event_types[event_types.index("REMOTE_RESET"):]
+    assert "MCU_NORMAL" in after and "RESET" in after  # valve open again, detector evidence cleared
+    assert any("Back to normal" in text for _, text, _ in telegram.calls)

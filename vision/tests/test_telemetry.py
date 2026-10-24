@@ -17,13 +17,26 @@ class FakeSupabase:
 
     def __init__(self):
         self.bodies, self.headers, self.snapshots = [], [], []
-        self.fail_with = None  # e.g. 503, or 400
-        self.failed = 0  # requests answered with fail_with
+        self.fail_with = None  # e.g. 503, or 400 (uploads only)
+        self.failed = 0  # uploads answered with fail_with
+        self.pending_commands = []  # served once by fetch_commands
+        self.command_polls = []  # device credentials of each poll
+        self.release_commands = lambda: True  # e.g. only after the MCU went into ALARM
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                if self.path == "/rest/v1/rpc/fetch_commands":
+                    outer.command_polls.append(body)
+                    served = []
+                    if outer.pending_commands and outer.release_commands():
+                        served, outer.pending_commands = outer.pending_commands, []
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(json.dumps(served).encode())
+                    return
                 if outer.fail_with:
                     outer.failed += 1
                     self.send_response(outer.fail_with)
@@ -166,3 +179,17 @@ def test_only_the_newest_snapshot_is_sent(server, tmp_path):
     body = server.snapshots[0]
     assert base64.b64decode(body["jpeg"]) == b"image 2"
     assert body["device_name"] == "lab-1" and body["device_key"] == "secret" and "ts" in body
+
+
+def test_dashboard_commands_are_polled_and_delivered_once(server, tmp_path):
+    server.pending_commands = [{"command_id": 7, "command_type": "RESET", "requested_by": "member@lab.org",
+                                "requested_at": "2026-10-24T10:00:00Z"}]
+    t = make(server, tmp_path)
+    received = []
+    assert wait_for(lambda: received.extend(t.commands()) or received)
+    time.sleep(0.3)
+    received.extend(t.commands())
+    t.close()
+    assert [c["command_type"] for c in received] == ["RESET"]
+    assert received[0]["requested_by"] == "member@lab.org"
+    assert server.command_polls[0] == {"device_name": "lab-1", "device_key": "secret"}

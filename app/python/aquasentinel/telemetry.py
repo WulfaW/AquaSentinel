@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 BATCH = 200
+COMMAND_POLL_S = 5.0  # how often the board asks for dashboard commands (alarm reset)
 MAX_BACKOFF_S = 300.0
 
 
@@ -42,6 +43,7 @@ class Telemetry:
     ):
         self.endpoint = url.rstrip("/") + "/rest/v1/rpc/ingest"
         self.snapshot_endpoint = url.rstrip("/") + "/rest/v1/rpc/upload_snapshot"
+        self.commands_endpoint = url.rstrip("/") + "/rest/v1/rpc/fetch_commands"
         self.headers = {"apikey": key, "Content-Type": "application/json"}
         if not key.startswith("sb_"):
             # Legacy anon keys are JWTs and also go in Authorization; new publishable keys must not.
@@ -57,6 +59,8 @@ class Telemetry:
         # Only the newest camera snapshot is kept, in memory: an old picture is worthless.
         self._snapshot: dict | None = None
         self._snapshot_lock = threading.Lock()
+        self._commands: queue.Queue = queue.Queue()  # from the dashboard, for the camera loop
+        self._command_error: str | None = None
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, name="telemetry", daemon=True)
         self._thread.start()
@@ -76,6 +80,15 @@ class Telemetry:
         with self._snapshot_lock:
             self._snapshot = {"ts": utc_now(), "jpeg": base64.b64encode(jpeg).decode("ascii")}
 
+    def commands(self) -> list[dict]:
+        """Commands the dashboard sent (e.g. an alarm reset) since the last call; never blocks."""
+        out = []
+        while True:
+            try:
+                out.append(self._commands.get_nowait())
+            except queue.Empty:
+                return out
+
     def close(self, timeout: float = 5.0) -> None:
         """Try one last upload, then stop."""
         self._stop.set()
@@ -89,9 +102,13 @@ class Telemetry:
         db.commit()
         backoff = self.interval_s
         next_try = 0.0
+        next_poll = 0.0
         while True:
             stopping = self._stop.wait(0.5)
             self._drain_inbox(db)
+            if time.monotonic() >= next_poll and not stopping:
+                next_poll = time.monotonic() + COMMAND_POLL_S
+                self._poll_commands()
             if time.monotonic() >= next_try or stopping:
                 ok = self._upload_all(db) and self._upload_snapshot()
                 if ok:
@@ -166,17 +183,34 @@ class Telemetry:
         self.snapshots_sent += 1
         return True
 
+    def _poll_commands(self) -> None:
+        try:
+            commands = self._post(self.device, self.commands_endpoint) or []
+        except Exception as err:
+            message = self._describe(err)
+            if message != self._command_error:
+                self.log(f"telemetry: could not fetch dashboard commands: {message}")
+            self._command_error = message
+            return
+        self._command_error = None
+        for command in commands:
+            self._commands.put(command)
+
     def _failed_snapshot(self, message: str) -> bool:
         if message != self.last_error:
             self.log(f"telemetry: snapshot upload failed: {message}")
         self.last_error = message
         return False
 
-    def _post(self, body: dict, endpoint: str | None = None) -> None:
+    def _post(self, body: dict, endpoint: str | None = None):
         request = urllib.request.Request(
             endpoint or self.endpoint, data=json.dumps(body).encode(), headers=self.headers, method="POST")
         with urllib.request.urlopen(request, timeout=15) as response:
-            response.read()
+            raw = response.read()
+        try:
+            return json.loads(raw) if raw else None
+        except ValueError:
+            return None
 
     @staticmethod
     def _describe(err: Exception) -> str:

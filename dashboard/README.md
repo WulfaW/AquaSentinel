@@ -1,6 +1,6 @@
 # Dashboard
 
-Live web dashboard for AquaSentinel: detector state, valve controller state, swimming speed, activity and evidence score over time, and an event log. Next.js + Supabase. It's read-only and public by design, so the jury can open it.
+Live web dashboard for AquaSentinel: detector state, valve controller state, swimming speed, activity and evidence score over time, and an event log. Next.js + Supabase. It's public and read-only by design, so the jury can open it. Team members can sign in to reset an alarm.
 
 Without Supabase settings it runs in **demo mode** with simulated data.
 
@@ -22,7 +22,8 @@ flowchart LR
 
 - The board calls the database function `ingest(device_name, device_key, readings, events)` with the project's **publishable** key and a **per-device secret**. Only a SHA-256 hash of the secret is stored.
 - The dashboard reads `readings`, `events` and `devices` with the publishable key, and gets new rows live through Supabase Realtime.
-- No one can write tables directly; the publishable key can only read, plus call `ingest()` and `upload_snapshot()`.
+- No one can write tables directly; the publishable key can only read, plus call `ingest()`, `upload_snapshot()` and `fetch_commands()` (all three check the device secret).
+- **Alarm reset:** a signed-in team member calls `request_reset(device)`; the board picks it up with `fetch_commands()` (see [Team login](#team-login-alarm-reset)).
 - **Camera:** every 30 s the board sends a small annotated JPEG (~15–40 KB) through `upload_snapshot()`, which checks the same device secret. Only the newest image per device is kept (`snapshots` table), so storage doesn't grow. The dashboard polls it every 20 s.
 
 Schema, security rules and realtime setup: [`supabase/schema.sql`](supabase/schema.sql).
@@ -80,7 +81,26 @@ npm run dev
 
 Open http://localhost:3000.
 
-### 4. Publish (later)
+### 4. Team login (alarm reset)
+
+The **🔑 Team login** button lets team members reset an alarm from the dashboard, e.g. after changing the sample. Visitors don't need an account and never see the reset button.
+
+1. **Authentication → Sign In / Providers**: keep **Email** on. Turn **off "Allow new users to sign up"**, so only accounts you create exist.
+2. **Authentication → Users → Add user → Create new user** for each team member: e-mail, a password, and tick **Auto Confirm User**.
+3. **SQL Editor**, once per member:
+
+   ```sql
+   insert into public.team_members (email) values (lower('member@example.com'));
+   ```
+
+How it's protected:
+- `request_reset()` checks the signed-in user's e-mail against `team_members` in the database. Hiding the button is only for clarity; a visitor or a signed-in stranger is refused by the database.
+- The team list itself can't be read through the API.
+- Repeated clicks don't queue more resets. A reset the board didn't pick up within 10 minutes expires.
+- The microcontroller has the last word: it only reopens the valve while the Linux side is alive. The board logs who asked (`REMOTE_RESET`) and whether the MCU refused (`REMOTE_RESET_REFUSED`).
+- Passwords are handled by Supabase Auth; the dashboard never sees more than the login session in the browser.
+
+### 5. Publish (later)
 
 Deploy to Vercel (free): import the GitHub repo, set **Root Directory** to `dashboard`, and add the two `NEXT_PUBLIC_…` variables. The repo is owned by WulfaW, so that account has to authorise Vercel's GitHub app, or the deploy can be done from the CLI (`npx vercel`).
 
@@ -92,9 +112,11 @@ Deploy to Vercel (free): import the GitHub repo, set **Root Directory** to `dash
 npm run test:sql
 ```
 
-Runs `schema.sql` on PGlite (Postgres in Node) set up like Supabase and checks the security model (16 checks):
+Runs `schema.sql` on PGlite (Postgres in Node) set up like Supabase and checks the security model (33 checks):
 - the public key can read readings, events and devices, but not the key hash, and can't insert, update or delete
 - `ingest()` accepts the right key and rejects a wrong key, an unknown device, invalid data and oversized batches
+- only a signed-in team member can request a reset; visitors and strangers can't, and can't read the team list or the commands
+- the board fetches a reset only with its key, only once, and not after 10 minutes
 - the tables are in the realtime publication
 - the schema can be run twice
 
@@ -106,5 +128,4 @@ Type check and production build.
 
 ## Not yet
 
-- **Remote reset button.** Resetting the alarm from the dashboard needs a team login, so the public page can't reopen a valve. Planned next; until then, use the button on the device.
 - Temperature is shown once the MCU reads the DS18B20.

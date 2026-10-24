@@ -181,6 +181,110 @@ revoke all on function public.upload_snapshot(text, text, text, timestamptz) fro
 grant execute on function public.upload_snapshot(text, text, text, timestamptz) to anon, authenticated;
 
 -- ---------------------------------------------------------------------------
+-- Remote alarm reset: team members only
+-- ---------------------------------------------------------------------------
+--
+-- A signed-in team member asks for a reset with request_reset(); the board picks it
+-- up with fetch_commands() (device secret) and forwards it to the microcontroller,
+-- which only reopens the valve if Linux is alive. Commands expire after 10 minutes.
+
+-- Who may reset: e-mail addresses of team members' Supabase Auth accounts.
+-- Not visible through the API at all (no grants, no policies).
+create table if not exists public.team_members (
+  email text primary key check (email = lower(email))
+);
+alter table public.team_members enable row level security;
+revoke all on public.team_members from anon, authenticated;
+
+create or replace function public.is_team_member()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.team_members
+    where email = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+revoke all on function public.is_team_member() from public, anon, authenticated;
+grant execute on function public.is_team_member() to anon, authenticated;
+
+create table if not exists public.commands (
+  id            bigint generated always as identity primary key,
+  device_id     uuid not null references public.devices (id) on delete cascade,
+  type          text not null check (type in ('RESET')),
+  requested_by  text not null,
+  created_at    timestamptz not null default now(),
+  consumed_at   timestamptz
+);
+alter table public.commands enable row level security;
+revoke all on public.commands from anon, authenticated;
+drop policy if exists "team read" on public.commands;
+create policy "team read" on public.commands for select to authenticated using (public.is_team_member());
+grant select on public.commands to authenticated;
+
+create or replace function public.request_reset(device uuid)
+returns bigint
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  new_id bigint;
+begin
+  if not public.is_team_member() then
+    raise exception 'only team members can reset the alarm' using errcode = '42501';
+  end if;
+  if not exists (select 1 from public.devices where id = device) then
+    raise exception 'unknown device';
+  end if;
+  -- One pending reset per device is enough: repeated clicks don't queue more.
+  select id into new_id from public.commands
+  where device_id = device and type = 'RESET' and consumed_at is null
+    and created_at > now() - interval '10 minutes';
+  if new_id is not null then
+    return new_id;
+  end if;
+  insert into public.commands (device_id, type, requested_by)
+  values (device, 'RESET', lower(auth.jwt() ->> 'email'))
+  returning id into new_id;
+  return new_id;
+end;
+$$;
+revoke all on function public.request_reset(uuid) from public, anon, authenticated;
+grant execute on function public.request_reset(uuid) to authenticated;
+
+create or replace function public.fetch_commands(device_name text, device_key text)
+returns table (command_id bigint, command_type text, requested_by text, requested_at timestamptz)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  dev uuid;
+begin
+  select d.id into dev
+  from public.devices d
+  where d.name = device_name
+    and d.key_hash = encode(extensions.digest(device_key, 'sha256'), 'hex');
+  if dev is null then
+    raise exception 'unknown device or wrong key' using errcode = '28000';
+  end if;
+  return query
+    update public.commands c
+    set consumed_at = now()
+    where c.device_id = dev
+      and c.consumed_at is null
+      and c.created_at > now() - interval '10 minutes'
+    returning c.id, c.type, c.requested_by, c.created_at;
+end;
+$$;
+revoke all on function public.fetch_commands(text, text) from public, anon, authenticated;
+grant execute on function public.fetch_commands(text, text) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
 -- Live updates for the dashboard
 -- ---------------------------------------------------------------------------
 
@@ -209,3 +313,12 @@ $$;
 --
 -- Then put the same name and secret into the board's data/config.json
 -- ("device_name", "device_key"). Never commit the secret.
+--
+-- ---------------------------------------------------------------------------
+-- Let a team member reset alarms from the dashboard
+-- ---------------------------------------------------------------------------
+--
+-- 1. Authentication -> Users -> Add user (e-mail + password, "Auto Confirm User").
+-- 2. Then:
+--
+--   insert into public.team_members (email) values (lower('member@example.com'));
