@@ -38,6 +38,9 @@ DEFAULTS = {
     "mm_per_px": None,  # measure with vision/calibrate.py at this resolution
     "window_s": 10.0,
     "learn_windows": 30,
+    # Temperature compensation of speed: set q10 from vision/baseline_report.py; null = off.
+    "q10": None,
+    "ref_temp_c": 20.0,
     "threshold": 40,
     # true: rebuild data/background.png from the camera at start. The cell must be EMPTY.
     "capture_background": False,
@@ -103,7 +106,10 @@ class Monitor:
         background = load_background(self.camera, config)
         self.pipeline = Pipeline(background, PipelineConfig(
             mm_per_px=config["mm_per_px"], window_s=config["window_s"], threshold=config["threshold"]))
-        self.detector = AnomalyDetector(AnomalyConfig(learn_windows=config["learn_windows"]))
+        self.detector = AnomalyDetector(AnomalyConfig(
+            learn_windows=config["learn_windows"], q10=config["q10"], ref_temp_c=config["ref_temp_c"]))
+        if config["q10"]:
+            log(f"temperature compensation on: Q10 {config['q10']}, speeds normalised to {config['ref_temp_c']} °C")
         if not config["mm_per_px"]:
             log("mm_per_px not set: speeds are in px/s")
         self.window_s = config["window_s"]
@@ -174,7 +180,12 @@ class Monitor:
         # The normal range this window is judged against (read before the update), for the
         # dashboard's baseline band. None while the detector is still learning.
         base, sigma = self.detector.baseline("speed") if self.detector.learned else (None, None)
-        verdict = self.detector.update(metrics)
+        verdict = self.detector.update(metrics, self.temp_c)
+        if base is not None:
+            # With temperature compensation the baseline is at the reference temperature;
+            # convert it to this window's temperature so the band lines up with the raw speed.
+            factor = self.detector.temperature_factor()
+            base, sigma = base / factor, sigma / factor
         fps = self.frames / max(metrics.t_end_s - metrics.t_start_s, 1e-6)
         self.frames = 0
         self.csv.writerow([time.strftime("%Y-%m-%d %H:%M:%S"), f"{metrics.t_end_s:.1f}", f"{fps:.1f}",

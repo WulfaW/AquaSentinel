@@ -97,6 +97,14 @@ One 12 V supply powers everything: the UNO Q through its VIN pin, the pump and t
 | D7 | NPN transistor → 5 V buzzer |
 | VIN / GND | 12 V supply |
 
+Everything sits in a **printed enclosure** away from the water:
+- the camera's USB-C plugs straight through a cut-out in the wall
+- cables enter low on the back, so they hang in drip loops
+- vents sit under the lid's skirt
+- the UNO Q's LED matrix glows through a 0.6 mm window in the clear lid
+
+![Enclosure](../../hardware/enclosure/preview.png)
+
 `[TODO: photo of the finished wiring and enclosure; final schematic redrawn in KiCad/Fritzing]`
 
 ### 3. Software
@@ -164,7 +172,7 @@ We also built a **baseline report** tool. It replays the detector on a long clea
 ## Limitations and next steps
 
 - A behaviour change says "something is wrong", not *what* is wrong. A real installation would pair it with a lab analysis after each alarm.
-- Swimming speed depends on temperature. The baseline report measures this (Q10), and temperature compensation is the next software step.
+- Swimming speed depends on temperature. The detector can compensate for it (Q10 normalisation to 20 °C). It's switched on once our baseline run has measured the animals' real Q10; in simulation it halves the alarm threshold needed and catches a 30% slowdown in 30 s instead of 55 s.
 - Daphnia need care (feeding, replacing animals). A longer-term version would automate the exchange of animals.
 
 ## Team

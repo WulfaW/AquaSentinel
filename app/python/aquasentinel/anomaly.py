@@ -47,6 +47,10 @@ class AnomalyConfig:
     rel_sigma_floor: float = 0.05  # spread is never taken as less than 5% of the median...
     abs_sigma_floor: dict = field(default_factory=lambda: {"speed": 0.0, "active_fraction": 0.05})  # ...or this
     metrics: tuple = ("speed", "active_fraction")
+    # Temperature compensation of swimming speed (off until the lab measures Q10 with
+    # vision/baseline_report.py): speed is rescaled to ref_temp_c as speed * q10 ** ((ref - T) / 10).
+    q10: float | None = None
+    ref_temp_c: float = 20.0
 
 
 @dataclass(frozen=True)
@@ -61,6 +65,7 @@ class AnomalyDetector:
     def __init__(self, config: AnomalyConfig | None = None):
         self.config = config or AnomalyConfig()
         self.history = {m: deque(maxlen=self.config.baseline_windows) for m in self.config.metrics}
+        self.temp_c: float | None = None  # last valid water temperature, kept if the sensor drops out
         self.reset()
 
     def reset(self, relearn: bool = False) -> None:
@@ -83,9 +88,21 @@ class AnomalyDetector:
         floor = max(self.config.rel_sigma_floor * abs(median), self.config.abs_sigma_floor.get(metric, 0.0), 1e-9)
         return median, max(mad_sigma, floor)
 
-    def update(self, m: WindowMetrics) -> Assessment:
+    def temperature_factor(self) -> float:
+        """Multiplier from raw speed to speed at ref_temp_c (1.0 when compensation is off or no
+        temperature has been seen yet)."""
         c = self.config
+        if not c.q10 or self.temp_c is None:
+            return 1.0
+        return c.q10 ** ((c.ref_temp_c - self.temp_c) / 10)
+
+    def update(self, m: WindowMetrics, temp_c: float | None = None) -> Assessment:
+        c = self.config
+        if temp_c is not None and not math.isnan(temp_c):
+            self.temp_c = temp_c
         values = {name: getattr(m, name) for name in c.metrics}
+        if "speed" in values:
+            values["speed"] *= self.temperature_factor()
 
         if m.n_tracks < c.min_tracks or any(math.isnan(v) for v in values.values()):
             state = State.ALARM if self.latched else State.NO_DATA
