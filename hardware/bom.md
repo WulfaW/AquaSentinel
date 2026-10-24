@@ -33,6 +33,7 @@ Competition rule: if Robotistan sells the item, the link **must** point to Robot
 | 16 | USB-C OTG adapter | 1 | USB-C male → USB-A female, USB 2.0 or 3.x | Camera on the board's USB-C port | to order |
 | 17 | NPN transistor + 1 kΩ | 1 | BC337 or 2N2222 (TO-92) | Buzzer driver | to find (check Robotistan first) |
 | 17b | 10 kΩ resistor | 2 | 1/4 W | Pull-downs on D5/D6: valve and pump stay off while the MCU boots | to find (check Robotistan first) |
+| 17c | M3 screws | 8 | 4 × M3 × 6–8 mm (UNO Q on standoffs), 4 × M3 × 10 mm (enclosure lid) | Enclosure | to find (check Robotistan first) |
 | 18 | LED tracing pad | 1 | A5, USB-powered, dimmable, even illumination | Bright-field backlight | to order |
 | 19 | Silicone tubing | 1–2 m | Food-grade silicone, **3 mm ID × 5 mm OD** (matches the pump) | Fluid lines | to order |
 | 20 | Barbed connectors | set | 3 mm barb T/Y and straight connectors; reducers for the valve size | Fluid lines | to order |

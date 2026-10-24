@@ -4,7 +4,7 @@
 |---|---|
 | [`bom.md`](bom.md) | Bill of materials |
 | [`flow-cell/`](flow-cell/) | Parametric flow cell model (Python) and printable STL files |
-| `enclosure/` | Electronics enclosure, camera and light mounts (not started) |
+| [`enclosure/`](enclosure/) | Parametric electronics enclosure (Python) and printable STL files (base + lid) |
 | [`wiring/`](wiring/) | Pin map, connection table, draft schematic, component test app |
 
 ## Flow cell design notes
