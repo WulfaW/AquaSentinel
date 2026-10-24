@@ -1,0 +1,60 @@
+# Project Hub write-up (drafts)
+
+Drafts of the competition write-up, filled in with everything already built. The rest is marked `[TODO …]` (EN) or `[YAPILACAK …]` (TR) for photos, videos and lab results.
+
+| File | For |
+|---|---|
+| [`project-hub-en.md`](project-hub-en.md) | **Arduino Project Hub** story (English), plus the Project Hub fields and attachments checklist |
+| [`maker-robotistan-tr.md`](maker-robotistan-tr.md) | **maker.robotistan.com**: the e-mail per the guide's template, the detailed Turkish description in the required order, and the ZIP file list |
+
+Both texts tell the same story. **When you change one, change the other**: the guide requires the Robotistan submission to match Project Hub.
+
+## Why this matters
+
+Documentation is the biggest part of the score that doesn't depend on the hardware working:
+
+| Jury criterion | Points | Covered by |
+|---|---|---|
+| Write-up and documentation | 15 | The story, from problem to results |
+| UNO Q usage | 10 | "Why the Arduino UNO Q" table and fail-safe section |
+| Code and circuit diagram | 15 | Repository link, schematic, pin table |
+| Bill of materials | 5 | `hardware/bom.md` → Project Hub components |
+
+## Open decision: which flow cell?
+
+The exploded render (`hardware/flow-cell/renders/akis_hucresi_parcalar.png`) shows **screwed acrylic plates, ~80 × 60 mm, 3 mm water**. The CAD model and STL (`hardware/flow-cell/`) are **glued glass slides, 81 × 31 mm, 4 mm water, with mesh strips**. The drafts describe the CAD design and use the render only as a concept picture. Whichever gets built, the text, images and BOM must all match it.
+
+## Images
+
+Already in the repo:
+
+| Image | File | Used for |
+|---|---|---|
+| Exploded concept (TR labels) | `hardware/flow-cell/renders/akis_hucresi_parcalar.png` | How it works |
+| Flow cell sections | `hardware/flow-cell/preview_d4.png` | Building: flow cell |
+| Wiring schematic | `hardware/wiring/schematic.png` | Building: electronics |
+| LED matrix states | `docs/images/led-matrix-states.png` | Why the UNO Q |
+| Dashboard EN / TR | `dashboard/screenshot-demo.jpg`, `dashboard/screenshot-demo-tr.jpg` | Software |
+| Annotated camera image | `dashboard/public/demo-snapshot.jpg` | Software / how it works |
+| Baseline report | `docs/images/baseline-demo.png` | Testing (simulated) |
+
+Still needed from the lab (`[TODO]` in the drafts):
+
+- [ ] Cover: the finished device, LED matrix showing OK
+- [ ] Short clip of Daphnia swimming in the flow cell, ideally with the tracking overlay
+- [ ] Building the flow cell: printed frame, gluing, mesh, finished cell with tubing
+- [ ] Finished wiring and enclosure
+- [ ] Dashboard screenshot from the real device during a test
+- [ ] Demo video: normal → pollutant → speed drops → ALARM → valve closes → Telegram → reset
+- [ ] Team photo
+- [ ] Results: baseline, dose-response, OECD 202 comparison, fail-safe tests, animal survival
+
+## Checklist before publishing
+
+- [ ] Team name, members and roles filled in, in both files
+- [ ] Every `[TODO]` / `[YAPILACAK]` replaced or removed
+- [ ] Flow cell decision made; text, images and BOM match it
+- [ ] Repo public, link added (no keys or secrets in the history)
+- [ ] App Lab ZIP, schematic (KiCad/Fritzing + PDF), BOM, STL attached
+- [ ] Robotistan links in the components list wherever Robotistan sells the part
+- [ ] Published by **30 Dec**: engagement points (Respect, views, comments) are ranked against other teams
