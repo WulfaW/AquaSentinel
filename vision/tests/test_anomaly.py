@@ -3,6 +3,7 @@
 import math
 
 import numpy as np
+import pytest
 
 from aquasentinel import AnomalyConfig, AnomalyDetector, State, WindowMetrics
 
@@ -93,3 +94,58 @@ def test_too_few_animals_is_no_data_not_alarm():
     assert a.state == State.NO_DATA
     a = d.update(WindowMetrics(610, 620, 8, 8, math.nan, math.nan, 0.5))
     assert a.state == State.NO_DATA
+
+
+# --- temperature compensation -------------------------------------------------------
+
+def warming_room(rng, q10=2.0):
+    """1 h at 20 °C, then the water warms 3 °C over 20 min and stays warm for 1 h.
+    Healthy animals speed up with temperature (Q10), nothing else changes."""
+    temps = [20.0] * 360 + list(np.linspace(20, 23, 120)) + [23.0] * 360
+    speeds = [3.0 * q10 ** ((t - 20) / 10) * (1 + rng.normal(0, 0.04)) for t in temps]
+    return temps, speeds
+
+
+def run_with_temp(detector, temps, speeds, active=0.8):
+    return [detector.update(window(i, s, active), temp_c=t) for i, (t, s) in enumerate(zip(temps, speeds))]
+
+
+def test_warming_water_alarms_without_compensation():
+    temps, speeds = warming_room(np.random.default_rng(7))
+    out = run_with_temp(AnomalyDetector(), temps, speeds)
+    alarm_at = first(out, State.ALARM)
+    assert alarm_at is not None and out[alarm_at].reason == "speed up"
+
+
+def test_compensation_removes_the_temperature_effect():
+    temps, speeds = warming_room(np.random.default_rng(7))
+    d = AnomalyDetector(AnomalyConfig(q10=2.0))
+    out = run_with_temp(d, temps, speeds)
+    assert first(out, State.ALARM) is None
+    assert max(a.score for a in out) < 4
+
+
+def test_compensation_still_catches_a_real_slowdown_in_warm_water():
+    rng = np.random.default_rng(8)
+    d = AnomalyDetector(AnomalyConfig(q10=2.0))
+    warm = 3.0 * 2.0 ** 0.4  # healthy speed at 24 °C
+    run_with_temp(d, [24.0] * 60, [warm * (1 + rng.normal(0, 0.04)) for _ in range(60)])
+    out = run_with_temp(d, [24.0] * 30, [0.7 * warm * (1 + rng.normal(0, 0.04)) for _ in range(30)])
+    alarm_at = first(out, State.ALARM)
+    assert alarm_at is not None and alarm_at <= 6 and out[alarm_at].reason == "speed down"
+
+
+def test_missing_temperature_keeps_the_last_reading():
+    d = AnomalyDetector(AnomalyConfig(q10=2.0))
+    assert d.temperature_factor() == 1.0  # nothing seen yet: raw speed
+    d.update(window(0, 3.0), temp_c=30.0)
+    assert d.temperature_factor() == pytest.approx(0.5)
+    d.update(window(1, 3.0), temp_c=None)
+    d.update(window(2, 3.0), temp_c=float("nan"))
+    assert d.temperature_factor() == pytest.approx(0.5)
+
+
+def test_compensation_off_ignores_temperature():
+    d = AnomalyDetector()
+    d.update(window(0, 3.0), temp_c=30.0)
+    assert d.temperature_factor() == 1.0

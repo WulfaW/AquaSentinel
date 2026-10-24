@@ -155,16 +155,21 @@ def temperature_effect(run: Run) -> dict | None:
 
 # --- detector replay -----------------------------------------------------------
 
+def temperatures(run: Run) -> list:
+    """Per-window water temperature for the detector, None where not logged."""
+    return [None if math.isnan(t) else float(t) for t in run.temp]
+
+
 def clean_pass(run: Run, base: AnomalyConfig, every: int):
     """Feed the clean data through a detector that never alarms. Returns the
     score per window, the state per window, and detector snapshots taken every
     `every` windows (for the injection test)."""
     det = AnomalyDetector(replace(base, h_warning=math.inf, h_alarm=math.inf))
     scores, states, snapshots = [], [], {}
-    for i, w in enumerate(run.windows()):
+    for i, (w, temp) in enumerate(zip(run.windows(), temperatures(run))):
         if every and i % every == 0 and det.learned:
             snapshots[i] = copy.deepcopy(det)
-        a = det.update(w)
+        a = det.update(w, temp)
         scores.append(a.score)
         states.append(a.state)
     return np.array(scores), states, snapshots
@@ -176,8 +181,8 @@ def false_alarms(run: Run, config: AnomalyConfig) -> tuple[int, int]:
     det = AnomalyDetector(config)
     alarms = warnings = 0
     previous = None
-    for w in run.windows():
-        a = det.update(w)
+    for w, temp in zip(run.windows(), temperatures(run)):
+        a = det.update(w, temp)
         if a.state == State.ALARM:
             alarms += 1
             det.reset()
@@ -190,14 +195,16 @@ def false_alarms(run: Run, config: AnomalyConfig) -> tuple[int, int]:
 def detection_delays(run: Run, snapshots: dict, config: AnomalyConfig, drop: float) -> list[float | None]:
     """Seconds from an injected sustained speed drop to ALARM, one per snapshot (None = missed)."""
     windows = run.windows(speed=run.speed * (1 - drop))
+    temps = temperatures(run)
     delays = []
     for start, snap in sorted(snapshots.items()):
         det = copy.deepcopy(snap)
         det.config = config
         det.reset()  # judge the drop alone, not leftover evidence
         delay = None
-        for k, w in enumerate(windows[start:start + MAX_DELAY_WINDOWS]):
-            if det.update(w).state == State.ALARM:
+        stop = start + MAX_DELAY_WINDOWS
+        for k, (w, temp) in enumerate(zip(windows[start:stop], temps[start:stop])):
+            if det.update(w, temp).state == State.ALARM:
                 delay = (k + 1) * run.window_s
                 break
         delays.append(delay)
@@ -234,9 +241,13 @@ class Findings:
     suggested_delays: dict
     notes: list
     scores: np.ndarray
+    compensated: "Findings | None" = None  # the same analysis with temperature compensation on
 
 
-def analyse(run: Run, current: AnomalyConfig | None = None) -> Findings:
+Q10_RANGE = (1.2, 6.0)  # outside this a measured Q10 is more likely noise than biology
+
+
+def analyse(run: Run, current: AnomalyConfig | None = None, compare_compensation: bool = True) -> Findings:
     current = current or AnomalyConfig()
     usable = len(run) - current.learn_windows
     every = max(1, (usable - MAX_DELAY_WINDOWS) // INJECTIONS) if usable > MAX_DELAY_WINDOWS else 0
@@ -278,6 +289,15 @@ def analyse(run: Run, current: AnomalyConfig | None = None) -> Findings:
                      "compensation would remove this from the signal.")
     if t and t["too_narrow"]:
         notes.append(f"Temperature varied only {t['spread']:.1f} °C, too little to measure its effect.")
+    if (compare_compensation and not current.q10 and t and not t["too_narrow"]
+            and Q10_RANGE[0] <= t["q10"] <= Q10_RANGE[1]):
+        q10 = round(t["q10"], 2)
+        comp = analyse(run, replace(current, q10=q10), compare_compensation=False)
+        findings.compensated = comp
+        if math.isfinite(comp.max_score) and comp.max_score < 0.8 * max_score:
+            notes.append(f"Temperature compensation (Q10 {q10:g}) lowers the highest clean score from "
+                         f"{max_score:.1f} to {comp.max_score:.1f}. Turn it on with \"q10\": {q10:g} in "
+                         "config.json and use the thresholds suggested *with* compensation.")
     med_tracks = float(np.median(run.n_tracks))
     if med_tracks < 6:
         notes.append(f"Median of {med_tracks:.0f} animals tracked per window: more animals make the "
@@ -293,6 +313,31 @@ def analyse(run: Run, current: AnomalyConfig | None = None) -> Findings:
 
 def fmt(x, digits=2):
     return "–" if x is None or (isinstance(x, float) and not math.isfinite(x)) else f"{x:.{digits}f}"
+
+
+def compensation_section(f: Findings, days: float) -> list[str]:
+    c = f.compensated
+    if c is None:
+        return []
+    rows = [
+        f"## With temperature compensation (Q10 {c.current.q10:g})",
+        "",
+        "The same detector replay, with speeds normalised to "
+        f"{c.current.ref_temp_c:g} °C using the measured Q10.",
+        "",
+        "| | Without | With compensation |",
+        "|---|---|---|",
+        f"| Highest clean-water score | {fmt(f.max_score, 1)} | {fmt(c.max_score, 1)} |",
+        f"| False alarms, current thresholds | {f.current_fa[0]} ({f.current_fa[0] / days:.1f}/day) | "
+        f"{c.current_fa[0]} ({c.current_fa[0] / days:.1f}/day) |",
+        f"| Suggested warning / alarm | {f.suggested.h_warning:g} / {f.suggested.h_alarm:g} | "
+        f"{c.suggested.h_warning:g} / {c.suggested.h_alarm:g} |",
+    ]
+    for d in DROPS:
+        if d in f.suggested_delays and d in c.suggested_delays:
+            rows.append(f"| Time to alarm, {int(100 * d)}% drop (suggested thresholds) | "
+                        f"{summarise_delays(f.suggested_delays[d])} | {summarise_delays(c.suggested_delays[d])} |")
+    return rows + [""]
 
 
 def markdown(f: Findings) -> str:
@@ -366,6 +411,7 @@ def markdown(f: Findings) -> str:
         "To use the suggested thresholds, set `h_warning` and `h_alarm` in `AnomalyConfig` "
         "(app/python/aquasentinel/anomaly.py).",
         "",
+        *compensation_section(f, days),
         "## Notes",
         "",
     ]
@@ -491,6 +537,10 @@ def main(argv=None):
     print(f"highest clean score {fmt(f.max_score, 1)}; false alarms: current {f.current_fa[0]}, "
           f"suggested {f.suggested_fa[0]}")
     print(f"suggested thresholds: warning {f.suggested.h_warning:g}, alarm {f.suggested.h_alarm:g}")
+    if f.compensated:
+        c = f.compensated
+        print(f"with temperature compensation (Q10 {c.current.q10:g}): highest clean score "
+              f"{fmt(f.max_score, 1)} -> {fmt(c.max_score, 1)}, suggested alarm {c.suggested.h_alarm:g}")
     for d in DROPS:
         if d in f.suggested_delays:
             print(f"{int(100 * d)}% drop -> alarm: {summarise_delays(f.suggested_delays[d])}")

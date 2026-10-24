@@ -66,7 +66,7 @@ def test_replay_format_without_temperature_and_several_files(tmp_path):
     assert len(run) == 300 and run.unit == "px"
     assert run.t[200] > run.t[199]  # second file continues the first
     f = br.analyse(run)
-    assert f.temp is None
+    assert f.temp is None and f.compensated is None
     assert "No temperature logged." in br.markdown(f)
     assert any("Only" in n for n in f.notes)  # warns that 50 min is too short
 
@@ -77,3 +77,12 @@ def test_mixed_units_are_rejected(tmp_path):
     _replay_csv(b, 50, unit="mm")
     with pytest.raises(ValueError, match="px/s"):
         br.load([a, b])
+
+
+def test_compensation_is_compared_when_temperature_matters(findings):
+    c = findings.compensated
+    assert c is not None and c.current.q10 == pytest.approx(2.0, abs=0.25)
+    assert c.max_score < findings.max_score  # the temperature swing no longer looks like evidence
+    assert c.suggested.h_alarm <= findings.suggested.h_alarm
+    assert all(d is not None for d in c.suggested_delays[0.3])
+    assert "## With temperature compensation" in br.markdown(findings)

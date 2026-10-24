@@ -101,6 +101,8 @@ python vision/baseline_report.py --demo
 
 On the demo (48 h, ±1.5 °C day/night swing, correlated noise), the current thresholds (warning 4, alarm 7) raise **3 false alarms a day**. The suggested ones (13.7 / 24) raise none and still catch a 30% drop in about 1 minute and a 20% drop in about 1.5 minutes. Real data will differ: **set the final thresholds from the lab's own baseline report.**
 
+When the data has a measurable temperature effect, the report also replays the detector **with temperature compensation** using the measured Q10, and compares the two. On the demo, compensation cuts the highest clean-water score from 15.6 to 7.5: the suggested alarm threshold drops from 24 to 12, and a 30% drop is caught in 30 s instead of 55 s. To use it, set `"q10"` in the board's `config.json` together with the thresholds suggested *with* compensation.
+
 ![Baseline report time series (demo)](../docs/images/baseline-demo.png)
 
 ## Tuning

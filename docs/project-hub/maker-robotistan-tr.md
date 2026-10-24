@@ -101,6 +101,14 @@ Tek bir 12 V adaptör her şeyi besler: UNO Q'yu VIN pininden, pompa ve vanayı 
 | D7 | NPN transistör → 5 V buzzer |
 | VIN / GND | 12 V adaptör |
 
+Tüm elektronik, sudan uzakta **3D baskı bir kutuda** durur:
+- kameranın USB-C'si duvardaki bir açıklıktan doğrudan karta takılır
+- kablolar arkadan, alçaktan girer; böylece dışarıda damla kıvrımı oluşturarak sarkar
+- havalandırma delikleri kapağın eteğinin altında kalır
+- UNO Q'nun LED matrisi, şeffaf kapaktaki 0,6 mm'lik ince pencereden görünür
+
+![Elektronik kutusu](../../hardware/enclosure/preview.png)
+
 [YAPILACAK: bitmiş kablolama ve kutunun fotoğrafı; KiCad/Fritzing ile çizilmiş son şema]
 
 ### 6. Yazılım mantığı
@@ -153,7 +161,7 @@ Uzun temiz su kayıtları için bir **referans raporu** aracı da geliştirdik. 
 
 **Sınırlamalar:**
 - Davranış değişimi "bir sorun var" der; sorunun *ne* olduğunu söylemez. Gerçek bir kurulumda her alarmdan sonra laboratuvar analizi yapılmalıdır.
-- Yüzme hızı sıcaklığa bağlıdır. Sıcaklık telafisi sıradaki yazılım adımıdır.
+- Yüzme hızı sıcaklığa bağlıdır. Dedektör bunu telafi edebilir: hızlar Q10 ile 20 °C'ye normalize edilir. Telafi, temiz su kaydımız hayvanların gerçek Q10 değerini ölçünce açılacak. Simülasyonda gereken alarm eşiğini yarıya indiriyor ve %30'luk yavaşlamayı 55 yerine 30 saniyede yakalıyor.
 
 ---
 

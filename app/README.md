@@ -27,6 +27,17 @@ The MCU exposes these functions; Python calls them with `Bridge.call(name)`:
 
 The MCU boots into `FAILSAFE` and only opens the valve after Linux is alive **and** someone resets it.
 
+## Temperature compensation
+
+Daphnia swim faster in warmer water. A room warming up by a few degrees can look like the hyperactivity some toxicants cause, and costs alarm margin. With `"q10"` set in `config.json`, the detector rescales every window's speed to `ref_temp_c` (default 20 °C) before comparing it with the baseline:
+
+    speed at 20 °C = measured speed × Q10 ^ ((20 − water temperature) / 10)
+
+- **Off by default** (`"q10": null`). Turn it on with the Q10 that `vision/baseline_report.py` measures from the lab's clean-water run. The report also shows how much compensation lowers false alarms and speeds up detection on that data.
+- Only swimming speed is compensated, not the active fraction.
+- If the temperature sensor drops out, the last good temperature is kept. Before any temperature is seen, raw speed is used.
+- The dashboard's normal-range band is converted back to the measured temperature, so it still lines up with the measured speed.
+
 ## Telegram alerts
 
 The board can message the team's Telegram chat directly. That works even when nobody has the dashboard open:
@@ -68,7 +79,7 @@ Files in the app's `data/` folder on the board (git-ignored):
 
 | File | |
 |---|---|
-| `config.json` | Settings, created with defaults on first start: `resolution`, `fps`, `mm_per_px`, `window_s`, `learn_windows`, `threshold`, `capture_background`, `background_frames`, and the dashboard upload settings `supabase_url`, `supabase_key`, `device_name`, `device_key` ([setup](../dashboard/README.md#one-time-setup)). **Holds the device secret: never commit it.** |
+| `config.json` | Settings, created with defaults on first start: `resolution`, `fps`, `mm_per_px`, `window_s`, `learn_windows`, `threshold`, `capture_background`, `background_frames`, `q10` and `ref_temp_c` (temperature compensation, see below), and the dashboard upload settings `supabase_url`, `supabase_key`, `device_name`, `device_key` ([setup](../dashboard/README.md#one-time-setup)). **Holds the device secret: never commit it.** |
 | `outbox.db` | Readings and events waiting to be uploaded (only grows while the dashboard is unreachable) |
 | `snapshot.jpg` | Latest annotated camera image (every `snapshot_period_s`, default 30 s; `0` turns it off). Also sent to the dashboard. Handy for checking the camera over SSH. |
 | `background.png` | Empty-cell reference image. Captured from the camera on first start, or whenever `capture_background` is `true`. **The cell must be empty then.** |
