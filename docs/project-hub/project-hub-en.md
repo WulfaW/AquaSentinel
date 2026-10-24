@@ -1,0 +1,184 @@
+# AquaSentinel: Living Sensors That Close the Tap on Toxic Water
+
+> **Draft for Arduino Project Hub.** Paste section by section into the Project Hub editor.
+> `[TODO …]` marks a photo, video or result still to come from the lab. Images are listed in [README.md](README.md).
+
+---
+
+## Project Hub fields
+
+| Field | Content |
+|---|---|
+| **Title** | AquaSentinel: Living Sensors That Close the Tap on Toxic Water |
+| **Short description** (one line) | Water fleas (*Daphnia magna*) as living toxicity sensors: an Arduino UNO Q watches them swim, spots stress in seconds and closes the water valve by itself. |
+| **Cover image** | `[TODO: photo of the finished device: flow cell under the camera, UNO Q with the LED matrix showing OK]` |
+| **Category** | Social & Environmental Impact (*Sosyal ve Çevresel Etki*) |
+| **Difficulty** | Advanced |
+| **Team** | `[TODO: member 1]`, `[TODO: member 2]`, `[TODO: member 3]` |
+| **Work attribution** | `[TODO: lab supervisor / anyone who helped]` |
+
+---
+
+## Story
+
+### The problem
+
+Most water quality sensors measure **one substance at a time**: pH, chlorine, nitrate, a specific metal. A pollutant nobody thought of, or a cocktail of substances that are each below their limit, passes straight through. By the time a lab result comes back, the water has already been used.
+
+Living organisms don't have that blind spot. Many toxic substances change how small aquatic animals behave **within minutes**, long before they die. That's why *Daphnia magna*, the water flea, has been a standard test organism in ecotoxicology for decades (OECD Test Guideline 202). Biological early-warning systems built on this idea exist for water utilities, but they are large, expensive and closed.
+
+**Our question:** can a single Arduino board turn this proven biological principle into a small, low-cost, open device that not only *detects* toxic water but also *acts*, by shutting off the supply?
+
+### The idea
+
+A few Daphnia live in a thin glass flow cell. Sample water is pumped slowly through it, and a camera watches them from above. The UNO Q measures how fast and how actively they swim, every 10 seconds, and compares that with what is normal for these animals in clean water. When their behaviour changes persistently, it **closes the water valve**, raises a local alarm, and notifies the team.
+
+`[TODO: short video clip or GIF: Daphnia swimming in the flow cell, with the tracking overlay]`
+
+### How it works
+
+![How it works (concept)](../../hardware/flow-cell/renders/akis_hucresi_parcalar.png)
+
+`[TODO: replace with a labelled photo of the real setup, or an English version of this diagram. Note: this render shows screwed acrylic plates and 3 mm depth; the built cell uses glued glass slides and 4 mm. Use whichever matches the final build.]`
+
+1. **Sense.** A peristaltic pump moves sample water gently through the flow cell. Water only touches the pump's tubing, and the flow is slow enough not to disturb the animals. A white LED panel underneath turns each Daphnia into a sharp dark silhouette.
+2. **Measure.** A USB camera feeds the UNO Q's Linux side. Computer vision finds every animal by how much darker it is than the empty cell (so an animal that *stops moving* is still counted), follows each one from frame to frame, and every 10 s works out the median swimming speed, the share of animals that are active, and where they are in the cell.
+3. **Decide.** During the first minutes in clean water, the detector learns what "normal" looks like. After that it scores every window against that baseline and adds up persistent deviations (a two-sided CUSUM). One odd window does nothing; a sustained slowdown, or the sudden hyperactivity some toxicants cause first, builds up evidence quickly.
+4. **Act.** When the evidence crosses the alarm threshold, the UNO Q's microcontroller closes a normally-closed solenoid valve, sounds a buzzer, shows a warning on its built-in LED matrix, and the board sends a Telegram message with a camera image to the team. The live dashboard shows it all, in Turkish and English.
+
+### Why the Arduino UNO Q
+
+AquaSentinel uses both halves of the UNO Q for what each does best, and the split is a safety feature, not just a convenience:
+
+| | Linux side (Qualcomm QRB2210) | Microcontroller (STM32U585) |
+|---|---|---|
+| **Job** | Camera, computer vision, anomaly detection, logging, uploads, Telegram | Valve, pump, buzzer, reset button, water temperature, LED matrix |
+| **Why here** | Needs compute power and a network | Must react in real time and keep working no matter what |
+| **Talks over** | Bridge (RPC): heartbeat every 2 s, alarm request, state and temperature queries | |
+
+**Fail-safe by design:**
+- The microcontroller expects a heartbeat from Linux every 2 s. If none arrives for 10 s (a crash, a freeze, a reboot), it closes the valve on its own and blinks **FAIL**.
+- It **boots** with the valve closed and only opens it after Linux is alive *and* a person has pressed reset.
+- An alarm can never be cleared by software alone: reopening the water always needs a human.
+- 10 kΩ pull-downs on the MOSFET inputs keep the valve closed even while the microcontroller is still starting up.
+
+![LED matrix states](../images/led-matrix-states.png)
+
+*The microcontroller shows its state on the UNO Q's own 13 × 8 LED matrix: OK, a blinking warning triangle on alarm, FAIL in fail-safe.*
+
+---
+
+## Building it
+
+### 1. The flow cell
+
+The cell is a 3D-printed PETG frame closed by two standard glass microscope slides: the bottom one glued flat under the frame, the top one in a pocket. The water layer is 4 mm deep, so the animals stay in the camera's focal plane. Two strips of 200 µm mesh in slots keep the Daphnia in the 40 × 15 mm viewing chamber, while hose barbs for 3 mm tubing bring water in low and take it out high, to carry bubbles away.
+
+![Flow cell sections](../../hardware/flow-cell/preview_d4.png)
+
+- The model is **parametric** (Python, `manifold3d`): change the depth or chamber size and regenerate the STL. Every build checks itself: closed solid, open channels, enough plastic around the bores.
+- It prints **without supports or bridges**, in about 10 g of PETG.
+- **Materials are tested on the animals themselves:** before real measurements, the finished cell soaks in culture water for 48 h, and Daphnia in that water are compared with a control group.
+
+`[TODO: photos: printed frame · gluing the slides · mesh in its slot · finished cell with tubing]`
+
+### 2. Electronics and wiring
+
+One 12 V supply powers everything: the UNO Q through its VIN pin, the pump and the valve through two logic-level D4184 MOSFET modules. The camera plugs straight into the board's USB-C port through an OTG adapter.
+
+![Wiring schematic](../../hardware/wiring/schematic.png)
+
+| UNO Q pin | Connected to |
+|---|---|
+| D2 | DS18B20 water temperature probe (4.7 kΩ pull-up) |
+| D4 | Reset button |
+| D5 | MOSFET → 12 V normally-closed solenoid valve (+ flyback diode, 10 kΩ pull-down) |
+| D6 | MOSFET → 12 V peristaltic pump (+ flyback diode, 10 kΩ pull-down) |
+| D7 | NPN transistor → 5 V buzzer |
+| VIN / GND | 12 V supply |
+
+`[TODO: photo of the finished wiring and enclosure; final schematic redrawn in KiCad/Fritzing]`
+
+### 3. Software
+
+All code is in the project repository `[TODO: public GitHub link]`.
+
+| Part | What it does |
+|---|---|
+| **MCU sketch** | State machine (NORMAL / ALARM / FAILSAFE), heartbeat watchdog, valve and pump control, non-blocking DS18B20 reading, LED matrix, reset button |
+| **Vision** (Python + OpenCV) | Detection against an empty-cell background, frame-to-frame tracking, behaviour metrics per 10 s window |
+| **Anomaly detector** | Robust baseline (median and MAD), two-sided CUSUM; the alarm latches until a human resets it |
+| **Telemetry** | Uploads every window to Supabase from a background thread and buffers in SQLite when offline. The board writes only through database functions that check a per-device secret. |
+| **Dashboard** (Next.js) | Live state, speed with its normal range, activity, evidence score, temperature, camera image, event log, browser alerts, Turkish / English |
+| **Telegram** | Messages the team on warning, on alarm (with the camera image) and on fail-safe |
+
+![Dashboard](../../dashboard/screenshot-demo.jpg)
+
+*The dashboard, here in demo mode with simulated data.* `[TODO: replace with a screenshot of the real device during a test]`
+
+**How we kept it reliable:** every change runs automated checks:
+- 36 tests check the vision pipeline against videos with known answers, the detector against long runs of clean-water noise, and the whole board app against stand-ins for the camera, the microcontroller, the database and Telegram.
+- The database security rules are tested.
+- The dashboard is built.
+- The firmware is compiled for the UNO Q.
+
+---
+
+## Testing and results
+
+### Before the hardware: simulated data
+
+We first validated the software on synthetic videos with a known truth: dark ellipses that swim at a set speed, some animals that never move, the light dimming, and a simulated pollutant that slows the swimmers and stops half of them.
+
+| Check | Result |
+|---|---|
+| Measured speed vs truth (3.00 mm/s) | 3.00–3.01 mm/s |
+| Animals detected, including still ones and after the light dims | all of them, in every window |
+| Simulated pollutant arrives at 4:00 | **ALARM at 4:31**, after a ~25% slowdown |
+| Clean-water noise, five independent 24 h runs | no false alarms |
+
+We also built a **baseline report** tool. It replays the detector on a long clean-water recording and suggests thresholds. On a simulated 48 h run with a daily temperature swing, it showed that our first thresholds would raise about 3 false alarms a day, and that thresholds based on the measured noise give none while still catching a 30% slowdown within about a minute. **The final thresholds will come from our own baseline recordings.**
+
+![Baseline report (simulated)](../images/baseline-demo.png)
+
+### With the real system
+
+`[TODO: fill in from the lab]`
+
+- **Baseline:** `[TODO: X h of clean water, n animals, typical speed ± spread, temperature range, Q10, false alarms]`
+- **Pollutant test (dose-response):** `[TODO: substance (e.g. NaCl as a reference toxicant), concentrations, time to alarm at each]`
+- **Comparison with OECD 202:** `[TODO: 24/48 h immobilisation in the standard test vs. AquaSentinel's time to alarm]`
+- **Fail-safe tests:** `[TODO: unplug Linux / kill the app → valve closes in ≤ 10 s; power loss → valve closed]`
+- **Animal welfare:** `[TODO: survival after N days in the flow cell]`
+
+`[TODO: demo video: normal flow → pollutant added → speed drops → ALARM → valve closes → Telegram message → reset]`
+
+---
+
+## Safety and ethics
+
+- *Daphnia magna* is an invertebrate commonly used in ecotoxicology. We kept the animals in culture conditions, used gentle flow, and tested every material that touches the water for toxicity first.
+- Pollutant tests use low-hazard reference substances, with the lab supervisor's approval and the lab's waste disposal.
+- 12 V and water are kept apart: the electronics sit in a separate enclosure, wires have drip loops, and the valve is normally closed so that losing power means water off.
+
+## Limitations and next steps
+
+- A behaviour change says "something is wrong", not *what* is wrong. A real installation would pair it with a lab analysis after each alarm.
+- Swimming speed depends on temperature. The baseline report measures this (Q10), and temperature compensation is the next software step.
+- Daphnia need care (feeding, replacing animals). A longer-term version would automate the exchange of animals.
+
+## Team
+
+`[TODO: names, universities, roles: biology & lab work / hardware & 3D printing / software]`
+
+---
+
+## Attachments checklist (Project Hub fields)
+
+- **Devices & components:** see [`hardware/bom.md`](../../hardware/bom.md). Use Robotistan links wherever Robotistan sells the part. `[TODO: final quantities and models actually used]`
+- **Tools & machines:** 3D printer, soldering iron, multimeter, `[TODO]`
+- **Apps & platforms:** Arduino App Lab, Python, OpenCV, Supabase, Next.js, Telegram
+- **Code:** link to the GitHub repository (public by then; check that no keys are in the history)
+- **Arduino App Lab:** ZIP of the `app/` folder, named `aquasentinel_app_v1.zip`
+- **Downloadable files:** schematic (PDF + source), BOM, flow cell STL files
+- **Documentation:** demo video, test data
