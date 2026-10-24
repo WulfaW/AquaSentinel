@@ -175,6 +175,27 @@ class Monitor:
                 self.send_event("RESET", "detector evidence cleared after MCU reset")
                 self.alert("NORMAL")
             self.mcu_state = mcu_state
+        self.handle_commands()
+
+    def handle_commands(self):
+        """Alarm reset requested by a team member on the dashboard. The MCU still decides:
+        it only reopens the valve while Linux is alive (fresh heartbeats)."""
+        if not self.telemetry:
+            return
+        for command in self.telemetry.commands():
+            if command.get("command_type") != "RESET":
+                continue
+            who = command.get("requested_by") or "?"
+            log(f"remote reset requested by {who}")
+            self.send_event("REMOTE_RESET", f"requested by {who}")
+            try:
+                Bridge.call("request_reset", timeout=2)
+                accepted = MCU_STATES.get(Bridge.call("get_state", timeout=2)) == "NORMAL"
+            except (TimeoutError, ValueError) as err:
+                log(f"MCU link error during remote reset: {err}")
+                accepted = False
+            if not accepted:
+                self.send_event("REMOTE_RESET_REFUSED", "valve controller did not accept the reset")
 
     def on_window(self, metrics, t):
         # The normal range this window is judged against (read before the update), for the

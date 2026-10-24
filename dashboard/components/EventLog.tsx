@@ -5,7 +5,7 @@ import type { DeviceEvent } from "@/lib/types";
 
 function tone(type: string): string {
   if (type.includes("ALARM") || type.includes("FAILSAFE")) return "alarm";
-  if (type === "WARNING" || type === "TEMP_SENSOR_LOST") return "warning";
+  if (type === "WARNING" || type === "TEMP_SENSOR_LOST" || type === "REMOTE_RESET_REFUSED") return "warning";
   if (type === "NORMAL" || type === "MCU_NORMAL") return "ok";
   return "neutral";
 }

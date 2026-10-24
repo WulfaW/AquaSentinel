@@ -71,6 +71,10 @@ The MCU shows its own state on the board's 13 × 8 LED matrix, so the status is 
 
 Only fixed pictures are used. The library's scrolling text blocks `loop()` while it scrolls, which would stall the watchdog and the Bridge.
 
+## Reset from the dashboard
+
+A signed-in team member can press **Reset alarm** on the dashboard ([setup](../dashboard/README.md#team-login-alarm-reset)). The board asks Supabase for such commands every 5 s with its device secret (`fetch_commands()`), logs a `REMOTE_RESET` event with the requester's e-mail and calls `request_reset` on the MCU. The MCU still decides: it only reopens the valve while heartbeats are fresh. If it stays in `ALARM` or `FAILSAFE`, the board logs `REMOTE_RESET_REFUSED`. A reset nobody picked up expires after 10 minutes, so an old click can't reopen the valve later.
+
 ## What main.py does
 
 Every frame: camera → detection and tracking. Every window (10 s): behaviour metrics → anomaly detector → on `ALARM`, `raise_alarm` to the MCU, once. Every 2 s: heartbeat, MCU state and water temperature. When a human resets the MCU (button or dashboard), the detector's evidence is cleared too. If configured, every window and every state change also goes to the dashboard.
@@ -89,9 +93,9 @@ Files in the app's `data/` folder on the board (git-ignored):
 
 - **Sketch:** watchdog, state machine, Bridge wiring, LED matrix status and DS18B20 temperature. **Compiles and links** for `arduino:zephyr:unoq` (board package 1.0.0, Arduino_RouterBridge 0.4.4, OneWire 2.3.8): 99 KB flash (12%), 40 KB RAM (15%), no warnings from our code. Check with `scripts/compile-sketches.sh`. Not yet run on a board.
 - **`main.py`:** full pipeline. Tested on a laptop by `vision/tests/test_app_main.py`, which runs it with stand-ins for the camera, Bridge and MCU against a synthetic pollutant. **Not yet run on a board**, and the `Camera` API (constructor arguments, `capture()` return type) is taken from Arduino's examples, not verified.
-- **Dashboard upload:** `aquasentinel/telemetry.py` sends readings and events to Supabase from a background thread, buffering in SQLite when offline. Tested against a local stand-in server (`vision/tests/test_telemetry.py`) and inside the `main.py` test.
+- **Dashboard upload:** `aquasentinel/telemetry.py` sends readings and events to Supabase from a background thread, buffering in SQLite when offline, and polls for dashboard commands. Tested against a local stand-in server (`vision/tests/test_telemetry.py`) and inside the `main.py` tests, including a reset from the dashboard during an alarm.
 - **Temperature:** read on the MCU, fetched with the heartbeat, logged in `metrics.csv` (`temp_c`) and uploaded. A missing or lost sensor is logged once and sent as an event; detection carries on without it.
-- Still to come: temperature compensation of swimming speed, threshold calibration on real baseline data.
+- Still to come: threshold calibration and a measured Q10 from real baseline data.
 
 ## Notes for development
 
