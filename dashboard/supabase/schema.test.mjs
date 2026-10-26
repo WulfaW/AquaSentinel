@@ -133,6 +133,55 @@ await db.exec("set role anon");
 const stale = await db.query(`select * from public.fetch_commands('lab-1', 's3cret')`);
 ok(stale.rows.length === 0, "commands older than 10 minutes expire");
 
+// --- offline alert (offline-alert.sql, up to its Supabase-only schedule section) ---
+await db.exec("reset role");
+await db.exec(`
+  -- Stand-ins: Supabase Vault's decrypted view and pg_net's http_post (records instead of sending).
+  create schema vault; create table vault.decrypted_secrets (name text primary key, decrypted_secret text);
+  create schema net; create table net.calls (url text, body jsonb);
+  create function net.http_post(url text, body jsonb) returns bigint language sql as
+    $$ insert into net.calls values (url, body); select 1::bigint $$;
+`);
+const alertSql = readFileSync(new URL("./offline-alert.sql", import.meta.url), "utf8").split("-- Schedule (Supabase only")[0];
+await db.exec(alertSql);
+await db.exec(alertSql);
+ok(true, "offline-alert.sql runs twice without errors");
+
+const check = async () => (await db.query(`select public.check_devices_offline() as n`)).rows[0].n;
+const calls = async () => (await db.query(`select url, body from net.calls`)).rows;
+const seenAgo = (name, minutes) =>
+  db.query(`update public.devices set last_seen = now() - make_interval(mins => $2) where name = $1`, [name, minutes]);
+await db.query(`insert into public.devices (name, location, key_hash, last_seen)
+                values ('lab-2', null, 'x', now() - interval '3 hours'), ('never', null, 'y', null)`);
+
+await seenAgo("lab-1", 1);
+ok(await check() === 0, "first check reports nothing (lab-1 online, lab-2 already offline: not news)");
+await seenAgo("lab-1", 7);
+ok(await check() === 0 && (await calls()).length === 0, "without the Telegram secrets nothing is sent");
+await seenAgo("lab-1", 1);
+await check(); // back online, still unsent
+await db.query(`insert into vault.decrypted_secrets values ('telegram_bot_token', 'TOKEN'), ('telegram_chat_id', '-100123')`);
+
+await seenAgo("lab-1", 4);
+ok(await check() === 0, "4 minutes of silence is not offline yet");
+await seenAgo("lab-1", 6);
+ok(await check() === 1, "6 minutes of silence sends one alert");
+let sent = await calls();
+ok(sent[0].url === "https://api.telegram.org/botTOKEN/sendMessage" && sent[0].body.chat_id === "-100123",
+   "alert goes to the bot's sendMessage with the team chat id");
+ok(/^📡 lab-1 \(Lab\)\nTR: .*veri gelmiyor.*\nEN: No data/s.test(sent[0].body.text), "offline text names the device, Turkish then English");
+ok(await check() === 0, "still offline: no repeat");
+await seenAgo("lab-1", 0);
+ok(await check() === 1, "data again: one back-online message");
+sent = await calls();
+ok(/^✅ lab-1 .*\(6 dk kesinti\).*\(6 min gap\)/s.test(sent[1].body.text), "back-online text gives the gap from the last data");
+await seenAgo("lab-2", 0);
+ok(await check() === 1 && /^✅ lab-2\n/.test((await calls())[2].body.text), "a device offline since the first check also reports its return");
+
+await db.exec("set role anon");
+await expectError(`select public.check_devices_offline()`, [], "the API can't trigger the check", /permission denied/);
+await expectError(`select * from public.device_watch`, [], "the API can't read the watch state", /permission denied/);
+
 await db.exec("reset role");
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);

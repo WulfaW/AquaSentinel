@@ -8,7 +8,7 @@ Without Supabase settings it runs in **demo mode** with simulated data.
 |---|---|
 | ![Dashboard in demo mode, English](screenshot-demo.jpg) | ![Dashboard in demo mode, Turkish](screenshot-demo-tr.jpg) |
 
-**Alerts:** the 🔔 button turns on browser notifications for new warnings, alarms and fail-safe events while the page is open. For alerts when nobody has the page open, the board sends Telegram messages (see [app/README.md](../app/README.md#telegram-alerts)).
+**Alerts:** the 🔔 button turns on browser notifications for new warnings, alarms and fail-safe events while the page is open. For alerts when nobody has the page open, the board sends Telegram messages (see [app/README.md](../app/README.md#telegram-alerts)), and Supabase sends one if the board goes silent ([offline alert](#5-offline-alert-after-the-telegram-bot)).
 
 **Language:** Turkish or English, from the TR/EN switch (remembered per browser), a link with `?lang=tr` or `?lang=en` (handy for the jury), or else the browser's language. All texts are in [`lib/i18n.tsx`](lib/i18n.tsx), English and Turkish side by side; add a string to both.
 
@@ -100,7 +100,24 @@ How it's protected:
 - The microcontroller has the last word: it only reopens the valve while the Linux side is alive. The board logs who asked (`REMOTE_RESET`) and whether the MCU refused (`REMOTE_RESET_REFUSED`).
 - Passwords are handled by Supabase Auth; the dashboard never sees more than the login session in the browser.
 
-### 5. Publish (later)
+### 5. Offline alert (after the Telegram bot)
+
+The board sends its own Telegram alerts, but if it loses power or internet it can't say so. [`supabase/offline-alert.sql`](supabase/offline-alert.sql) checks every minute, inside Supabase, when each device last uploaded. After **5 minutes of silence** it messages the team chat, and once more when data comes back, with the length of the gap. Each message is in Turkish and English.
+
+1. Create the Telegram bot and get the group's chat id ([app/README.md](../app/README.md#telegram-alerts), steps 1–3).
+2. **Project Settings → Vault** (or **Integrations → Vault**) → **Add new secret**, twice:
+   - name `telegram_bot_token`, value: the bot token
+   - name `telegram_chat_id`, value: the chat id, e.g. `-100…`
+
+   Type them in yourself. Don't put them into a SQL query, and don't paste them into chat.
+3. **SQL Editor**: paste all of [`supabase/offline-alert.sql`](supabase/offline-alert.sql) and **Run**. It turns on the `pg_cron` and `pg_net` extensions and schedules the check every minute. It's safe to run again.
+
+Notes:
+- The first check after setup reports nothing. A device that's already offline then is only announced when it comes back.
+- Only the scheduler can run the check. Visitors can't trigger it through the API (that could spam the chat), and they can't see its state.
+- To pause it: `select cron.unschedule('aquasentinel-offline-check');`. Running the file again turns it back on.
+
+### 6. Publish (later)
 
 Deploy to Vercel (free): import the GitHub repo, set **Root Directory** to `dashboard`, and add the two `NEXT_PUBLIC_…` variables. The repo is owned by WulfaW, so that account has to authorise Vercel's GitHub app, or the deploy can be done from the CLI (`npx vercel`).
 
@@ -112,11 +129,12 @@ Deploy to Vercel (free): import the GitHub repo, set **Root Directory** to `dash
 npm run test:sql
 ```
 
-Runs `schema.sql` on PGlite (Postgres in Node) set up like Supabase and checks the security model (33 checks):
+Runs `schema.sql` and `offline-alert.sql` on PGlite (Postgres in Node) set up like Supabase and checks the security model and the offline alert (46 checks):
 - the public key can read readings, events and devices, but not the key hash, and can't insert, update or delete
 - `ingest()` accepts the right key and rejects a wrong key, an unknown device, invalid data and oversized batches
 - only a signed-in team member can request a reset; visitors and strangers can't, and can't read the team list or the commands
 - the board fetches a reset only with its key, only once, and not after 10 minutes
+- the offline alert fires once after 5 minutes of silence and once when data is back, says nothing about the state at setup or without the Telegram secrets, and can't be triggered or read through the API (Vault and `pg_net` are replaced by stand-ins that record the message)
 - the tables are in the realtime publication
 - the schema can be run twice
 
