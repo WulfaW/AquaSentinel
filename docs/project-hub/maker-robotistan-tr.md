@@ -129,7 +129,7 @@ Tüm elektronik, sudan uzakta **3D baskı bir kutuda** durur:
   - Sıfırlama isteği yalnızca ekip listesindeki, giriş yapmış bir hesaptan kabul edilir. Bunu veritabanı kendisi kontrol eder; butonu gizlemek yalnızca kolaylık içindir.
 - **Güvenilirlik:** Her değişiklikte otomatik kontroller çalışır:
   - 44 Python testi; görüntü işlemeyi doğru cevabı bilinen videolarla, dedektörü uzun temiz su gürültüsüyle sınar ve kart uygulamasının tamamını kamera, mikrodenetleyici, veritabanı ve Telegram yerine geçen taklitlerle çalıştırır (panelden sıfırlanan bir alarm dahil)
-  - 46 veritabanı kontrolü: yukarıdaki güvenlik kuralları, sıfırlama komutları ve cihaz susma uyarısı
+  - 55 veritabanı kontrolü: yukarıdaki güvenlik kuralları, sıfırlama komutları, cihaz susma uyarısı ve eski verilerin gece temizliği
   - panelin derlenmesi
   - UNO Q için firmware derlemesi
 
