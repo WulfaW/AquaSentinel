@@ -53,6 +53,8 @@ Still needed from the lab (`[TODO]` in the drafts):
 
 - [ ] Team name, members and roles filled in, in both files
 - [ ] Every `[TODO]` / `[YAPILACAK]` replaced or removed
+- [ ] Cost table: the prices actually paid, the total, and a sourced comparison with commercial early-warning systems
+- [ ] Test numbers (Python tests, database checks) still match CI
 - [ ] Flow cell decision made; text, images and BOM match it
 - [ ] Repo public, link added (no keys or secrets in the history)
 - [ ] App Lab ZIP, schematic (KiCad/Fritzing + PDF), BOM, STL attached
