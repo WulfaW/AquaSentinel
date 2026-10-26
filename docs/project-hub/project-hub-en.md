@@ -44,7 +44,7 @@ A few Daphnia live in a thin glass flow cell. Sample water is pumped slowly thro
 1. **Sense.** A peristaltic pump moves sample water gently through the flow cell. Water only touches the pump's tubing, and the flow is slow enough not to disturb the animals. A white LED panel underneath turns each Daphnia into a sharp dark silhouette.
 2. **Measure.** A USB camera feeds the UNO Q's Linux side. Computer vision finds every animal by how much darker it is than the empty cell (so an animal that *stops moving* is still counted), follows each one from frame to frame, and every 10 s works out the median swimming speed, the share of animals that are active, and where they are in the cell.
 3. **Decide.** During the first minutes in clean water, the detector learns what "normal" looks like. After that it scores every window against that baseline and adds up persistent deviations (a two-sided CUSUM). One odd window does nothing; a sustained slowdown, or the sudden hyperactivity some toxicants cause first, builds up evidence quickly.
-4. **Act.** When the evidence crosses the alarm threshold, the UNO Q's microcontroller closes a normally-closed solenoid valve, sounds a buzzer, shows a warning on its built-in LED matrix, and the board sends a Telegram message with a camera image to the team. The live dashboard shows it all, in Turkish and English.
+4. **Act.** When the evidence crosses the alarm threshold, the UNO Q's microcontroller closes a normally-closed solenoid valve, sounds a buzzer, shows a warning on its built-in LED matrix, and the board sends a Telegram message with a camera image to the team. The live dashboard shows it all, in Turkish and English. Once the water is safe again, a team member resets the alarm with the button on the device or from the dashboard.
 
 ### Why the Arduino UNO Q
 
@@ -60,7 +60,9 @@ AquaSentinel uses both halves of the UNO Q for what each does best, and the spli
 - The microcontroller expects a heartbeat from Linux every 2 s. If none arrives for 10 s (a crash, a freeze, a reboot), it closes the valve on its own and blinks **FAIL**.
 - It **boots** with the valve closed and only opens it after Linux is alive *and* a person has pressed reset.
 - An alarm can never be cleared by software alone: reopening the water always needs a human.
+- That human doesn't have to be in the lab. A signed-in team member can reset from the dashboard, but **the microcontroller still decides**: it only reopens the valve while Linux is alive. Every remote reset is logged with who asked, and a reset the device didn't pick up within 10 minutes expires, so an old click can't open the valve later.
 - 10 kΩ pull-downs on the MOSFET inputs keep the valve closed even while the microcontroller is still starting up.
+- If the device goes silent (power cut, network down), it can't report that itself. So the cloud database watches for it: after 5 minutes without data it messages the team on Telegram, and again when data is back.
 
 ![LED matrix states](../images/led-matrix-states.png)
 
@@ -117,16 +119,22 @@ All code is in the project repository `[TODO: public GitHub link]`.
 | **Vision** (Python + OpenCV) | Detection against an empty-cell background, frame-to-frame tracking, behaviour metrics per 10 s window |
 | **Anomaly detector** | Robust baseline (median and MAD), two-sided CUSUM; the alarm latches until a human resets it |
 | **Telemetry** | Uploads every window to Supabase from a background thread and buffers in SQLite when offline. The board writes only through database functions that check a per-device secret. |
-| **Dashboard** (Next.js) | Live state, speed with its normal range, activity, evidence score, temperature, camera image, event log, browser alerts, Turkish / English |
-| **Telegram** | Messages the team on warning, on alarm (with the camera image) and on fail-safe |
+| **Dashboard** (Next.js) | Live state, speed with its normal range, activity, evidence score, temperature, camera image, event log, browser alerts, CSV download, Turkish / English. Team login for the remote alarm reset. |
+| **Telegram** | The board messages the team on warning, on alarm (with the camera image), on fail-safe and when it's back to normal. The database adds a message when the device goes silent and when it's back. |
+| **Lab tools** (laptop) | Replay a recorded video through the exact same pipeline, set the scale by clicking two points on a ruler, generate test videos with a known answer, and analyse long clean-water runs to choose the alarm thresholds |
 
 ![Dashboard](../../dashboard/screenshot-demo.jpg)
 
 *The dashboard, here in demo mode with simulated data.* `[TODO: replace with a screenshot of the real device during a test]`
 
+**A public page that can't open a valve.** Anyone, including the jury, can watch the live dashboard without an account. Writing is locked down in the database itself:
+- The board can only add data through database functions that check its own secret. The database stores only a hash of that secret.
+- Visitors can read measurements and events, nothing else.
+- A reset request is accepted only from a signed-in account on the team list. The database checks that itself; hiding the button is just for clarity.
+
 **How we kept it reliable:** every change runs automated checks:
-- 36 tests check the vision pipeline against videos with known answers, the detector against long runs of clean-water noise, and the whole board app against stand-ins for the camera, the microcontroller, the database and Telegram.
-- The database security rules are tested.
+- 44 Python tests check the vision pipeline against videos with known answers and the detector against long runs of clean-water noise. They also run the whole board app against stand-ins for the camera, the microcontroller, the database and Telegram, including an alarm followed by a reset from the dashboard.
+- 46 database checks cover the security rules above, the reset commands and the offline alert.
 - The dashboard is built.
 - The firmware is compiled for the UNO Q.
 
@@ -162,6 +170,19 @@ We also built a **baseline report** tool. It replays the detector on a long clea
 `[TODO: demo video: normal flow → pollutant added → speed drops → ALARM → valve closes → Telegram message → reset]`
 
 ---
+
+## Cost
+
+| | |
+|---|---|
+| Arduino UNO Q | competition kit |
+| Parts from Robotistan (pump, MOSFET modules, temperature probe, buzzer, button, wiring) | ≈ 904 TL, prices from 19 Oct 2026 |
+| PETG filament, 1 kg (flow cell and enclosure use about 200 g) | ≈ 727 TL, or the team's own stock |
+| Camera, valve, 12 V supply, LED pad, tubing and small parts from other suppliers | `[TODO: actual prices paid]` |
+| Glass slides, mesh, Daphnia | lab stock |
+| **Running costs** | **0 TL**: database, dashboard hosting and Telegram all run on free plans |
+
+`[TODO: total, and a sentence comparing it with the price of commercial biological early-warning systems, with a source]`
 
 ## Safety and ethics
 

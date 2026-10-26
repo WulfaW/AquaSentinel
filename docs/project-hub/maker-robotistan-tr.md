@@ -62,7 +62,7 @@ Birkaç Daphnia, ince cam pencereli bir akış hücresinde yaşar. Numune suyu h
 1. **Algıla:** Peristaltik pompa numune suyunu akış hücresinden nazikçe geçirir. Su yalnızca pompanın hortumuna dokunur ve akış hayvanları rahatsız etmeyecek kadar yavaştır. Alttaki beyaz LED panel her Daphnia'yı net, koyu bir siluete dönüştürür.
 2. **Ölç:** USB kamera, UNO Q'nun Linux tarafına görüntü gönderir. Görüntü işleme her hayvanı boş hücreye göre ne kadar koyu olduğundan bulur; böylece *hareketsiz kalan* hayvan da sayılır. Her hayvanı kareden kareye izler ve her 10 saniyede medyan yüzme hızını, aktif hayvan oranını ve hayvanların hücredeki konumunu hesaplar.
 3. **Karar ver:** Temiz sudaki ilk dakikalarda dedektör "normal"in neye benzediğini öğrenir. Ardından her ölçümü bu referansla karşılaştırır ve kalıcı sapmaları biriktirir (iki yönlü CUSUM). Tek bir tuhaf ölçüm hiçbir şey yapmaz; kalıcı bir yavaşlama ya da bazı toksik maddelerin ilk yol açtığı ani hiperaktivite hızla kanıt biriktirir.
-4. **Harekete geç:** Kanıt alarm eşiğini aştığında UNO Q'nun mikrodenetleyicisi normalde kapalı solenoid vanayı kapatır, buzzer'ı çalar ve kart üzerindeki LED matriste uyarı gösterir. Kart ayrıca ekibe kamera görüntüsüyle birlikte Telegram mesajı gönderir. Canlı panel her şeyi Türkçe ve İngilizce olarak gösterir.
+4. **Harekete geç:** Kanıt alarm eşiğini aştığında UNO Q'nun mikrodenetleyicisi normalde kapalı solenoid vanayı kapatır, buzzer'ı çalar ve kart üzerindeki LED matriste uyarı gösterir. Kart ayrıca ekibe kamera görüntüsüyle birlikte Telegram mesajı gönderir. Canlı panel her şeyi Türkçe ve İngilizce olarak gösterir. Su tekrar güvenli olduğunda bir ekip üyesi alarmı cihazdaki butonla ya da panelden sıfırlar.
 
 **Neden Arduino UNO Q?** Proje, kartın iki işlemcisini de en iyi oldukları iş için kullanır. Bu ayrım bir kolaylıktan öte, bir güvenlik özelliğidir:
 
@@ -75,6 +75,9 @@ Birkaç Daphnia, ince cam pencereli bir akış hücresinde yaşar. Numune suyu h
 - **Güvenli mod:** Mikrodenetleyici Linux'tan 2 saniyede bir sinyal bekler. 10 saniye boyunca sinyal gelmezse (çökme, donma, yeniden başlama) vanayı kendi başına kapatır ve **FAIL** yazısını yakıp söndürür.
 - Kart **vana kapalıyken açılır**; vanayı ancak Linux çalışıyorsa *ve* bir insan sıfırlama butonuna bastıysa açar.
 - Alarm yalnızca yazılımla kaldırılamaz: suyu yeniden açmak her zaman bir insan gerektirir.
+- Bu insanın laboratuvarda olması gerekmez. Giriş yapmış bir ekip üyesi alarmı panelden sıfırlayabilir, ancak **son kararı yine mikrodenetleyici verir**: vanayı yalnızca Linux çalışıyorsa açar. Her uzaktan sıfırlama, isteyen kişiyle birlikte kaydedilir. Cihazın 10 dakika içinde almadığı istek geçersiz olur; böylece eski bir tıklama vanayı sonradan açamaz.
+- MOSFET girişlerindeki 10 kΩ pull-down dirençler, mikrodenetleyici daha açılırken bile vanayı kapalı tutar.
+- Cihaz susarsa (elektrik kesintisi, internet kopması) bunu kendisi bildiremez. Bu yüzden bulut veritabanı cihazı izler: 5 dakika veri gelmezse ekibe Telegram'dan mesaj gönderir, veri tekrar gelince bir kez daha haber verir.
 
 ![LED matris durumları](../images/led-matrix-states.png)
 
@@ -117,11 +120,16 @@ Tüm elektronik, sudan uzakta **3D baskı bir kutuda** durur:
 - **Görüntü işleme (Python + OpenCV):** boş hücre referansına göre tespit, kareden kareye takip, her 10 saniyede davranış ölçümleri.
 - **Anomali dedektörü:** sağlam istatistikle (medyan, MAD) referans ve iki yönlü CUSUM. Alarm, bir insan sıfırlayana kadar kilitli kalır.
 - **Veri gönderimi:** Her ölçüm arka planda Supabase'e gönderilir; internet yoksa SQLite'ta biriktirilir. Kart veritabanına yalnızca cihaz anahtarını doğrulayan fonksiyonlar üzerinden yazabilir.
-- **Canlı panel (Next.js):** anlık durum, normal aralığıyla birlikte yüzme hızı, aktivite, kanıt skoru, sıcaklık, kamera görüntüsü, olay günlüğü, tarayıcı bildirimleri; Türkçe ve İngilizce.
-- **Telegram:** uyarı, alarm (kamera görüntüsüyle) ve güvenli moda geçişte ekibe mesaj.
+- **Canlı panel (Next.js):** anlık durum, normal aralığıyla birlikte yüzme hızı, aktivite, kanıt skoru, sıcaklık, kamera görüntüsü, olay günlüğü, tarayıcı bildirimleri, CSV indirme; Türkçe ve İngilizce. Uzaktan alarm sıfırlama için ekip girişi.
+- **Telegram:** Kart; uyarıda, alarmda (kamera görüntüsüyle), güvenli moda geçişte ve normale dönüşte ekibe mesaj gönderir. Veritabanı da cihaz sustuğunda ve tekrar veri gönderdiğinde mesaj ekler.
+- **Laboratuvar araçları (bilgisayarda):** kaydedilmiş bir videoyu kartla aynı yazılımdan geçirme, cetvel üzerinde iki noktaya tıklayarak ölçek ayarlama, doğru cevabı bilinen test videoları üretme ve alarm eşiklerini seçmek için uzun temiz su kayıtlarını analiz etme.
+- **Herkese açık ama vana açamayan bir panel:** Jüri dahil herkes canlı paneli hesap açmadan izleyebilir. Yazma izinleri doğrudan veritabanında kilitlidir:
+  - Kart yalnızca kendi gizli anahtarını doğrulayan veritabanı fonksiyonlarıyla veri ekleyebilir. Veritabanında bu anahtarın yalnızca özeti (hash) saklanır.
+  - Ziyaretçiler ölçümleri ve olayları okuyabilir, başka hiçbir şey yapamaz.
+  - Sıfırlama isteği yalnızca ekip listesindeki, giriş yapmış bir hesaptan kabul edilir. Bunu veritabanı kendisi kontrol eder; butonu gizlemek yalnızca kolaylık içindir.
 - **Güvenilirlik:** Her değişiklikte otomatik kontroller çalışır:
-  - 36 test; görüntü işleme, dedektör ve kart uygulamasının tamamını sınar
-  - veritabanı güvenlik kontrolleri
+  - 44 Python testi; görüntü işlemeyi doğru cevabı bilinen videolarla, dedektörü uzun temiz su gürültüsüyle sınar ve kart uygulamasının tamamını kamera, mikrodenetleyici, veritabanı ve Telegram yerine geçen taklitlerle çalıştırır (panelden sıfırlanan bir alarm dahil)
+  - 46 veritabanı kontrolü: yukarıdaki güvenlik kuralları, sıfırlama komutları ve cihaz susma uyarısı
   - panelin derlenmesi
   - UNO Q için firmware derlemesi
 
@@ -155,13 +163,28 @@ Uzun temiz su kayıtları için bir **referans raporu** aracı da geliştirdik. 
 
 [YAPILACAK: testlerden sonra 3–5 cümle: ne başardık, en önemli sayılar, sınırlamalar ve sonraki adımlar.]
 
+**Maliyet:**
+
+| | |
+|---|---|
+| Arduino UNO Q | yarışma kiti |
+| Robotistan'dan parçalar (pompa, MOSFET modülleri, sıcaklık sensörü, buzzer, buton, kablolar) | ≈ 904 TL, 19 Ekim 2026 fiyatları |
+| PETG filament, 1 kg (akış hücresi ve kutu yaklaşık 200 g kullanır) | ≈ 727 TL, ya da ekibin elindeki filament |
+| Diğer tedarikçilerden kamera, vana, 12 V adaptör, LED panel, hortum ve küçük parçalar | [YAPILACAK: gerçekte ödenen fiyatlar] |
+| Cam lamlar, ağ, Daphnia | laboratuvar stoğu |
+| **İşletme maliyeti** | **0 TL**: veritabanı, panel barındırma ve Telegram ücretsiz planlarda çalışır |
+
+[YAPILACAK: toplam tutar ve ticari biyolojik erken uyarı sistemlerinin fiyatıyla, kaynak göstererek bir karşılaştırma cümlesi]
+
 **Güvenlik ve etik:**
 - *Daphnia magna* ekotoksikolojide yaygın kullanılan bir omurgasızdır. Hayvanlar kültür koşullarında tutuldu, akış nazik tutuldu ve suya değen her malzeme önce toksisite açısından test edildi.
 - Kirletici testlerinde laboratuvar sorumlusunun onayıyla düşük tehlikeli referans maddeler kullanıldı ve laboratuvarın atık bertarafı uygulandı.
+- 12 V ve su birbirinden ayrı tutulur: elektronik ayrı bir kutuda durur, kablolar damla kıvrımıyla girer ve vana normalde kapalıdır; elektrik kesilirse su da kesilir.
 
 **Sınırlamalar:**
 - Davranış değişimi "bir sorun var" der; sorunun *ne* olduğunu söylemez. Gerçek bir kurulumda her alarmdan sonra laboratuvar analizi yapılmalıdır.
 - Yüzme hızı sıcaklığa bağlıdır. Dedektör bunu telafi edebilir: hızlar Q10 ile 20 °C'ye normalize edilir. Telafi, temiz su kaydımız hayvanların gerçek Q10 değerini ölçünce açılacak. Simülasyonda gereken alarm eşiğini yarıya indiriyor ve %30'luk yavaşlamayı 55 yerine 30 saniyede yakalıyor.
+- Daphnia'lar bakım ister (besleme, hayvanların değiştirilmesi). Uzun süreli bir sürümde hayvan değişimi otomatikleştirilebilir.
 
 ---
 
