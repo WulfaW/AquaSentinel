@@ -49,6 +49,11 @@ Schema, security rules and realtime setup: [`supabase/schema.sql`](supabase/sche
    ```
 
 4. From **Project Settings → API** note the **Project URL** and the **publishable key** (`sb_publishable_…`, or the legacy `anon` key). **Never use the secret / service_role key anywhere in this project.**
+5. **Keep the database small.** In a new SQL query, paste all of [`supabase/retention.sql`](supabase/retention.sql) and **Run**.
+   - Every night at 03:30 (Istanbul time) it thins out readings older than 30 days to one per 10 minutes.
+   - WARNING and ALARM readings are always kept, and events are never deleted.
+   - Without it, a reading every 10 s adds 2–3 MB a day, so the free plan's 500 MB would last about half a year.
+   - To check the size: `select pg_size_pretty(pg_database_size(current_database()));`
 
 ### 2. Board
 
@@ -129,12 +134,13 @@ Deploy to Vercel (free): import the GitHub repo, set **Root Directory** to `dash
 npm run test:sql
 ```
 
-Runs `schema.sql` and `offline-alert.sql` on PGlite (Postgres in Node) set up like Supabase and checks the security model and the offline alert (46 checks):
+Runs `schema.sql`, `offline-alert.sql` and `retention.sql` on PGlite (Postgres in Node) set up like Supabase and checks the security model, the offline alert and the clean-up (55 checks):
 - the public key can read readings, events and devices, but not the key hash, and can't insert, update or delete
 - `ingest()` accepts the right key and rejects a wrong key, an unknown device, invalid data and oversized batches
 - only a signed-in team member can request a reset; visitors and strangers can't, and can't read the team list or the commands
 - the board fetches a reset only with its key, only once, and not after 10 minutes
 - the offline alert fires once after 5 minutes of silence and once when data is back, says nothing about the state at setup or without the Telegram secrets, and can't be triggered or read through the API (Vault and `pg_net` are replaced by stand-ins that record the message)
+- the clean-up keeps the last 30 days whole and one older reading per 10 minutes per device, keeps every old ALARM reading, removes nothing on a second run, and can't be run through the API
 - the tables are in the realtime publication
 - the schema can be run twice
 

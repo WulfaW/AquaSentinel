@@ -182,6 +182,48 @@ await db.exec("set role anon");
 await expectError(`select public.check_devices_offline()`, [], "the API can't trigger the check", /permission denied/);
 await expectError(`select * from public.device_watch`, [], "the API can't read the watch state", /permission denied/);
 
+// --- retention (retention.sql, up to its Supabase-only schedule section) ---
+await db.exec("reset role");
+const retentionSql = readFileSync(new URL("./retention.sql", import.meta.url), "utf8").split("-- Schedule (Supabase only")[0];
+await db.exec(retentionSql);
+await db.exec(retentionSql);
+ok(true, "retention.sql runs twice without errors");
+
+await db.exec(`delete from public.readings; delete from public.commands;`);
+// 40 days ago: 20 minutes of readings every 10 s (two 10-minute buckets), two of them ALARM.
+// 1 day ago: 10 minutes every 10 s. lab-2 has an old bucket of its own.
+await db.query(`
+  insert into public.readings (device_id, ts, state)
+  select d.id, date_bin('10 minutes', now() - interval '40 days', timestamptz '2000-01-01 00:00:00+00')
+               + make_interval(secs => 10 * i),
+         case when i in (30, 31) then 'ALARM' else 'NORMAL' end
+  from generate_series(0, 119) i, public.devices d where d.name = 'lab-1'
+  union all
+  select d.id, now() - interval '1 day' + make_interval(secs => 10 * i), 'NORMAL'
+  from generate_series(0, 59) i, public.devices d where d.name = 'lab-1'
+  union all
+  select d.id, date_bin('10 minutes', now() - interval '40 days', timestamptz '2000-01-01 00:00:00+00')
+               + make_interval(secs => 10 * i), 'NORMAL'
+  from generate_series(0, 59) i, public.devices d where d.name = 'lab-2'`);
+await db.query(`insert into public.commands (device_id, type, requested_by, created_at) values
+                ($1, 'RESET', 'member@lab.org', now() - interval '40 days'),
+                ($1, 'RESET', 'member@lab.org', now() - interval '1 day')`, [devId]);
+
+const thinned = (await db.query(`select public.thin_old_readings() as n`)).rows[0].n;
+const count = async (where) =>
+  (await db.query(`select count(*)::int as n from public.readings r join public.devices d on d.id = r.device_id where ${where}`)).rows[0].n;
+ok(thinned === (120 - 2 - 2) + (60 - 1), `old readings thinned (${thinned} removed)`);
+ok(await count(`d.name = 'lab-1' and ts < now() - interval '30 days' and state = 'NORMAL'`) === 2,
+   "one old reading kept per 10 minutes");
+ok(await count(`d.name = 'lab-1' and state = 'ALARM'`) === 2, "old ALARM readings are all kept");
+ok(await count(`d.name = 'lab-1' and ts > now() - interval '30 days'`) === 60, "the last 30 days are untouched");
+ok(await count(`d.name = 'lab-2'`) === 1, "each device keeps its own readings");
+ok((await db.query(`select public.thin_old_readings() as n`)).rows[0].n === 0, "running it again removes nothing");
+ok((await db.query(`select count(*)::int as n from public.commands`)).rows[0].n === 1, "reset commands older than 30 days removed");
+
+await db.exec("set role anon");
+await expectError(`select public.thin_old_readings()`, [], "the API can't run the cleanup", /permission denied/);
+
 await db.exec("reset role");
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);
