@@ -50,6 +50,7 @@ The board can message the team's Telegram chat directly. That works even when no
 | Valve controller drops to fail-safe while running | Linux went quiet or the board restarted. The normal fail-safe at power-on is not reported. |
 | Alarm reset by a person | Back to normal |
 | Temperature sensor lost | Once |
+| Device stops sending data for 5 minutes, and when it's back | Sent **by Supabase, not the board**, because a board without power or internet can't report that itself. Turkish and English in one message. Setup: [dashboard/README.md](../dashboard/README.md#5-offline-alert-after-the-telegram-bot). |
 
 Messages are in Turkish (`"notify_lang": "en"` for English). Sending never blocks monitoring: a failed message is retried 3 times over about a minute, then dropped (the dashboard keeps the full log).
 
@@ -59,7 +60,7 @@ Messages are in Turkish (`"notify_lang": "en"` for English). Sending never block
 3. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser. The group's `"chat":{"id":-100…}` is the **chat id**.
 4. In `data/config.json` on the board set `"telegram_bot_token"` and `"telegram_chat_id"`, then restart the app. The start-up message should arrive.
 
-The token lets anyone post as the bot, so keep it out of the repo and out of chat; it belongs only in `config.json` on the board.
+The token lets anyone post as the bot, so keep it out of the repo and out of chat; it belongs only in `config.json` on the board and in Supabase's Vault (for the offline alert).
 
 ## LED matrix
 
