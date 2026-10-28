@@ -1,0 +1,97 @@
+// AquaSentinel: the rules that keep the water safe, without any hardware.
+//
+// The sketch feeds this the time (millis()) and what happened (heartbeat, alarm
+// request, reset request, button); it says what the valve, pump and buzzer must
+// do. Plain C++ with no Arduino headers, so the same rules are tested on a laptop
+// (app/tests/test_safety.cpp) and run on the STM32.
+//
+// Times are uint32_t like millis() on the board: they wrap after ~49.7 days, and
+// every comparison is a subtraction, which stays correct across the wrap.
+
+#pragma once
+#include <stdint.h>
+
+namespace aquasentinel {
+
+const uint32_t HEARTBEAT_TIMEOUT_MS = 10000;  // Linux sends one every ~2 s
+const uint32_t BUZZER_PULSE_MS = 500;         // FAILSAFE beep period
+const uint32_t DEBOUNCE_MS = 50;
+
+enum State { NORMAL = 0, ALARM = 1, FAILSAFE = 2 };
+
+class Safety {
+ public:
+  State state() const { return state_; }
+
+  void heartbeat(uint32_t now) {
+    lastHeartbeat_ = now;
+    heartbeatSeen_ = true;
+  }
+
+  bool heartbeatFresh(uint32_t now) const {
+    return heartbeatSeen_ && (uint32_t)(now - lastHeartbeat_) < HEARTBEAT_TIMEOUT_MS;
+  }
+
+  // The detector on Linux asks to close the water. Only from NORMAL: a fail-safe
+  // already has the valve closed and must stay a fail-safe.
+  void raiseAlarm() {
+    if (state_ == NORMAL) state_ = ALARM;
+  }
+
+  // A human pressed the button or reset from the dashboard. Leaving ALARM or
+  // FAILSAFE always needs this, and only works while Linux is alive.
+  bool requestReset(uint32_t now) {
+    if (!heartbeatFresh(now)) return false;
+    state_ = NORMAL;
+    return true;
+  }
+
+  // Every loop(): no fresh heartbeat means Linux crashed, froze or rebooted.
+  void tick(uint32_t now) {
+    if (state_ != FAILSAFE && !heartbeatFresh(now)) state_ = FAILSAFE;
+  }
+
+  bool valveOpen() const { return state_ == NORMAL; }
+  bool pumpOn() const { return state_ != FAILSAFE; }  // in ALARM the animals keep getting water
+  bool buzzerOn(uint32_t now) const {
+    if (state_ == ALARM) return true;
+    if (state_ == FAILSAFE) return (now / BUZZER_PULSE_MS) % 2;
+    return false;
+  }
+
+ private:
+  // Boot into FAILSAFE: water stays shut off until Linux is alive and a human resets.
+  State state_ = FAILSAFE;
+  uint32_t lastHeartbeat_ = 0;
+  bool heartbeatSeen_ = false;
+};
+
+// Reset button with debounce. Never blocks: a stuck button must not stall the watchdog.
+class ResetButton {
+ public:
+  // Call every loop() with the pin state; true once per press, after it has been
+  // held for DEBOUNCE_MS.
+  bool pressed(bool down, uint32_t now) {
+    if (!down) {
+      held_ = false;
+      handled_ = false;
+      return false;
+    }
+    if (!held_) {
+      held_ = true;
+      since_ = now;
+    }
+    if (!handled_ && (uint32_t)(now - since_) > DEBOUNCE_MS) {
+      handled_ = true;
+      return true;
+    }
+    return false;
+  }
+
+ private:
+  bool held_ = false;
+  bool handled_ = false;
+  uint32_t since_ = 0;
+};
+
+}  // namespace aquasentinel

@@ -135,6 +135,7 @@ All code is in the project repository `[TODO: public GitHub link]`.
 **How we kept it reliable:** every change runs automated checks:
 - 44 Python tests check the vision pipeline against videos with known answers and the detector against long runs of clean-water noise. They also run the whole board app against stand-ins for the camera, the microcontroller, the database and Telegram, including an alarm followed by a reset from the dashboard.
 - 55 database checks cover the security rules above, the reset commands, the offline alert and the nightly clean-up of old data.
+- The microcontroller's safety rules are plain C++, so 19 tests run them on a laptop. They cover booting closed, the 10 s watchdog, the latched alarm, reset only while Linux is alive, never reopening by itself, the `millis()` rollover after 49 days and the button debounce. We checked every test by deliberately breaking the rule it guards and watching it fail.
 - The dashboard is built.
 - The firmware is compiled for the UNO Q.
 
