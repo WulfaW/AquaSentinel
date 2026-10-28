@@ -93,6 +93,10 @@ Files in the app's `data/` folder on the board (git-ignored):
 ## Status
 
 - **Sketch:** watchdog, state machine, Bridge wiring, LED matrix status and DS18B20 temperature. **Compiles and links** for `arduino:zephyr:unoq` (board package 1.0.0, Arduino_RouterBridge 0.4.4, OneWire 2.3.8): 99 KB flash (12%), 40 KB RAM (15%), no warnings from our code. Check with `scripts/compile-sketches.sh`. Not yet run on a board.
+- **Safety rules:** the state machine, watchdog and reset button logic live in [`sketch/safety.h`](sketch/safety.h), plain C++ without Arduino headers.
+  - [`tests/test_safety.cpp`](tests/test_safety.cpp) runs them on a laptop: 19 tests, 42 checks, one per rule (boots closed, 10 s watchdog, alarm latched, reset only with Linux alive, no reopening by itself, `millis()` wrap after 49 days, button debounce).
+  - Each test was checked by deliberately breaking the rule it guards.
+  - Run them with `scripts/test-firmware.sh` (any C++ compiler). CI runs them on every PR.
 - **`main.py`:** full pipeline. Tested on a laptop by `vision/tests/test_app_main.py`, which runs it with stand-ins for the camera, Bridge and MCU against a synthetic pollutant. **Not yet run on a board**, and the `Camera` API (constructor arguments, `capture()` return type) is taken from Arduino's examples, not verified.
 - **Dashboard upload:** `aquasentinel/telemetry.py` sends readings and events to Supabase from a background thread, buffering in SQLite when offline, and polls for dashboard commands. Tested against a local stand-in server (`vision/tests/test_telemetry.py`) and inside the `main.py` tests, including a reset from the dashboard during an alarm.
 - **Temperature:** read on the MCU, fetched with the heartbeat, logged in `metrics.csv` (`temp_c`) and uploaded. A missing or lost sensor is logged once and sent as an event; detection carries on without it.

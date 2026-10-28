@@ -130,6 +130,7 @@ Tüm elektronik, sudan uzakta **3D baskı bir kutuda** durur:
 - **Güvenilirlik:** Her değişiklikte otomatik kontroller çalışır:
   - 44 Python testi; görüntü işlemeyi doğru cevabı bilinen videolarla, dedektörü uzun temiz su gürültüsüyle sınar ve kart uygulamasının tamamını kamera, mikrodenetleyici, veritabanı ve Telegram yerine geçen taklitlerle çalıştırır (panelden sıfırlanan bir alarm dahil)
   - 55 veritabanı kontrolü: yukarıdaki güvenlik kuralları, sıfırlama komutları, cihaz susma uyarısı ve eski verilerin gece temizliği
+  - mikrodenetleyicinin güvenlik kuralları sade C++ ile yazıldığı için bilgisayarda 19 testle sınanır: vana kapalı açılış, 10 saniyelik bekçi, kilitli alarm, yalnızca Linux çalışırken sıfırlama, kendiliğinden asla açılmama, 49 gün sonra `millis()` sayacının başa dönmesi ve buton titreşimi. Her testi, koruduğu kuralı bilerek bozup testin hata verdiğini görerek doğruladık.
   - panelin derlenmesi
   - UNO Q için firmware derlemesi
 

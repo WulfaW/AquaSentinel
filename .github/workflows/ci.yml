@@ -87,6 +87,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Safety rules (laptop tests of app/sketch/safety.h)
+        run: bash scripts/test-firmware.sh
+
       - uses: arduino/setup-arduino-cli@v2
 
       - name: Cache board package and libraries

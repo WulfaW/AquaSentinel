@@ -5,10 +5,15 @@
 // if those stop, this sketch closes the valve on its own.
 //
 // Compiles for arduino:zephyr:unoq; not yet run on hardware. Pins match hardware/wiring/README.md.
+// The safety rules themselves are in safety.h, tested on a laptop by app/tests/test_safety.cpp.
 
 #include "Arduino_LED_Matrix.h"
 #include "Arduino_RouterBridge.h"
 #include <OneWire.h>
+
+#include "safety.h"
+
+using namespace aquasentinel;
 
 // --- Pins -------------------------------------------------------------------
 const int PIN_TEMP = 2;      // DS18B20 data, 4.7 kOhm pull-up to 3.3 V
@@ -18,20 +23,15 @@ const int PIN_BUZZER = 7;     // NPN transistor -> 5 V active buzzer (HIGH = on)
 const int PIN_RESET_BTN = 4;  // Push button to GND, internal pull-up
 
 // --- Timing -----------------------------------------------------------------
-const unsigned long HEARTBEAT_TIMEOUT_MS = 10000;  // Linux sends one every ~2 s
-const unsigned long BUZZER_PULSE_MS = 500;         // FAILSAFE beep period
-const unsigned long DEBOUNCE_MS = 50;
+// Heartbeat timeout, buzzer pulse and debounce are in safety.h.
 const unsigned long TEMP_PERIOD_MS = 5000;      // one temperature reading every 5 s
 const unsigned long TEMP_CONVERSION_MS = 800;   // DS18B20 needs up to 750 ms at 12 bits
 const unsigned long ALARM_BLINK_MS = 250;     // fast blink on the LED matrix
 const unsigned long FAILSAFE_BLINK_MS = 600;  // slow blink
 
-enum State { NORMAL = 0, ALARM = 1, FAILSAFE = 2 };
-
-// Boot into FAILSAFE: water stays shut off until Linux is alive and a human resets.
-State state = FAILSAFE;
-unsigned long lastHeartbeatMs = 0;
-bool heartbeatSeen = false;
+// Boots in FAILSAFE: water stays shut off until Linux is alive and a human resets.
+Safety safety;
+ResetButton resetButton;
 
 // --- Onboard LED matrix (13 x 8) -----------------------------------------------
 // The state is visible on the board itself, without the dashboard.
@@ -89,7 +89,7 @@ void show(const uint8_t *frame) {
 // loop() and starve the watchdog, so only fixed pictures are used.
 void updateMatrix() {
   unsigned long now = millis();
-  switch (state) {
+  switch (safety.state()) {
     case NORMAL:
       show(frameOk);
       break;
@@ -102,42 +102,29 @@ void updateMatrix() {
   }
 }
 
-bool heartbeatFresh() {
-  return heartbeatSeen && (millis() - lastHeartbeatMs) < HEARTBEAT_TIMEOUT_MS;
-}
-
+// Written every loop(), so any state change shows on the pins within one loop.
 void applyOutputs() {
-  digitalWrite(PIN_VALVE, state == NORMAL ? HIGH : LOW);
-  digitalWrite(PIN_PUMP, state == FAILSAFE ? LOW : HIGH);
-  if (state != FAILSAFE) {
-    digitalWrite(PIN_BUZZER, state == ALARM ? HIGH : LOW);
-  }
-}
-
-void setState(State next) {
-  if (next == state) return;
-  state = next;
-  applyOutputs();
-}
-
-// Leaving ALARM or FAILSAFE always needs a human (button or dashboard),
-// and only works while Linux is alive.
-void tryReset() {
-  if (heartbeatFresh()) setState(NORMAL);
+  unsigned long now = millis();
+  digitalWrite(PIN_VALVE, safety.valveOpen() ? HIGH : LOW);
+  digitalWrite(PIN_PUMP, safety.pumpOn() ? HIGH : LOW);
+  digitalWrite(PIN_BUZZER, safety.buzzerOn(now) ? HIGH : LOW);
 }
 
 // --- Bridge handlers (run in loop() context via provide_safe) ---------------
 void heartbeat() {
-  lastHeartbeatMs = millis();
-  heartbeatSeen = true;
+  safety.heartbeat(millis());
 }
 
 void raiseAlarm() {
-  if (state == NORMAL) setState(ALARM);
+  safety.raiseAlarm();
+  applyOutputs();
 }
 
+// From the dashboard, through main.py. main.py reads get_state afterwards to see
+// whether it was accepted.
 void requestReset() {
-  tryReset();
+  safety.requestReset(millis());
+  applyOutputs();
 }
 
 // --- Water temperature (DS18B20) ------------------------------------------------
@@ -187,7 +174,7 @@ float getTemperature() {
 }
 
 int getState() {
-  return state;
+  return safety.state();
 }
 
 // --- Main -------------------------------------------------------------------
@@ -216,28 +203,12 @@ void setup() {
 }
 
 void loop() {
-  if (state != FAILSAFE && !heartbeatFresh()) {
-    setState(FAILSAFE);
+  unsigned long now = millis();
+  safety.tick(now);  // no fresh heartbeat -> FAILSAFE
+  if (resetButton.pressed(digitalRead(PIN_RESET_BTN) == LOW, now)) {
+    safety.requestReset(now);
   }
-
-  if (state == FAILSAFE) {
-    digitalWrite(PIN_BUZZER, (millis() / BUZZER_PULSE_MS) % 2 ? HIGH : LOW);
-  }
+  applyOutputs();
   updateMatrix();
   updateTemperature();
-
-  // Non-blocking button: a stuck button must never stall the watchdog.
-  static unsigned long pressedSince = 0;
-  static bool pressHandled = false;
-  if (digitalRead(PIN_RESET_BTN) == LOW) {
-    if (pressedSince == 0) pressedSince = millis();
-    if (!pressHandled && millis() - pressedSince > DEBOUNCE_MS) {
-      tryReset();
-      pressHandled = true;
-    }
-  } else {
-    pressedSince = 0;
-    pressHandled = false;
-  }
-
 }
