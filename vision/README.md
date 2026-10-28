@@ -10,6 +10,7 @@ The pipeline itself lives in [`app/python/aquasentinel/`](../app/python/aquasent
 | `calibrate.py` | Click two points on the ruler in the frame → `--mm-per-px` value |
 | `synthetic.py` | Generate test videos with known speeds, still animals and an optional simulated pollutant |
 | `baseline_report.py` | Analyse clean-water baseline runs (`metrics.csv`) and suggest detector thresholds |
+| `laptop_board.py` | Run the **whole board app** on this laptop, with stand-ins for the microcontroller and camera, live to the dashboard and Telegram |
 | `tests/` | Checks against synthetic ground truth (`pytest vision/tests`) |
 
 ## Setup
@@ -54,6 +55,50 @@ python vision/replay.py data/raw/2026-10-24_normal_az_01.mp4 --background data/r
 | `state` | Detector verdict: `LEARNING`, `NORMAL`, `WARNING`, `ALARM` or `NO_DATA` |
 | `score` | Accumulated evidence (CUSUM), in baseline standard deviations; `ALARM` at 7 |
 | `reason` | Which metric moved and which way, e.g. `speed down` |
+
+## Running the whole app on a laptop
+
+`laptop_board.py` runs the real `app/python/main.py`, the same file the UNO Q runs. Stand-ins replace only what the board has:
+- **Microcontroller:** follows the rules in `app/sketch/safety.h`: it boots in fail-safe, has a 10 s heartbeat watchdog, latches alarms and accepts a reset only while Linux is alive.
+- **Camera:** plays frames in real time from a synthetic video, a recorded video or the webcam.
+
+Everything else is real: the pipeline, the detector, the uploads to Supabase, Telegram and the remote reset. That makes it possible to test the dashboard, the alerts and the reset button before the hardware exists. Later it can play the team's Daphnia videos onto the live dashboard, for example for the demo video.
+
+It uploads as a separate test device, `laptop-test`, so the real `lab-1` data stays clean. Register it once:
+
+```bash
+python vision/laptop_board.py --register
+```
+
+This saves a new secret to `~/.aquasentinel/laptop-test-device-key.txt` without showing it, and prints the SQL to run in Supabase's SQL Editor. The SQL contains only the secret's hash. The Supabase URL and key are read from `dashboard/.env.local`.
+
+```bash
+python vision/laptop_board.py --synthetic
+```
+
+Synthetic Daphnia: the pollutant arrives after 10 minutes and the alarm follows about a minute later. Shorter: `--learn-windows 6 --toxic-at 120`.
+
+```bash
+python vision/laptop_board.py --video lab.mp4 --background empty.mp4 --mm-per-px 0.021 --loop
+```
+
+A recorded video. `--mm-per-px` is at the video's own resolution, as from `calibrate.py`.
+
+While it runs, type a letter and press Enter:
+
+| Key | Does |
+|---|---|
+| `r` | Press the reset button on the "board" (e.g. after an alarm) |
+| `s` | Linux freezes for 15 s: no heartbeats, so the valve controller goes to fail-safe (tests the fail-safe alert) |
+| `q` | Quit |
+
+Notes:
+- Settings, `metrics.csv` and snapshots go to `~/.aquasentinel/laptop-board/laptop-test/`, outside the repo.
+- Telegram messages are sent only if you add `telegram_bot_token` and `telegram_chat_id` to the `config.json` there.
+- `--offline` skips the upload.
+- `--fast` runs on virtual time, as fast as the laptop can (offline only). The tests use it.
+- If the offline alert is set up in Supabase, stopping the laptop run sends the "no data" message after 5 minutes. That's a good way to test it.
+- To remove the test device and all its data: `delete from public.devices where name = 'laptop-test';`
 
 ## How it works
 
