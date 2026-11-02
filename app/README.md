@@ -13,6 +13,32 @@ app/
     └── sketch.yaml   Build profile (platform arduino:zephyr, FQBN arduino:zephyr:unoq)
 ```
 
+## Installing on the board
+
+From a laptop, over Tailscale or the local network, one command:
+
+```bash
+python scripts/deploy_board.py
+```
+
+It stops the app, replaces its code in `~/ArduinoApps/aquasentinel`, writes `data/config.json` and starts the app again.
+
+- **Settings on the board are kept.** Calibration, thresholds and `q10` stay as they are. Only the connection settings are filled in from the laptop:
+  - Supabase URL and key from `dashboard/.env.local`
+  - the device secret from `~/.aquasentinel/lab-1-device-key.txt`
+  - Telegram from `~/.aquasentinel/telegram.json`, if it exists
+- **Secrets go to the board as input to an SSH command.** They never appear in a command line or on screen, and the file on the board is readable only by its user.
+- **`data/` on the board is never deleted.** That's where `metrics.csv`, the background image and the upload buffer live.
+
+| Option | |
+|---|---|
+| `--dry-run` | Show every step and the settings (secrets masked) without changing anything |
+| `--test-app` | Install the component test app (`hardware/wiring/test-app`, issue #11) instead |
+| `--logs` | Follow the running app's log |
+| `--host`, `--user` | Board address (default `aquasentinel`, user `arduino`) |
+
+The `arduino-app-cli` commands it uses follow Arduino's documentation, but haven't been tried on a real board yet.
+
 ## Bridge interface
 
 The MCU exposes these functions; Python calls them with `Bridge.call(name)`:
