@@ -259,7 +259,12 @@ def build_config(args, data, resolution, fps, mm_per_px):
             sys.exit(f"no secret for '{args.device}' yet: run with --register first")
         config.update({"supabase_url": url, "supabase_key": key, "device_name": args.device,
                        "device_key": path.read_text(encoding="ascii").strip()})
-    if args.fast:  # virtual time: nothing may leave the laptop
+    telegram = args.home / "telegram.json"  # from scripts/telegram_setup.py
+    if telegram.exists() and not args.no_telegram:
+        t = json.loads(telegram.read_text(encoding="utf-8"))
+        config.update({"telegram_bot_token": t["bot_token"], "telegram_chat_id": str(t["chat_id"]),
+                       "notify_lang": t.get("lang", "tr")})
+    if args.fast or args.no_telegram:  # virtual time: nothing may leave the laptop
         config.update({"telegram_bot_token": "", "telegram_chat_id": ""})
     data.mkdir(parents=True, exist_ok=True)
     config_path.write_text(json.dumps(config, indent=2))
@@ -289,6 +294,7 @@ def parse_args(argv):
     p.add_argument("--register", action="store_true", help="create the test device's secret and print the SQL")
     p.add_argument("--device", default="laptop-test", help="device name in Supabase (default laptop-test)")
     p.add_argument("--offline", action="store_true", help="don't upload to Supabase")
+    p.add_argument("--no-telegram", action="store_true", help="don't send Telegram messages")
     p.add_argument("--background", type=Path, help="video of the empty cell (with --video)")
     p.add_argument("--mm-per-px", type=float, help="scale at the video's own resolution (vision/calibrate.py)")
     p.add_argument("--width", type=int, help="resize video frames to this width")

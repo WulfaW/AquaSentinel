@@ -1,6 +1,7 @@
 """vision/laptop_board.py: the real main.py on a laptop, with stand-ins for the MCU and camera."""
 
 import csv
+import json
 import hashlib
 import sys
 
@@ -89,3 +90,13 @@ def test_fast_synthetic_run_raises_the_alarm(tmp_path):
     assert {r["temp_c"] for r in rows[1:]} != {""}  # the stand-in MCU reports a temperature
     assert (tmp_path / "snapshot.jpg").exists()
     assert "arduino" not in sys.modules or "arduino" in modules_before  # stand-ins removed again
+
+
+def test_telegram_settings_from_telegram_setup(tmp_path):
+    (tmp_path / "telegram.json").write_text(json.dumps({"bot_token": "T", "chat_id": -100123, "lang": "en"}))
+    args = laptop_board.parse_args(["--offline", "--home", str(tmp_path)])
+    config = laptop_board.build_config(args, tmp_path / "d", (320, 240), 15.0, 0.05)
+    assert config["telegram_bot_token"] == "T" and config["telegram_chat_id"] == "-100123"
+    assert config["notify_lang"] == "en"
+    quiet = laptop_board.parse_args(["--offline", "--no-telegram", "--home", str(tmp_path)])
+    assert laptop_board.build_config(quiet, tmp_path / "e", (320, 240), 15.0, 0.05)["telegram_bot_token"] == ""
