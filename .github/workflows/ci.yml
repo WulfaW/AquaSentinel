@@ -3,7 +3,8 @@ name: CI
 # Runs on every pull request and on main. Three independent jobs:
 #   python    – vision/detector/telemetry/app tests, lint, LED matrix pictures, flow cell geometry
 #   dashboard – type check, database security checks (PGlite), production build
-#   firmware  – compile both MCU sketches for the Arduino UNO Q
+#   firmware  – safety-rule tests, compile both MCU sketches for the Arduino UNO Q
+#   secrets   – no keys or tokens anywhere in the git history (the repo goes public)
 
 on:
   pull_request:
@@ -102,3 +103,15 @@ jobs:
 
       - name: Compile sketches
         run: bash scripts/compile-sketches.sh
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the whole history: a key removed later is still public
+
+      - name: No keys or tokens in any commit
+        run: bash scripts/check-secrets.sh
