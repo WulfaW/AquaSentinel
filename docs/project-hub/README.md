@@ -56,7 +56,7 @@ Still needed from the lab (`[TODO]` in the drafts):
 - [ ] Cost table: the prices actually paid, the total, and a sourced comparison with commercial early-warning systems
 - [ ] Test numbers (Python tests, database checks) still match CI
 - [ ] Flow cell decision made; text, images and BOM match it
-- [ ] Repo public, link added (no keys or secrets in the history)
+- [ ] Repo public, link added. `scripts/check-secrets.sh` (also run by CI on every PR) must report no keys or secrets in the history
 - [ ] App Lab ZIP, schematic (KiCad/Fritzing + PDF), BOM, STL attached
 - [ ] Robotistan links in the components list wherever Robotistan sells the part
 - [ ] Published by **30 Dec**: engagement points (Respect, views, comments) are ranked against other teams
