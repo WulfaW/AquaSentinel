@@ -54,11 +54,20 @@ The board can message the team's Telegram chat directly. That works even when no
 
 Messages are in Turkish (`"notify_lang": "en"` for English). Sending never blocks monitoring: a failed message is retried 3 times over about a minute, then dropped (the dashboard keeps the full log).
 
-**Setup (5 minutes):**
-1. In Telegram, message **@BotFather** → `/newbot` → pick a name. It replies with a **bot token**.
-2. Create a group with the team and add the bot, then send any message in the group.
-3. Open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser. The group's `"chat":{"id":-100…}` is the **chat id**.
-4. In `data/config.json` on the board set `"telegram_bot_token"` and `"telegram_chat_id"`, then restart the app. The start-up message should arrive.
+**Setup (about 3 minutes):**
+1. In Telegram, message **@BotFather** → `/newbot` → pick a name. It replies with a **bot token**. Have a group with the team ready.
+2. On the laptop:
+
+   ```bash
+   python scripts/telegram_setup.py
+   ```
+
+   - Paste the token when asked. It stays hidden on screen.
+   - It checks the token, waits while you add the bot to the group, sends a test message there and saves the settings to `~/.aquasentinel/telegram.json`.
+   - Add `--en` for English messages.
+3. `python scripts/deploy_board.py` puts the settings on the board. `vision/laptop_board.py` uses them too, so you can test the alerts before the board arrives.
+
+By hand instead: open `https://api.telegram.org/bot<TOKEN>/getUpdates` in a browser after adding the bot. The group's `"chat":{"id":-100…}` is the chat id. Then set `"telegram_bot_token"` and `"telegram_chat_id"` in `data/config.json` on the board.
 
 The token lets anyone post as the bot, so keep it out of the repo and out of chat; it belongs only in `config.json` on the board and in Supabase's Vault (for the offline alert).
 

@@ -94,7 +94,7 @@ While it runs, type a letter and press Enter:
 
 Notes:
 - Settings, `metrics.csv` and snapshots go to `~/.aquasentinel/laptop-board/laptop-test/`, outside the repo.
-- Telegram messages are sent only if you add `telegram_bot_token` and `telegram_chat_id` to the `config.json` there.
+- Telegram messages go to the team group once `scripts/telegram_setup.py` has been run (it saves `~/.aquasentinel/telegram.json`). `--no-telegram` turns them off for a run.
 - `--offline` skips the upload.
 - `--fast` runs on virtual time, as fast as the laptop can (offline only). The tests use it.
 - If the offline alert is set up in Supabase, stopping the laptop run sends the "no data" message after 5 minutes. That's a good way to test it.
