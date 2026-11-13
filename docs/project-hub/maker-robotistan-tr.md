@@ -93,7 +93,7 @@ Birkaç Daphnia, ince cam pencereli bir akış hücresinde yaşar. Numune suyu h
 
 Tek bir 12 V adaptör her şeyi besler: UNO Q'yu VIN pininden, pompa ve vanayı iki adet mantık seviyeli D4184 MOSFET modülü üzerinden. Kamera bir OTG adaptörüyle doğrudan kartın USB-C girişine takılır.
 
-![Bağlantı şeması](../../hardware/wiring/schematic.png)
+![Bağlantı şeması](../../hardware/wiring/kicad/aquasentinel.png)
 
 | UNO Q pini | Bağlantı |
 |---|---|
@@ -112,7 +112,9 @@ Tüm elektronik, sudan uzakta **3D baskı bir kutuda** durur:
 
 ![Elektronik kutusu](../../hardware/enclosure/preview.png)
 
-[YAPILACAK: bitmiş kablolama ve kutunun fotoğrafı; KiCad/Fritzing ile çizilmiş son şema]
+Şema KiCad ile çizildi; KiCad'in elektriksel kural denetimi (ERC) hatasız geçiyor.
+
+[YAPILACAK: bitmiş kablolama ve kutunun fotoğrafı]
 
 ### 6. Yazılım mantığı
 
@@ -197,7 +199,7 @@ Tüm dosyalar `[takimadi]_` ile başlar. Küçük harf kullanın; Türkçe karak
 |---|---|
 | `[takimadi]_kapak.jpg` | [YAPILACAK: bitmiş cihazın fotoğrafı] |
 | `[takimadi]_proje.jpg` | [YAPILACAK: çalışırken cihaz] |
-| `[takimadi]_devre_semasi.jpg` (+ `.pdf`) | `hardware/wiring/schematic.png` → son KiCad/Fritzing şeması |
+| `[takimadi]_devre_semasi.jpg` (+ `.pdf`) | `hardware/wiring/kicad/aquasentinel.png` ve `.pdf` (KiCad) |
 | `[takimadi]_video.mp4` | [YAPILACAK: demo videosu] |
 | `[takimadi]_blog.docx` | bu dosyadaki "Detaylı proje açıklaması" bölümü |
 | `[takimadi]_kod.zip` | repodaki tüm kod |

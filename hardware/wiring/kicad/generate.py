@@ -1,17 +1,22 @@
 """Generate the AquaSentinel wiring schematic for KiCad (aquasentinel.kicad_sch).
 
-    python hardware/wiring/kicad/generate.py
+    python hardware/wiring/kicad/generate.py            # schematic, symbol library, project
+    python hardware/wiring/kicad/generate.py --export   # + KiCad ERC, PDF, SVG, PNG (needs KiCad)
 
 The design is the NETS table below, which matches the connection table in
 hardware/wiring/README.md. Every part pin gets a short wire to a net label or a power
-symbol, so the drawing can only connect what NETS says. `nets_from_drawing()` reads
-the connections back from the drawn geometry; the tests compare the two, and CI runs
-KiCad's own electrical rules check (ERC) and exports the PDF.
+symbol (a few short connections are drawn as wires), so the drawing can only connect what
+NETS says. `nets_from_drawing()` reads the connections back from the drawn geometry; the
+tests compare the two. `--export` runs KiCad's own electrical rules check (ERC) and stops
+on any error or warning; CI runs the same check in KiCad's Docker image.
 
-File format: KiCad 8 (opens in KiCad 8 and 9). Coordinates are in mm; part pins sit on
-the 2.54 mm grid.
+File format: KiCad 8 (opens in KiCad 8, 9 and 10). Coordinates are in mm.
 """
 
+import os
+import shutil
+import subprocess
+import sys
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -80,12 +85,16 @@ class SymbolDef:
     show_pin_numbers: bool = False
     power: bool = False
     value: str = ""
+    fields: str = "above"  # where the reference and value go: above, above_right, left, right (two-pin parts)
+    half_w: float = 0      # box size, for placing the reference and value
+    half_h: float = 0
 
     @property
     def lib_id(self):
-        return f"{'power' if self.power else PROJECT}:{self.name}"
+        return f"{PROJECT}:{self.name}"  # all parts, power symbols included, are in aquasentinel.kicad_sym
 
-    def sexpr(self):
+    def sexpr(self, in_library=False):
+        """The symbol as embedded in the schematic, or (in_library) as in the .kicad_sym file."""
         pin_names = "(pin_names (offset 0.508))" if self.show_pin_names else "(pin_names (offset 0) hide)"
         numbers = "" if self.show_pin_numbers else "(pin_numbers hide)"
         hidden = font(1.27, " hide")
@@ -99,7 +108,7 @@ class SymbolDef:
             pins.append(f"(pin {p.kind} line (at {num(p.x)} {num(p.y)} {p.angle}) (length {num(p.length)}){hide} "
                         f'(name "{p.name}" {font()}) (number "{p.number}" {font()}))')
         flag = "(power) " if self.power else ""
-        return (f'(symbol "{self.lib_id}" {flag}{numbers} {pin_names} (exclude_from_sim no) (in_bom {"no" if self.power else "yes"}) '
+        return (f'(symbol "{self.name if in_library else self.lib_id}" {flag}{numbers} {pin_names} (exclude_from_sim no) (in_bom {"no" if self.power else "yes"}) '
                 f'(on_board yes) {props} (symbol "{self.name}_0_1" {" ".join(self.graphics)}) '
                 f'(symbol "{self.name}_1_1" {" ".join(pins)}))')
 
@@ -121,36 +130,39 @@ def text(t, x, y, size=1.27):
     return f'(text "{t}" (at {num(x)} {num(y)} 0) {font(size)})'
 
 
-def box(name, ref, half_w, half_h, left, right, label=""):
-    """A box with named pins: left/right = [(number, name, kind, y)]."""
+def box(name, ref, half_w, half_h, left, right, label="", top=(), bottom=(), fields="left"):
+    """A box with named pins: left/right = [(number, name, kind, y)], top/bottom = [(number, name, kind, x)].
+    Supplies go on top and ground at the bottom, so power symbols stand upright."""
     pins = [Pin(n, nm, k, -half_w - G, y, 0) for n, nm, k, y in left]
     pins += [Pin(n, nm, k, half_w + G, y, 180) for n, nm, k, y in right]
+    pins += [Pin(n, nm, k, x, half_h + G, 270) for n, nm, k, x in top]
+    pins += [Pin(n, nm, k, x, -half_h - G, 90) for n, nm, k, x in bottom]
     graphics = [rect(-half_w, half_h, half_w, -half_h)]
     if label:
-        graphics.append(text(label, 0, -half_h + 1.6, 1.0))
-    return SymbolDef(name, ref, graphics, pins)
+        graphics.append(text(label, 0, 0, 1.0))
+    return SymbolDef(name, ref, graphics, pins, fields=fields, half_w=half_w, half_h=half_h)
 
 
 SYMBOLS = {
-    "UNO_Q": box("UNO_Q", "A", 12.7, 10.16,
-                 [("1", "VIN", "power_in", 7.62), ("2", "5V", "power_out", 2.54),
-                  ("3", "3V3", "power_out", -2.54), ("4", "GND", "power_in", -7.62)],
+    "UNO_Q": box("UNO_Q", "A", 12.7, 10.16, [],
                  [("5", "D2", "bidirectional", 5.08), ("6", "D4", "input", 2.54), ("7", "D5", "output", 0),
                   ("8", "D6", "output", -2.54), ("9", "D7", "output", -5.08)],
-                 "MCU: STM32U585"),
-    "D4184": box("D4184", "U", 10.16, 7.62,
-                 [("1", "DC+", "power_in", 5.08), ("2", "DC-", "power_in", 2.54),
-                  ("3", "PWM", "input", -2.54), ("4", "GND", "passive", -5.08)],
+                 "MCU: STM32U585",
+                 top=[("1", "VIN", "power_in", -5.08), ("2", "5V", "power_out", 0), ("3", "3V3", "power_out", 5.08)],
+                 bottom=[("4", "GND", "power_in", 0)]),
+    "D4184": box("D4184", "U", 12.7, 7.62,
+                 [("3", "PWM", "input", 0)],
                  [("5", "OUT+", "passive", 2.54), ("6", "OUT-", "passive", -2.54)],
-                 "MOSFET module"),
+                 top=[("1", "DC+", "power_in", 0)],
+                 bottom=[("2", "DC-", "power_in", 0), ("4", "GND", "passive", 5.08)], fields="above_right"),
     "DS18B20_probe": box("DS18B20_probe", "U", 7.62, 5.08, [],
-                         [("1", "VDD", "power_in", 2.54), ("2", "DQ", "bidirectional", 0),
-                          ("3", "GND", "power_in", -2.54)], "waterproof probe"),
-    "DC_jack": box("DC_jack", "J", 5.08, 5.08, [],
-                   [("1", "+", "passive", 2.54), ("2", "-", "passive", -2.54)], "12 V 3 A"),
+                         [("2", "DQ", "bidirectional", 0)],
+                         top=[("1", "VDD", "power_in", 0)], bottom=[("3", "GND", "power_in", 0)]),
+    "DC_jack": box("DC_jack", "J", 5.08, 5.08, [], [], "12 V 3 A",
+                   top=[("1", "+", "passive", 0)], bottom=[("2", "-", "passive", 0)]),
     "R": SymbolDef("R", "R", [rect(-1.016, 2.54, 1.016, -2.54, "none")],
                    [Pin("1", "1", "passive", 0, 3.81, 270, 1.27), Pin("2", "2", "passive", 0, -3.81, 90, 1.27)],
-                   show_pin_names=False),
+                   show_pin_names=False, fields="right"),
     "D_Schottky": SymbolDef("D_Schottky", "D", [
         line((1.27, 1.27), (1.27, -1.27), (-1.27, 0), (1.27, 1.27)),
         line((-1.905, 0.635), (-1.905, 1.27), (-1.27, 1.27), (-1.27, -1.27), (-0.635, -1.27), (-0.635, -0.635))],
@@ -161,19 +173,19 @@ SYMBOLS = {
         line((1.778, -1.778), (2.54, -2.54), (1.524, -2.54), (1.778, -1.778), fill="outline"),
         line((-2.54, 0), (0.635, 0))],
         [Pin("2", "B", "passive", -5.08, 0, 0), Pin("1", "C", "passive", 2.54, 5.08, 270, 2.54),
-         Pin("3", "E", "passive", 2.54, -5.08, 90, 2.54)], show_pin_names=False),
+         Pin("3", "E", "passive", 2.54, -5.08, 90, 2.54)], show_pin_names=False, fields="right"),
     "Buzzer": SymbolDef("Buzzer", "BZ", [rect(-2.54, 2.54, 2.54, -2.54, "none"),
                                          line((-1.27, 1.27), (1.27, 1.27), (1.27, -1.27), (-1.27, -1.27)),
                                          text("+", -1.6, 3.6)],
                         [Pin("1", "+", "passive", 0, 5.08, 270), Pin("2", "-", "passive", 0, -5.08, 90)],
-                        show_pin_names=False),
+                        show_pin_names=False, fields="right"),
     "Solenoid_valve": SymbolDef("Solenoid_valve", "K", [rect(-2.54, 2.54, 2.54, -2.54, "none"),
-                                                        line((-2.54, -2.54), (2.54, 2.54)), text("NC", 4.6, 0, 1.0)],
+                                                        line((-2.54, -2.54), (2.54, 2.54))],
                                 [Pin("1", "1", "passive", 0, 5.08, 270), Pin("2", "2", "passive", 0, -5.08, 90)],
-                                show_pin_names=False),
+                                show_pin_names=False, fields="right"),
     "Motor": SymbolDef("Motor", "M", [circle(0, 0, 2.54), text("M", 0, 0, 1.6)],
                        [Pin("1", "+", "passive", 0, 5.08, 270), Pin("2", "-", "passive", 0, -5.08, 90)],
-                       show_pin_names=False),
+                       show_pin_names=False, fields="right"),
     "Button": SymbolDef("Button", "SW", [circle(-2.032, 0, 0.508), circle(2.032, 0, 0.508),
                                          line((-1.524, 1.27), (2.032, 1.27)), line((0, 1.27), (0, 2.54))],
                         [Pin("1", "1", "passive", -5.08, 0, 0), Pin("2", "2", "passive", 5.08, 0, 180)],
@@ -217,27 +229,34 @@ class Part:
 
 
 PARTS = [
-    Part("J1", "DC_jack", "12V DC in", 12 * G, 18 * G),
-    Part("A1", "UNO_Q", "Arduino UNO Q", 46 * G, 40 * G),
-    Part("U1", "D4184", "D4184 (valve)", 84 * G, 18 * G),
-    Part("K1", "Solenoid_valve", "12V NC valve", 104 * G, 16 * G),
-    Part("D1", "D_Schottky", "1N5819", 104 * G, 26 * G),
-    Part("R1", "R", "10k", 72 * G, 28 * G),
-    Part("U2", "D4184", "D4184 (pump)", 84 * G, 44 * G),
-    Part("M1", "Motor", "12V peristaltic pump", 104 * G, 42 * G),
-    Part("D2", "D_Schottky", "1N5819", 104 * G, 52 * G),
-    Part("R2", "R", "10k", 72 * G, 54 * G),
-    Part("U3", "DS18B20_probe", "DS18B20", 12 * G, 50 * G),
+    Part("J1", "DC_jack", "12V DC in", 17 * G, 30 * G),
+    Part("A1", "UNO_Q", "Arduino UNO Q", 46 * G, 38 * G),
+    Part("U1", "D4184", "D4184 (valve)", 82 * G, 20 * G),
+    Part("R1", "R", "10k", 68 * G, 28 * G),
+    Part("K1", "Solenoid_valve", "12V normally-closed valve", 100 * G, 16 * G),
+    Part("D1", "D_Schottky", "1N5819", 100 * G, 30 * G),
+    Part("U2", "D4184", "D4184 (pump)", 82 * G, 46 * G),
+    Part("R2", "R", "10k", 68 * G, 54 * G),
+    Part("M1", "Motor", "12V peristaltic pump", 100 * G, 42 * G),
+    Part("D2", "D_Schottky", "1N5819", 100 * G, 56 * G),
+    Part("U3", "DS18B20_probe", "DS18B20 probe", 12 * G, 48 * G),
     Part("R4", "R", "4.7k", 24 * G, 44 * G),
-    Part("SW1", "Button", "Reset button", 30 * G, 66 * G),
-    Part("BZ1", "Buzzer", "5V active buzzer", 62 * G, 62 * G),
-    Part("Q1", "NPN", "BC337", 60 * G, 72 * G),
-    Part("R3", "R", "1k", 50 * G, 72 * G),
+    Part("SW1", "Button", "Reset button", 24 * G, 62 * G),
+    Part("BZ1", "Buzzer", "5V active buzzer", 52 * G, 60 * G),
+    Part("Q1", "NPN", "BC337", 51 * G, 68 * G),
+    Part("R3", "R", "1k", 46 * G, 64 * G),
 ]
 PART = {p.ref: p for p in PARTS}
 
 # Nets that get a PWR_FLAG (driven by the external 12 V supply, not by a part pin).
-FLAGS = {"+12V": (12 * G, 8 * G), "GND": (18 * G, 8 * G)}
+FLAGS = {"+12V": (7 * G, 24 * G), "GND": (7 * G, 36 * G)}
+# Short connections drawn as wires instead of labels: net -> (path through these points, label point).
+# Each path starts and ends on a pin; the label sits on one of its corners.
+DIRECT = {
+    "BUZZ_LOW": ([(52 * G, 62 * G), (52 * G, 64 * G), (52 * G, 66 * G)], (52 * G, 64 * G), 0),
+    "BUZZ_BASE": ([(46 * G, 65.5 * G), (46 * G, 68 * G), (49 * G, 68 * G)], (46 * G, 68 * G), 180),
+}
+NOTES_AT = (32 * G, 6 * G)
 
 NOTES = [
     "AquaSentinel wiring v1 - matches hardware/wiring/README.md (connection table)",
@@ -270,7 +289,7 @@ class Drawing:
     instances: list = field(default_factory=list)  # (lib_id, ref, value, x, y, rot, pin uuids)
     wires: list = field(default_factory=list)       # ((x1, y1), (x2, y2))
     labels: list = field(default_factory=list)      # (net, x, y, angle)
-    power: list = field(default_factory=list)       # (net, x, y, rot, ref)
+    power: list = field(default_factory=list)       # (net, x, y, rot, ref, direction it points)
     texts: list = field(default_factory=list)
 
 
@@ -284,29 +303,40 @@ def build():
             net = nets.get((part.ref, pin.name))
             if net is None:
                 raise ValueError(f"{part.ref}.{pin.name} is not in NETS")
+            if net in DIRECT:
+                continue
             dx, dy = outward(pin)
             length = part.stubs.get(pin.name, 2 * G)
             x0, y0 = part.pin_point(pin)
             x1, y1 = x0 + dx * length, y0 + dy * length
+            if net in POWER_NETS and dx:
+                x1, y1 = x0 + dx * G, y0
+                d.wires.append(((x0, y0), (x1, y1)))
+                x0, y0 = x1, y1
+                dx, dy = 0, (-1 if net != "GND" else 1)
+                x1, y1 = x0, y0 + dy * G
             d.wires.append(((x0, y0), (x1, y1)))
             if net in POWER_NETS:
                 pwr += 1
                 up = net != "GND"
                 rot = {(0, -1): 0, (0, 1): 180, (-1, 0): 90, (1, 0): 270}[(dx, dy)] if up else \
                       {(0, 1): 0, (0, -1): 180, (-1, 0): 270, (1, 0): 90}[(dx, dy)]
-                d.power.append((net, x1, y1, rot, f"#PWR{pwr:02d}"))
+                d.power.append((net, x1, y1, rot, f"#PWR{pwr:02d}", (dx, dy)))
             else:
                 angle = {(1, 0): 0, (-1, 0): 180, (0, -1): 90, (0, 1): 270}[(dx, dy)]
                 d.labels.append((net, x1, y1, angle))
+    for net, (path, (lx, ly), angle) in DIRECT.items():
+        d.wires += list(zip(path, path[1:]))
+        d.labels.append((net, lx, ly, angle))
     for i, (net, (x, y)) in enumerate(FLAGS.items(), 1):
         pwr += 1
         up = net != "GND"
-        d.power.append((net, x, y, 0, f"#PWR{pwr:02d}"))
+        d.power.append((net, x, y, 0, f"#PWR{pwr:02d}", (0, -1) if up else (0, 1)))
         fy = y - 2 * G if not up else y + 2 * G
         d.wires.append(((x, y), (x, fy)))
-        d.power.append(("PWR_FLAG", x, fy, 0 if not up else 180, f"#FLG{i:02d}"))
+        d.power.append(("PWR_FLAG", x, fy, 0 if not up else 180, f"#FLG{i:02d}", (0, 1) if up else (0, -1)))
     for i, note in enumerate(NOTES):
-        d.texts.append((note, 8 * G, 76 * G + i * 2.2))
+        d.texts.append((note, NOTES_AT[0], NOTES_AT[1] + i * 2.2))
     return d
 
 
@@ -329,7 +359,7 @@ def nets_from_drawing(d):
         union(key(*a), key(*b))
     for net, x, y, _ in d.labels:
         union(key(x, y), ("net", net))
-    for net, x, y, _, _ in d.power:
+    for net, x, y, _, _, _ in d.power:
         if net != "PWR_FLAG":
             union(key(x, y), ("net", net))
     for part in PARTS:
@@ -349,30 +379,43 @@ def nets_from_drawing(d):
 def write(d, path=OUT):
     out = [f'(kicad_sch (version 20231120) (generator "aquasentinel_generate") (generator_version "8.0") '
            f'(uuid "{ROOT_UUID}") (paper "A4")',
-           '(title_block (title "AquaSentinel - wiring") (date "2026-11-11") (rev "v1") '
+           '(title_block (title "AquaSentinel - wiring") (date "2026-11-12") (rev "v1") '
            '(company "AquaSentinel team") (comment 1 "Arduino UNO Q, 12 V supply, valve, pump, DS18B20, buzzer, button") '
            '(comment 2 "Generated by hardware/wiring/kicad/generate.py; edit the script, not this file"))',
            "(lib_symbols " + " ".join(s.sexpr() for s in SYMBOLS.values()) + ")"]
     for lib_id, ref, value, x, y, rot, numbers in d.instances:
         sym = next(s for s in SYMBOLS.values() if s.lib_id == lib_id)
         pins = " ".join(f'(pin "{n}" (uuid "{uid(ref, "pin", n)}"))' for n in numbers)
-        top = max(p.y for p in sym.pins) if sym.pins else 0
+        if sym.fields == "right":
+            side = 5.08 if sym.name == "NPN" else 3.81
+            ref_at, value_at, just = (x + side, y - 1.27), (x + side, y + 1.27), " (justify left)"
+        elif sym.fields == "left":
+            side = x - sym.half_w - 1.27
+            ref_at, value_at, just = (side, y - 1.27), (side, y + 1.27), " (justify right)"
+        elif sym.fields == "above_right":
+            top = y - sym.half_h - 1.27
+            ref_at, value_at, just = (x + 2.54, top - 2.2), (x + 2.54, top), " (justify left bottom)"
+        else:
+            top = max(p.y for p in sym.pins) if sym.pins else 0
+            ref_at, value_at, just = (x, y - top - 5.5), (x, y - top - 3.6), ""
         out.append(
             f'(symbol (lib_id "{lib_id}") (at {num(x)} {num(y)} {rot}) (unit 1) (exclude_from_sim no) (in_bom yes) '
             f'(on_board yes) (dnp no) (uuid "{uid(ref)}") '
-            f'(property "Reference" "{ref}" (at {num(x)} {num(y - top - 5.5)} 0) {font(1.27)}) '
-            f'(property "Value" "{value}" (at {num(x)} {num(y - top - 3.6)} 0) {font(1.27)}) '
+            f'(property "Reference" "{ref}" (at {num(ref_at[0])} {num(ref_at[1])} 0) {font(1.27, just)}) '
+            f'(property "Value" "{value}" (at {num(value_at[0])} {num(value_at[1])} 0) {font(1.27, just)}) '
             f'(property "Footprint" "" (at {num(x)} {num(y)} 0) {font(1.27, " hide")}) '
             f'(property "Datasheet" "" (at {num(x)} {num(y)} 0) {font(1.27, " hide")}) {pins} '
             f'(instances (project "{PROJECT}" (path "/{ROOT_UUID}" (reference "{ref}") (unit 1)))))')
-    for net, x, y, rot, ref in d.power:
-        lib_id = f"power:{net}"
-        label_y = y + (3.2 if (net == "GND") == (rot in (0,)) else -3.2)
+    for net, x, y, rot, ref, (dx, dy) in d.power:
+        lib_id = SYMBOLS[net].lib_id
+        reach = 3.6 if dy else 3.3
+        lx, ly = x + dx * reach, y + dy * reach + (0.5 if dy > 0 else 0)
+        just = "" if dy else (" (justify left)" if dx > 0 else " (justify right)")
         out.append(
             f'(symbol (lib_id "{lib_id}") (at {num(x)} {num(y)} {rot}) (unit 1) (exclude_from_sim no) (in_bom no) '
             f'(on_board yes) (dnp no) (uuid "{uid(ref)}") '
             f'(property "Reference" "{ref}" (at {num(x)} {num(y)} 0) {font(1.27, " hide")}) '
-            f'(property "Value" "{net}" (at {num(x)} {num(label_y)} 0) {font(1.0, "" if net != "PWR_FLAG" else " hide")}) '
+            f'(property "Value" "{net}" (at {num(lx)} {num(ly)} 0) {font(1.0, just if net != "PWR_FLAG" else " hide")}) '
             f'(property "Footprint" "" (at {num(x)} {num(y)} 0) {font(1.27, " hide")}) '
             f'(property "Datasheet" "" (at {num(x)} {num(y)} 0) {font(1.27, " hide")}) (pin "1" (uuid "{uid(ref, "pin")}")) '
             f'(instances (project "{PROJECT}" (path "/{ROOT_UUID}" (reference "{ref}") (unit 1)))))')
@@ -388,9 +431,57 @@ def write(d, path=OUT):
                    f'(effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "{uid("text", i)}"))')
     out.append('(sheet_instances (path "/" (page "1"))))')
     path.write_text("\n".join(out) + "\n", encoding="utf-8", newline="\n")
+    folder = path.parent
+    # The parts as a real symbol library, registered for this project only, so the schematic
+    # opens and edits cleanly in KiCad on any computer without extra library setup.
+    library = ['(kicad_symbol_lib (version 20231120) (generator "aquasentinel_generate") (generator_version "8.0")']
+    library += [s.sexpr(in_library=True) for s in SYMBOLS.values()]
+    (folder / f"{PROJECT}.kicad_sym").write_text("\n".join(library) + ")\n", encoding="utf-8", newline="\n")
+    (folder / "sym-lib-table").write_text(
+        '(sym_lib_table\n  (version 7)\n  (lib (name "aquasentinel") (type "KiCad") '
+        '(uri "${KIPRJMOD}/aquasentinel.kicad_sym") (options "") (descr "AquaSentinel parts"))\n)\n',
+        encoding="utf-8", newline="\n")
     (path.with_suffix(".kicad_pro")).write_text(
         '{\n  "meta": {\n    "filename": "aquasentinel.kicad_pro",\n    "version": 1\n  }\n}\n',
         encoding="utf-8", newline="\n")
+
+
+def kicad_cli():
+    """kicad-cli from $KICAD_CLI, the PATH, or KiCad's usual Windows install folders."""
+    candidates = [os.environ.get("KICAD_CLI"), shutil.which("kicad-cli")]
+    for base in (os.environ.get("LOCALAPPDATA"), os.environ.get("ProgramFiles")):
+        if base:
+            for version in ("10.0", "9.0", "8.0"):
+                candidates += [str(Path(base) / sub / version / "bin" / "kicad-cli.exe") for sub in ("Programs/KiCad", "KiCad")]
+    for c in candidates:
+        if c and Path(c).exists():
+            return c
+    raise SystemExit("kicad-cli not found: install KiCad, or set KICAD_CLI")
+
+
+def export():
+    """KiCad ERC (any error or warning stops it), then PDF and SVG, and a PNG for the docs."""
+    cli = kicad_cli()
+    sch = str(OUT)
+    report = HERE / "erc.rpt"
+    result = subprocess.run([cli, "sch", "erc", "--severity-all", "--exit-code-violations", "-o", str(report), sch])
+    text = report.read_text(encoding="utf-8")
+    report.unlink()
+    if result.returncode != 0:
+        raise SystemExit(f"KiCad ERC found problems:\n{text}")
+    print("KiCad ERC: 0 errors, 0 warnings")
+    subprocess.run([cli, "sch", "export", "pdf", "-o", str(HERE / f"{PROJECT}.pdf"), sch], check=True,
+                   stdout=subprocess.DEVNULL)
+    subprocess.run([cli, "sch", "export", "svg", "--exclude-drawing-sheet", "-o", str(HERE), sch], check=True,
+                   stdout=subprocess.DEVNULL)
+    (HERE / f"{PROJECT}.kicad_prl").unlink(missing_ok=True)  # KiCad's local view settings
+    try:
+        import pymupdf
+    except ImportError:
+        print("PNG skipped: pip install pymupdf")
+        return
+    pymupdf.open(HERE / f"{PROJECT}.pdf")[0].get_pixmap(dpi=150).save(HERE / f"{PROJECT}.png")
+    print(f"exported {PROJECT}.pdf, {PROJECT}.svg, {PROJECT}.png")
 
 
 def main():
@@ -401,6 +492,8 @@ def main():
         raise SystemExit(f"drawing does not match NETS:\n drawn {drawn}\n expected {expected}")
     write(d)
     print(f"wrote {OUT.relative_to(HERE.parents[2])}: {len(PARTS)} parts, {len(NETS)} nets, {len(d.wires)} wires")
+    if "--export" in sys.argv[1:]:
+        export()
 
 
 if __name__ == "__main__":
