@@ -46,7 +46,7 @@ Still needed from the lab (`[TODO]` in the drafts):
 - [ ] Building the flow cell: printed frame, gluing, mesh, finished cell with tubing
 - [ ] Finished wiring and enclosure
 - [ ] Dashboard screenshot from the real device during a test
-- [ ] Demo video: normal → pollutant → speed drops → ALARM → valve closes → Telegram → reset
+- [ ] Demo video: normal → pollutant → speed drops → ALARM → valve closes → Telegram → reset. Shot list, narration (TR) and subtitles (EN): [team guide 05](../ekip/05-demo-videosu.md)
 - [ ] Team photo
 - [ ] Results: baseline, dose-response, OECD 202 comparison, fail-safe tests, animal survival
 
