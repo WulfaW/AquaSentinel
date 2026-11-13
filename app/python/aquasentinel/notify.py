@@ -28,6 +28,9 @@ MESSAGES = {
         "NORMAL": "✅ Normale döndü: vana tekrar açık.",
         "FAILSAFE": "⛔ Güvenli mod: vana kapalı. Linux tarafından sinyal gelmiyor ya da kart yeniden başladı.",
         "TEMP_SENSOR_LOST": "🌡️ Sıcaklık sensörü okunamıyor.",
+        "MONITOR_LOST": "👁️ İzleme kesildi: {detail}. Daphnia'lar izlenemediği için vana kapatılıyor. "
+                        "Kamerayı, ışığı ve akış hücresini kontrol edin.",
+        "MONITOR_OK": "✅ İzleme geri geldi. Vana, biri sıfırlayana kadar kapalı kalır.",
     },
     "en": {
         "START": "AquaSentinel started: {detail}",
@@ -36,6 +39,9 @@ MESSAGES = {
         "NORMAL": "✅ Back to normal: valve open again.",
         "FAILSAFE": "⛔ Fail-safe: valve closed. No signal from the Linux side, or the board restarted.",
         "TEMP_SENSOR_LOST": "🌡️ Temperature sensor not reading.",
+        "MONITOR_LOST": "👁️ Monitoring lost: {detail}. The valve is closing because the Daphnia can't be "
+                        "watched. Check the camera, the light and the flow cell.",
+        "MONITOR_OK": "✅ Monitoring is back. The valve stays closed until someone resets it.",
     },
 }
 REASONS_TR = {
@@ -43,6 +49,8 @@ REASONS_TR = {
     "speed up": "yüzme hızı arttı",
     "active_fraction down": "aktif hayvan azaldı",
     "active_fraction up": "aktif hayvan arttı",
+    "no camera image": "kamera görüntüsü yok",
+    "too few animals visible": "görünen hayvan sayısı yetersiz",
 }
 
 

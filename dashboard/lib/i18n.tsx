@@ -89,6 +89,7 @@ const en = {
       ALARM: "🚨 Toxicity alarm",
       WARNING: "⚠️ Warning",
       MCU_FAILSAFE: "⛔ Fail-safe: valve closed",
+      MONITOR_LOST: "👁️ Monitoring lost: valve closing",
     } as Record<string, string>,
   },
   camera: {
@@ -114,6 +115,8 @@ const en = {
     TEMP_SENSOR_LOST: "Temperature sensor lost",
     REMOTE_RESET: "Reset from the dashboard",
     REMOTE_RESET_REFUSED: "Dashboard reset refused",
+    MONITOR_LOST: "Monitoring lost: valve closing",
+    MONITOR_OK: "Monitoring back (valve closed until reset)",
   } as Record<string, string>,
   team: {
     login: "Team login",
@@ -206,6 +209,9 @@ const tr: Dict = {
     "detector evidence cleared after MCU reset": "MCU sıfırlandı, kanıt temizlendi",
     "valve controller did not accept the reset": "vana kontrolcüsü sıfırlamayı kabul etmedi",
     "requested by ": "isteyen: ",
+    "no camera image": "kamera görüntüsü yok",
+    "too few animals visible": "görünen hayvan sayısı yetersiz",
+    "valve stays closed until reset": "vana sıfırlanana kadar kapalı kalır",
     ", window ": ", pencere ",
     "Simulated data": "Simüle veri",
   },
@@ -253,6 +259,7 @@ const tr: Dict = {
       ALARM: "🚨 Toksisite alarmı",
       WARNING: "⚠️ Uyarı",
       MCU_FAILSAFE: "⛔ Güvenli mod: vana kapalı",
+      MONITOR_LOST: "👁️ İzleme kesildi: vana kapanıyor",
     },
   },
   camera: {
@@ -278,6 +285,8 @@ const tr: Dict = {
     TEMP_SENSOR_LOST: "Sıcaklık sensörü kayıp",
     REMOTE_RESET: "Panelden sıfırlama",
     REMOTE_RESET_REFUSED: "Panelden sıfırlama reddedildi",
+    MONITOR_LOST: "İzleme kesildi: vana kapanıyor",
+    MONITOR_OK: "İzleme geri geldi (vana sıfırlanana kadar kapalı)",
   },
   team: {
     login: "Ekip girişi",

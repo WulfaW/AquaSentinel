@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { translateReason, type Dict } from "./i18n";
 import type { DeviceEvent } from "./types";
 
-const ALERT_TYPES = new Set(["ALARM", "WARNING", "MCU_FAILSAFE"]);
+const ALERT_TYPES = new Set(["ALARM", "WARNING", "MCU_FAILSAFE", "MONITOR_LOST"]);
 const STORAGE_KEY = "aquasentinel-alerts";
 
 export type AlertStatus = "unsupported" | "off" | "on" | "blocked";
