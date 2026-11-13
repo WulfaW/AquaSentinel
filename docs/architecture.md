@@ -106,9 +106,9 @@ The board writes only through `ingest()`, which checks a per-device secret; ever
 
 ## Open questions
 
-- [ ] Flow rate through the cell (keep animals comfortable vs. respond fast)
-- [ ] Number of Daphnia per cell (enough for statistics, few enough to avoid overlap)
-- [ ] Neonates (<24 h, as in OECD 202) or adults for monitoring
+- [ ] Flow rate through the cell (keep animals comfortable vs. respond fast): pump pulses, measured in [guide 06](ekip/06-temel-olcumler.md)
+- [ ] Number of Daphnia per cell (enough for statistics, few enough to avoid overlap): guide 06 starts with 8–10
+- [ ] Neonates (<24 h, as in OECD 202) or adults for monitoring: guide 06 uses similar-sized juveniles/adults in the cell; the OECD 202 comparison in guide 07 uses neonates in beakers
 - [ ] Final camera: lab equipment or a UVC USB microscope camera
 - [ ] Does the USB-C port power the camera in host mode when the board runs from VIN? (test on arrival)
 - [ ] 2 GB or 4 GB board (not received yet)

@@ -9,8 +9,8 @@ Türkiye'deki ekip için adım adım uygulama rehberleri. Yazılım ve dokümant
 | [03 · Kablolama ve bileşen testi](03-kablolama.md) | Parçalar ve kart gelince | Evet |
 | [04 · Akış hücresi: baskı ve montaj](04-akis-hucresi.md) | **Hemen** (silikonun kuruması günler sürer) | Hayır |
 | [05 · Demo videosu: senaryo ve çekim planı](05-demo-videosu.md) | Cihaz çalışınca, **en geç 20 Aralık** (yapım fotoğraflarını şimdiden çekin) | Evet |
-
-Sıradaki rehberler: temel (temiz su) ölçümleri, kirletici testleri.
+| [06 · Temiz suda temel ölçümler](06-temel-olcumler.md) | Cihaz kurulunca (#10, #11): akış ayarı ve en az 2 × 24 saat kayıt | Evet |
+| [07 · Kirletici testleri ve OECD 202 karşılaştırması](07-kirletici-testleri.md) | Rehber 06'dan sonra; laboratuvar sorumlusunun onayıyla | Bölüm B için evet |
 
 ## Çalışma düzeni
 
