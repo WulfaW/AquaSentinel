@@ -55,9 +55,9 @@ Birkaç Daphnia, ince cam pencereli bir akış hücresinde yaşar. Numune suyu h
 
 ### 3. Çalışma prensibi
 
-![Akış hücresi, parça parça (konsept)](../../hardware/flow-cell/renders/akis_hucresi_parcalar.png)
+![AquaSentinel nasıl çalışır?](../images/how-it-works-tr.png)
 
-[YAPILACAK: Bu görsel vidalı akrilik plakalar ve 3 mm su derinliği gösteriyor. Repodaki tasarımda yapıştırılmış cam lamlar ve 4 mm var. Gerçekte yapılan tasarıma uyan görseli kullanın.]
+[YAPILACAK: şemanın yanına gerçek düzeneğin etiketli bir fotoğrafı]
 
 1. **Algıla:** Peristaltik pompa numune suyunu akış hücresinden nazikçe geçirir. Su yalnızca pompanın hortumuna dokunur ve akış hayvanları rahatsız etmeyecek kadar yavaştır. Alttaki beyaz LED panel her Daphnia'yı net, koyu bir siluete dönüştürür.
 2. **Ölç:** USB kamera, UNO Q'nun Linux tarafına görüntü gönderir. Görüntü işleme her hayvanı boş hücreye göre ne kadar koyu olduğundan bulur; böylece *hareketsiz kalan* hayvan da sayılır. Her hayvanı kareden kareye izler ve her 10 saniyede medyan yüzme hızını, aktif hayvan oranını ve hayvanların hücredeki konumunu hesaplar.

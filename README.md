@@ -8,21 +8,9 @@ AquaSentinel watches *Daphnia magna* (water fleas) swim through a transparent fl
 
 ## How it works
 
-```mermaid
-flowchart LR
-    W[Water sample] -->|peristaltic pump| FC[Flow cell<br/>Daphnia + backlight]
-    FC --> CAM[USB camera]
-    subgraph UNOQ[Arduino UNO Q]
-        direction TB
-        MPU["Linux MPU (QRB2210)<br/>OpenCV tracking<br/>anomaly detection"]
-        MCU["MCU (STM32U585)<br/>pump · valve · temperature<br/>fail-safe watchdog"]
-        MPU <-->|Bridge RPC<br/>heartbeat + commands| MCU
-    end
-    CAM --> MPU
-    MCU --> V[Solenoid valve]
-    MPU -->|telemetry| DB[(Supabase)]
-    DB --> DASH[Next.js dashboard]
-```
+![How AquaSentinel works](docs/images/how-it-works-en.png)
+
+*Türkçe: [docs/images/how-it-works-tr.png](docs/images/how-it-works-tr.png)*
 
 1. **Sense.** A peristaltic pump gently moves sample water through a thin flow cell where the Daphnia live, held in by mesh. A bright-field LED backlight makes them crisp silhouettes for the camera.
 2. **Measure.** On the Linux side, background subtraction and blob tracking turn each frame into behaviour metrics: mean swimming speed (mm/s), the share of animals that are active, and their distribution in the cell.

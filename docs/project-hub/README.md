@@ -30,7 +30,8 @@ Already in the repo:
 
 | Image | File | Used for |
 |---|---|---|
-| Exploded concept (TR labels) | `hardware/flow-cell/renders/akis_hucresi_parcalar.png` | How it works |
+| System diagram, EN / TR | `docs/images/how-it-works-en.png`, `how-it-works-tr.png` (from `docs/images/how_it_works.py`) | How it works |
+| Exploded flow-cell concept (TR labels, acrylic design) | `hardware/flow-cell/renders/akis_hucresi_parcalar.png` | Only if the acrylic design is built |
 | Flow cell sections | `hardware/flow-cell/preview_d4.png` | Building: flow cell |
 | Wiring schematic (KiCad) | `hardware/wiring/kicad/aquasentinel.png`, PDF next to it | Building: electronics |
 | LED matrix states | `docs/images/led-matrix-states.png` | Why the UNO Q |
