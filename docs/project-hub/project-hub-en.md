@@ -88,7 +88,7 @@ The cell is a 3D-printed PETG frame closed by two standard glass microscope slid
 
 One 12 V supply powers everything: the UNO Q through its VIN pin, the pump and the valve through two logic-level D4184 MOSFET modules. The camera plugs straight into the board's USB-C port through an OTG adapter.
 
-![Wiring schematic](../../hardware/wiring/schematic.png)
+![Wiring schematic](../../hardware/wiring/kicad/aquasentinel.png)
 
 | UNO Q pin | Connected to |
 |---|---|
@@ -107,7 +107,9 @@ Everything sits in a **printed enclosure** away from the water:
 
 ![Enclosure](../../hardware/enclosure/preview.png)
 
-`[TODO: photo of the finished wiring and enclosure; final schematic redrawn in KiCad/Fritzing]`
+The schematic is a KiCad project and passes KiCad's electrical rules check with no errors or warnings.
+
+`[TODO: photo of the finished wiring and enclosure]`
 
 ### 3. Software
 
@@ -210,5 +212,5 @@ We also built a **baseline report** tool. It replays the detector on a long clea
 - **Apps & platforms:** Arduino App Lab, Python, OpenCV, Supabase, Next.js, Telegram
 - **Code:** link to the GitHub repository (public by then; check that no keys are in the history)
 - **Arduino App Lab:** ZIP of the `app/` folder, named `aquasentinel_app_v1.zip`
-- **Downloadable files:** schematic (PDF + source), BOM, flow cell STL files
+- **Downloadable files:** schematic (`hardware/wiring/kicad/`: KiCad project + PDF), BOM, flow cell STL files
 - **Documentation:** demo video, test data

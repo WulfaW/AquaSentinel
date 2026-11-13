@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "aquasentinel") (type "KiCad") (uri "${KIPRJMOD}/aquasentinel.kicad_sym") (options "") (descr "AquaSentinel parts"))
+)

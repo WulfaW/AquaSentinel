@@ -1,10 +1,11 @@
 name: CI
 
-# Runs on every pull request and on main. Three independent jobs:
+# Runs on every pull request and on main. Independent jobs:
 #   python    – vision/detector/telemetry/app tests, lint, LED matrix pictures, flow cell geometry
 #   dashboard – type check, database security checks (PGlite), production build
 #   firmware  – safety-rule tests, compile both MCU sketches for the Arduino UNO Q
 #   secrets   – no keys or tokens anywhere in the git history (the repo goes public)
+#   schematic – KiCad electrical rules check, PDF and SVG of the wiring schematic
 
 on:
   pull_request:
@@ -115,3 +116,35 @@ jobs:
 
       - name: No keys or tokens in any commit
         run: bash scripts/check-secrets.sh
+
+  schematic:
+    name: Schematic (KiCad)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Schematic file matches its generator
+        run: |
+          python hardware/wiring/kicad/generate.py
+          git diff --exit-code hardware/wiring/kicad
+
+      - name: KiCad electrical rules check (no errors or warnings) and PDF
+        run: |
+          mkdir -p /tmp/out && chmod 777 /tmp/out
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/w:ro" -v /tmp/out:/out \
+            -w /w/hardware/wiring/kicad kicad/kicad:10.0.8 sh -c '
+              kicad-cli sch erc --severity-all --exit-code-violations -o /out/erc.rpt aquasentinel.kicad_sch
+              status=$?; cat /out/erc.rpt
+              kicad-cli sch export pdf -o /out/aquasentinel.pdf aquasentinel.kicad_sch
+              exit $status'
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: schematic
+          path: /tmp/out/

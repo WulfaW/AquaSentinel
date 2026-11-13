@@ -6,7 +6,9 @@
 
 Teknik ayrıntılar ve şema: [`hardware/wiring/README.md`](../../hardware/wiring/README.md)
 
-![Bağlantı şeması](../../hardware/wiring/schematic.svg)
+![Bağlantı şeması](../../hardware/wiring/kicad/aquasentinel.png)
+
+Yazdırmak için: [PDF](../../hardware/wiring/kicad/aquasentinel.pdf)
 
 ## Gerekenler
 

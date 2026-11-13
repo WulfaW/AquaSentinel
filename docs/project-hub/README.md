@@ -32,7 +32,7 @@ Already in the repo:
 |---|---|---|
 | Exploded concept (TR labels) | `hardware/flow-cell/renders/akis_hucresi_parcalar.png` | How it works |
 | Flow cell sections | `hardware/flow-cell/preview_d4.png` | Building: flow cell |
-| Wiring schematic | `hardware/wiring/schematic.png` | Building: electronics |
+| Wiring schematic (KiCad) | `hardware/wiring/kicad/aquasentinel.png`, PDF next to it | Building: electronics |
 | LED matrix states | `docs/images/led-matrix-states.png` | Why the UNO Q |
 | Dashboard EN / TR | `dashboard/screenshot-demo.jpg`, `dashboard/screenshot-demo-tr.jpg` | Software |
 | Annotated camera image | `dashboard/public/demo-snapshot.jpg` | Software / how it works |
@@ -57,6 +57,6 @@ Still needed from the lab (`[TODO]` in the drafts):
 - [ ] Test numbers (Python tests, database checks) still match CI
 - [ ] Flow cell decision made; text, images and BOM match it
 - [ ] Repo public, link added. `scripts/check-secrets.sh` (also run by CI on every PR) must report no keys or secrets in the history
-- [ ] App Lab ZIP, schematic (KiCad/Fritzing + PDF), BOM, STL attached
+- [ ] App Lab ZIP, schematic (`hardware/wiring/kicad/`: KiCad project + PDF), BOM, STL attached
 - [ ] Robotistan links in the components list wherever Robotistan sells the part
 - [ ] Published by **30 Dec**: engagement points (Respect, views, comments) are ranked against other teams
