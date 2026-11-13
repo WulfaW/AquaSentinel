@@ -62,6 +62,7 @@ AquaSentinel uses both halves of the UNO Q for what each does best, and the spli
 - An alarm can never be cleared by software alone: reopening the water always needs a human.
 - That human doesn't have to be in the lab. A signed-in team member can reset from the dashboard, but **the microcontroller still decides**: it only reopens the valve while Linux is alive. Every remote reset is logged with who asked, and a reset the device didn't pick up within 10 minutes expires, so an old click can't open the valve later.
 - 10 kΩ pull-downs on the MOSFET inputs keep the valve closed even while the microcontroller is still starting up.
+- **No watching, no water.** If the camera delivers no image for 30 s, or too few animals are visible for 60 s, the Linux side stops its heartbeat on purpose. The microcontroller then closes the valve, and the team gets a message saying why. When the view is back, the valve still waits for a human reset.
 - If the device goes silent (power cut, network down), it can't report that itself. So the cloud database watches for it: after 5 minutes without data it messages the team on Telegram, and again when data is back.
 
 ![LED matrix states](../images/led-matrix-states.png)
@@ -135,7 +136,10 @@ All code is in the project repository `[TODO: public GitHub link]`.
 - A reset request is accepted only from a signed-in account on the team list. The database checks that itself; hiding the button is just for clarity.
 
 **How we kept it reliable:** every change runs automated checks:
-- 44 Python tests check the vision pipeline against videos with known answers and the detector against long runs of clean-water noise. They also run the whole board app against stand-ins for the camera, the microcontroller, the database and Telegram, including an alarm followed by a reset from the dashboard.
+- 68 Python tests check the vision pipeline against videos with known answers and the detector against long runs of clean-water noise. They also run the whole board app against stand-ins for the camera, the microcontroller, the database and Telegram, including:
+  - an alarm followed by a reset from the dashboard
+  - the camera going blind, which closes the valve
+  - the animals disappearing from view, which closes it too
 - 55 database checks cover the security rules above, the reset commands, the offline alert and the nightly clean-up of old data.
 - The microcontroller's safety rules are plain C++, so 19 tests run them on a laptop. They cover booting closed, the 10 s watchdog, the latched alarm, reset only while Linux is alive, never reopening by itself, the `millis()` rollover after 49 days and the button debounce. We checked every test by deliberately breaking the rule it guards and watching it fail.
 - The dashboard is built.

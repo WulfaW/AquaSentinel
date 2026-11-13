@@ -2,7 +2,8 @@
 
 Checks the glue between the pipeline, the anomaly detector and the MCU:
 heartbeats flow, the alarm is sent once and only after the pollutant arrives,
-every window is logged, and a reset from the dashboard reaches the MCU.
+every window is logged, a reset from the dashboard reaches the MCU, and the
+valve closes when the animals can't be watched (camera lost, no animals visible).
 """
 
 import base64
@@ -33,17 +34,23 @@ class Clock:
 
 
 class FakeMcu:
-    """Mirrors the sketch: boots in FAILSAFE, a human reset makes it NORMAL."""
+    """Mirrors the sketch: boots in FAILSAFE, a human reset makes it NORMAL, and no heartbeat
+    for 10 s means FAILSAFE (app/sketch/safety.h)."""
 
     def __init__(self):
         self.state = 2
         self.heartbeats = 0
-        self.alarms, self.resets = [], []
+        self.heartbeat_times = []
+        self.alarms, self.resets, self.failsafes = [], [], []
         self.clock = None
 
     def call(self, name, *args, timeout=10):
+        if self.state != 2 and self.heartbeat_times and self.clock.t - self.heartbeat_times[-1] >= 10:
+            self.state = 2
+            self.failsafes.append(self.clock.t)
         if name == "heartbeat":
             self.heartbeats += 1
+            self.heartbeat_times.append(self.clock.t)
             if self.heartbeats == 3:  # operator presses the reset button
                 self.state = 0
         elif name == "get_state":
@@ -64,17 +71,28 @@ class FakeMcu:
 
 
 class FakeCamera:
+    blank = None  # (from_s, to_s): no image at all, like an unplugged camera
+    empty = None  # (from_s, to_s): images of the cell without any animals (e.g. light or cell problem)
+
     def __init__(self, resolution, fps):
         assert tuple(resolution) == SIZE
         self.frames = synthetic.render(n_moving=10, n_still=0, speed_px_s=40.0, fps=FPS, seconds=210, size=SIZE,
                                        speed_jitter=0.2, toxic_at_s=TOXIC_AT, toxic_ramp_s=40.0, seed=7)
+        self.t = 0.0
+        self.empty_frame = cv2.cvtColor(synthetic.background_frame(SIZE), cv2.COLOR_GRAY2BGR)
 
     def start(self):
         pass
 
     def capture(self):
         FakeCamera.clock.t += 1 / FPS
-        return next(self.frames)[0]
+        self.t += 1 / FPS
+        frame = next(self.frames)[0]  # the video keeps running underneath
+        if self.blank and self.blank[0] <= self.t < self.blank[1]:
+            return None
+        if self.empty and self.empty[0] <= self.t < self.empty[1]:
+            return self.empty_frame.copy()
+        return frame
 
 
 class FakeApp:
@@ -186,3 +204,41 @@ def test_dashboard_reset_reopens_the_valve(tmp_path, monkeypatch):
     after = event_types[event_types.index("REMOTE_RESET"):]
     assert "MCU_NORMAL" in after and "RESET" in after  # valve open again, detector evidence cleared
     assert any("Back to normal" in text for _, text, _ in telegram.calls)
+
+
+def test_lost_camera_closes_the_valve(tmp_path, monkeypatch):
+    monkeypatch.setattr(FakeCamera, "blank", (60.0, 105.0))
+    mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
+    run_main(tmp_path, monkeypatch, mcu, supabase, telegram)
+    start = 1000.0
+
+    events = [(e["type"], e.get("detail") or "") for e in supabase.events()]
+    types_ = [t for t, _ in events]
+    lost = types_.index("MONITOR_LOST")
+    assert "no camera image" in events[lost][1]
+    assert "MCU_FAILSAFE" in types_[lost:] and "MONITOR_OK" in types_[lost:]
+    # Monitoring is lost 30 s into the gap and heartbeats stop; the MCU's watchdog closes the valve
+    # within 10 s (10 s after the last heartbeat, which was sent up to 2 s earlier).
+    assert len(mcu.failsafes) == 1 and 60 + 30 < mcu.failsafes[0] - start <= 60 + 30 + 10
+    silent = [t - start for t in mcu.heartbeat_times if 92 <= t - start <= 104]
+    assert silent == []
+    assert mcu.state == 2  # images came back, but the valve stays closed until a human resets
+    texts = [text for _, text, _ in telegram.calls]
+    assert sum("Monitoring lost" in t for t in texts) == 1 and any("Monitoring is back" in t for t in texts)
+    assert not any("Fail-safe" in t for t in texts)  # the monitoring message already explains it
+
+
+def test_no_animals_visible_closes_the_valve(tmp_path, monkeypatch):
+    monkeypatch.setattr(FakeCamera, "empty", (60.0, 150.0))
+    mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
+    run_main(tmp_path, monkeypatch, mcu, supabase, telegram)
+    start = 1000.0
+
+    events = [(e["type"], e.get("detail") or "") for e in supabase.events()]
+    types_ = [t for t, _ in events]
+    lost = types_.index("MONITOR_LOST")
+    assert "too few animals visible" in events[lost][1]
+    assert "NO_DATA" in types_[:lost]
+    assert len(mcu.failsafes) == 1 and 60 + 60 <= mcu.failsafes[0] - start <= 60 + 60 + 20
+    assert "MONITOR_OK" in types_[lost:]  # animals visible again after 150 s
+    assert mcu.state == 2

@@ -76,6 +76,7 @@ The board can message the team's Telegram chat directly. That works even when no
 | Valve controller drops to fail-safe while running | Linux went quiet or the board restarted. The normal fail-safe at power-on is not reported. |
 | Alarm reset by a person | Back to normal |
 | Temperature sensor lost | Once |
+| Monitoring lost: no camera image for 30 s, or too few animals visible for 60 s | Why, with the last camera image; the valve is closing (see below). Once more when monitoring is back. |
 | Device stops sending data for 5 minutes, and when it's back | Sent **by Supabase, not the board**, because a board without power or internet can't report that itself. Turkish and English in one message. Setup: [dashboard/README.md](../dashboard/README.md#5-offline-alert-after-the-telegram-bot). |
 
 Messages are in Turkish (`"notify_lang": "en"` for English). Sending never blocks monitoring: a failed message is retried 3 times over about a minute, then dropped (the dashboard keeps the full log).
@@ -115,11 +116,18 @@ A signed-in team member can press **Reset alarm** on the dashboard ([setup](../d
 
 Every frame: camera → detection and tracking. Every window (10 s): behaviour metrics → anomaly detector → on `ALARM`, `raise_alarm` to the MCU, once. Every 2 s: heartbeat, MCU state and water temperature. When a human resets the MCU (button or dashboard), the detector's evidence is cleared too. If configured, every window and every state change also goes to the dashboard.
 
+**Fail closed when the animals can't be watched.** A camera that delivers no image for `blind_timeout_s` (default 30 s), or too few visible animals for `no_animals_timeout_s` (default 60 s), means nobody is watching the water:
+- `main.py` logs `MONITOR_LOST` with the reason and alerts the team.
+- It **stops sending heartbeats**, so the MCU's watchdog closes the valve within 10 s. No firmware change is involved: it is the same path as a crashed Linux side.
+- Without this, the board would keep the valve open while blind, because no window completes and no alarm can fire.
+- When images and animals are back, it logs `MONITOR_OK` and resumes heartbeats. **The valve stays closed until a person resets it** (button or dashboard), as after any fail-safe.
+- A camera error never stops the app: it counts as "no image".
+
 Files in the app's `data/` folder on the board (git-ignored):
 
 | File | |
 |---|---|
-| `config.json` | Settings, created with defaults on first start: `resolution`, `fps`, `mm_per_px`, `window_s`, `learn_windows`, `threshold`, `capture_background`, `background_frames`, `q10` and `ref_temp_c` (temperature compensation, see below), and the dashboard upload settings `supabase_url`, `supabase_key`, `device_name`, `device_key` ([setup](../dashboard/README.md#one-time-setup)). **Holds the device secret: never commit it.** |
+| `config.json` | Settings, created with defaults on first start: `resolution`, `fps`, `mm_per_px`, `window_s`, `learn_windows`, `threshold`, `capture_background`, `background_frames`, `q10` and `ref_temp_c` (temperature compensation, see below), `blind_timeout_s` and `no_animals_timeout_s` (fail closed when the animals can't be watched, see above), and the dashboard upload settings `supabase_url`, `supabase_key`, `device_name`, `device_key` ([setup](../dashboard/README.md#one-time-setup)). **Holds the device secret: never commit it.** |
 | `outbox.db` | Readings and events waiting to be uploaded (only grows while the dashboard is unreachable) |
 | `snapshot.jpg` | Latest annotated camera image (every `snapshot_period_s`, default 30 s; `0` turns it off). Also sent to the dashboard. Handy for checking the camera over SSH. |
 | `background.png` | Empty-cell reference image. Captured from the camera on first start, or whenever `capture_background` is `true`. **The cell must be empty then.** |

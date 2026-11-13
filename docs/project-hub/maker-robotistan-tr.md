@@ -77,6 +77,7 @@ Birkaç Daphnia, ince cam pencereli bir akış hücresinde yaşar. Numune suyu h
 - Alarm yalnızca yazılımla kaldırılamaz: suyu yeniden açmak her zaman bir insan gerektirir.
 - Bu insanın laboratuvarda olması gerekmez. Giriş yapmış bir ekip üyesi alarmı panelden sıfırlayabilir, ancak **son kararı yine mikrodenetleyici verir**: vanayı yalnızca Linux çalışıyorsa açar. Her uzaktan sıfırlama, isteyen kişiyle birlikte kaydedilir. Cihazın 10 dakika içinde almadığı istek geçersiz olur; böylece eski bir tıklama vanayı sonradan açamaz.
 - MOSFET girişlerindeki 10 kΩ pull-down dirençler, mikrodenetleyici daha açılırken bile vanayı kapalı tutar.
+- **İzleme yoksa su da yok.** Kamera 30 saniye görüntü vermezse ya da 60 saniye boyunca yeterli hayvan görünmezse Linux tarafı "hayattayım" sinyalini bilerek keser. Mikrodenetleyici vanayı kapatır ve ekibe nedenini bildiren bir mesaj gider. Görüntü geri geldiğinde de vana yeniden açılmak için bir insanın sıfırlamasını bekler.
 - Cihaz susarsa (elektrik kesintisi, internet kopması) bunu kendisi bildiremez. Bu yüzden bulut veritabanı cihazı izler: 5 dakika veri gelmezse ekibe Telegram'dan mesaj gönderir, veri tekrar gelince bir kez daha haber verir.
 
 ![LED matris durumları](../images/led-matrix-states.png)
@@ -130,7 +131,7 @@ Tüm elektronik, sudan uzakta **3D baskı bir kutuda** durur:
   - Ziyaretçiler ölçümleri ve olayları okuyabilir, başka hiçbir şey yapamaz.
   - Sıfırlama isteği yalnızca ekip listesindeki, giriş yapmış bir hesaptan kabul edilir. Bunu veritabanı kendisi kontrol eder; butonu gizlemek yalnızca kolaylık içindir.
 - **Güvenilirlik:** Her değişiklikte otomatik kontroller çalışır:
-  - 44 Python testi; görüntü işlemeyi doğru cevabı bilinen videolarla, dedektörü uzun temiz su gürültüsüyle sınar ve kart uygulamasının tamamını kamera, mikrodenetleyici, veritabanı ve Telegram yerine geçen taklitlerle çalıştırır (panelden sıfırlanan bir alarm dahil)
+  - 68 Python testi; görüntü işlemeyi doğru cevabı bilinen videolarla, dedektörü uzun temiz su gürültüsüyle sınar ve kart uygulamasının tamamını kamera, mikrodenetleyici, veritabanı ve Telegram yerine geçen taklitlerle çalıştırır. Bunlara panelden sıfırlanan bir alarm, kameranın görüntü vermemesi ve hayvanların görüş alanından kaybolması dahildir; son ikisinde vana kapanır.
   - 55 veritabanı kontrolü: yukarıdaki güvenlik kuralları, sıfırlama komutları, cihaz susma uyarısı ve eski verilerin gece temizliği
   - mikrodenetleyicinin güvenlik kuralları sade C++ ile yazıldığı için bilgisayarda 19 testle sınanır: vana kapalı açılış, 10 saniyelik bekçi, kilitli alarm, yalnızca Linux çalışırken sıfırlama, kendiliğinden asla açılmama, 49 gün sonra `millis()` sayacının başa dönmesi ve buton titreşimi. Her testi, koruduğu kuralı bilerek bozup testin hata verdiğini görerek doğruladık.
   - panelin derlenmesi

@@ -45,6 +45,10 @@ DEFAULTS = {
     # true: rebuild data/background.png from the camera at start. The cell must be EMPTY.
     "capture_background": False,
     "background_frames": 60,
+    # Fail closed when the animals can't be watched: no camera image for this long, or too few
+    # animals visible for this long, stops the heartbeat so the MCU closes the valve.
+    "blind_timeout_s": 30,
+    "no_animals_timeout_s": 60,
     # Annotated camera image: saved to data/snapshot.jpg and sent to the dashboard. 0 = off.
     "snapshot_period_s": 30,
     # Telegram alerts to the team (both needed; see app/README.md). Never commit the token.
@@ -74,8 +78,23 @@ def load_config() -> dict:
     return {**DEFAULTS, **json.loads(CONFIG_PATH.read_text())}
 
 
+_camera_error = None
+
+
 def grab(camera) -> np.ndarray | None:
-    frame = camera.capture()
+    """The next frame, or None. A camera error must not stop the app: going without frames
+    for blind_timeout_s is handled like a lost camera (valve closes)."""
+    global _camera_error
+    try:
+        frame = camera.capture()
+    except StopIteration:  # a recorded video has ended (tests, vision/laptop_board.py): stop the app
+        raise
+    except Exception as err:  # noqa: BLE001 - any driver error means: no image
+        if str(err) != _camera_error:
+            log(f"camera error: {err}")
+        _camera_error = str(err)
+        return None
+    _camera_error = None
     return None if frame is None else np.asarray(frame)
 
 
@@ -139,6 +158,11 @@ class Monitor:
         self.last_frame = None
         self.snapshot_period_s = config["snapshot_period_s"]
         self.last_snapshot = -math.inf
+        self.blind_timeout_s = config["blind_timeout_s"]
+        self.no_animals_timeout_s = config["no_animals_timeout_s"]
+        self.last_frame_t = 0.0
+        self.no_data_since = None  # start of the current run of NO_DATA windows
+        self.monitor_lost = None  # why the animals can't be watched, while that lasts
         self._open_log()
 
     def _open_log(self):
@@ -155,7 +179,8 @@ class Monitor:
             return
         self.last_heartbeat = t
         try:
-            Bridge.call("heartbeat", timeout=2)
+            if not self.monitor_lost:  # no heartbeat while blind: the MCU closes the valve itself
+                Bridge.call("heartbeat", timeout=2)
             mcu_state = MCU_STATES.get(Bridge.call("get_state", timeout=2), "UNKNOWN")
             self.update_temperature(Bridge.call("get_temperature", timeout=2))
         except (TimeoutError, ValueError) as err:
@@ -165,7 +190,7 @@ class Monitor:
             log(f"MCU state: {mcu_state}")
             self.send_event(f"MCU_{mcu_state}")
             # Fail-safe while running (not the normal one at power-on) means Linux went quiet.
-            if mcu_state == "FAILSAFE" and self.mcu_state in ("NORMAL", "ALARM"):
+            if mcu_state == "FAILSAFE" and self.mcu_state in ("NORMAL", "ALARM") and not self.monitor_lost:
                 self.alert("FAILSAFE")
             # A human reset the MCU (button or dashboard): start collecting evidence afresh.
             if mcu_state == "NORMAL" and self.detector.latched:
@@ -202,6 +227,11 @@ class Monitor:
         # dashboard's baseline band. None while the detector is still learning.
         base, sigma = self.detector.baseline("speed") if self.detector.learned else (None, None)
         verdict = self.detector.update(metrics, self.temp_c)
+        if verdict.state == State.NO_DATA:
+            if self.no_data_since is None:
+                self.no_data_since = metrics.t_start_s
+        else:
+            self.no_data_since = None
         if base is not None:
             # With temperature compensation the baseline is at the reference temperature;
             # convert it to this window's temperature so the band lines up with the raw speed.
@@ -263,10 +293,31 @@ class Monitor:
         if self.notifier:
             self.notifier.notify(kind, detail, photo)
 
+    def check_monitoring(self, t):
+        """Fail closed when the animals can't be watched; report when they can again."""
+        reason = None
+        if t - self.last_frame_t >= self.blind_timeout_s:
+            reason = f"no camera image ({t - self.last_frame_t:.0f} s)"
+        elif self.no_data_since is not None and t - self.no_data_since >= self.no_animals_timeout_s:
+            reason = f"too few animals visible ({t - self.no_data_since:.0f} s)"
+        if reason and not self.monitor_lost:
+            self.monitor_lost = reason
+            log(f"monitoring lost: {reason}; stopping the heartbeat so the valve closes")
+            self.send_event("MONITOR_LOST", reason)
+            self.alert("MONITOR_LOST", reason, photo=self.make_snapshot(self.last_frame))
+        elif not reason and self.monitor_lost:
+            self.monitor_lost = None
+            log("monitoring back; the valve stays closed until someone resets it")
+            self.send_event("MONITOR_OK", "valve stays closed until reset")
+            self.alert("MONITOR_OK")
+
     def step(self):
         t = time.monotonic() - self.t0
-        self.heartbeat(t)
         frame = grab(self.camera)
+        if frame is not None:
+            self.last_frame_t = t
+        self.check_monitoring(t)
+        self.heartbeat(t)
         if frame is None:
             time.sleep(0.01)
             return

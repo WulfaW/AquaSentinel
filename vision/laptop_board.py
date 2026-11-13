@@ -115,7 +115,7 @@ class FakeMcu:
             return None
 
 
-class Stop(Exception):
+class Stop(StopIteration):
     """Raised by the camera when the video ends or the user quits."""
 
 
