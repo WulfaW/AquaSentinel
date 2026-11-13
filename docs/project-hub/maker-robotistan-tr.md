@@ -196,6 +196,8 @@ Uzun temiz su kayıtları için bir **referans raporu** aracı da geliştirdik. 
 
 Tüm dosyalar `[takimadi]_` ile başlar. Küçük harf kullanın; Türkçe karakter ve boşluk olmasın (boşluk yerine alt çizgi).
 
+`python scripts/build_submission.py --team "Takım Adı" ...` bu dosyaların hepsini bu kurala göre otomatik hazırlar (bkz. [README](README.md#building-the-submission-files)).
+
 | Dosya | Kaynak |
 |---|---|
 | `[takimadi]_kapak.jpg` | [YAPILACAK: bitmiş cihazın fotoğrafı] |
