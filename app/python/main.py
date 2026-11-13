@@ -42,6 +42,14 @@ DEFAULTS = {
     "q10": None,
     "ref_temp_c": 20.0,
     "threshold": 40,
+    # Detector thresholds on the evidence score (CUSUM). Set them from vision/baseline_report.py
+    # after the clean-water run; the dashboard draws whatever the board uses.
+    "h_warning": 4.0,
+    "h_alarm": 7.0,
+    # Pump in pulses: on for pump_on_s out of every pump_period_s. null = continuous. The full
+    # pump flow (~80 ml/min) is far too strong for the animals; see docs/ekip/06-temel-olcumler.md.
+    "pump_on_s": None,
+    "pump_period_s": 60,
     # true: rebuild data/background.png from the camera at start. The cell must be EMPTY.
     "capture_background": False,
     "background_frames": 60,
@@ -125,8 +133,20 @@ class Monitor:
         background = load_background(self.camera, config)
         self.pipeline = Pipeline(background, PipelineConfig(
             mm_per_px=config["mm_per_px"], window_s=config["window_s"], threshold=config["threshold"]))
+        if not 0 < config["h_warning"] < config["h_alarm"]:
+            raise SystemExit(f"config.json: need 0 < h_warning < h_alarm, got {config['h_warning']} and {config['h_alarm']}")
         self.detector = AnomalyDetector(AnomalyConfig(
-            learn_windows=config["learn_windows"], q10=config["q10"], ref_temp_c=config["ref_temp_c"]))
+            learn_windows=config["learn_windows"], q10=config["q10"], ref_temp_c=config["ref_temp_c"],
+            h_warning=config["h_warning"], h_alarm=config["h_alarm"]))
+        log(f"detector thresholds: warning {config['h_warning']:g}, alarm {config['h_alarm']:g}")
+        self.pump = None  # (on_ms, period_ms) for the MCU, or None for continuous
+        if config["pump_on_s"]:
+            on, period = config["pump_on_s"], config["pump_period_s"]
+            if not 0 < on <= period <= 600:
+                raise SystemExit(f"config.json: need 0 < pump_on_s <= pump_period_s <= 600, got {on} and {period}")
+            self.pump = (round(on * 1000), round(period * 1000))
+            log(f"pump: {on:g} s every {period:g} s")
+        self.pump_error = None
         if config["q10"]:
             log(f"temperature compensation on: Q10 {config['q10']}, speeds normalised to {config['ref_temp_c']} °C")
         if not config["mm_per_px"]:
@@ -181,6 +201,7 @@ class Monitor:
         try:
             if not self.monitor_lost:  # no heartbeat while blind: the MCU closes the valve itself
                 Bridge.call("heartbeat", timeout=2)
+            self.send_pump()
             mcu_state = MCU_STATES.get(Bridge.call("get_state", timeout=2), "UNKNOWN")
             self.update_temperature(Bridge.call("get_temperature", timeout=2))
         except (TimeoutError, ValueError) as err:
@@ -201,6 +222,19 @@ class Monitor:
                 self.alert("NORMAL")
             self.mcu_state = mcu_state
         self.handle_commands()
+
+    def send_pump(self):
+        """Pump pulses to the MCU with every heartbeat, so a restarted MCU has them within 2 s."""
+        if not self.pump:
+            return
+        try:
+            accepted = Bridge.call("set_pump", *self.pump, timeout=2)
+            problem = None if accepted else f"MCU refused pump setting {self.pump}"
+        except (TimeoutError, ValueError) as err:  # e.g. an older sketch without set_pump
+            problem = f"could not set the pump: {err}"
+        if problem and problem != self.pump_error:
+            log(problem)
+        self.pump_error = problem
 
     def handle_commands(self):
         """Alarm reset requested by a team member on the dashboard. The MCU still decides:
@@ -253,6 +287,7 @@ class Monitor:
                 active_fraction=metrics.active_fraction, mean_y=metrics.mean_y, temp_c=self.temp_c,
                 speed_baseline=None if base is None else round(base, 3),
                 speed_sigma=None if sigma is None else round(sigma, 3),
+                h_warning=self.detector.config.h_warning, h_alarm=self.detector.config.h_alarm,
                 state=verdict.state.value, score=round(verdict.score, 2), reason=verdict.reason,
                 mcu_state=self.mcu_state)
         if verdict.state != self.state:

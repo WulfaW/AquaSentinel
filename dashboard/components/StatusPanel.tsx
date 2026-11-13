@@ -2,7 +2,7 @@
 
 import { translateReason, useLang, type Dict } from "@/lib/i18n";
 import type { Device, Reading } from "@/lib/types";
-import { ALARM_SCORE, SCORE_DISPLAY_MAX } from "@/lib/types";
+import { thresholdsOf } from "@/lib/types";
 
 function age(iso: string | null | undefined, now: number, t: Dict): string {
   if (!iso) return t.ago.never;
@@ -24,6 +24,7 @@ export function StatusPanel({ device, latest, now }: { device: Device | null; la
   const online = seen !== null && now - Date.parse(seen) < 60_000;
   const unit = latest?.unit ?? "mm";
   const mcu = latest?.mcu_state;
+  const limits = thresholdsOf([latest]);
 
   return (
     <section className="status">
@@ -59,10 +60,10 @@ export function StatusPanel({ device, latest, now }: { device: Device | null; la
         <div>
           <dt>{t.facts.score}</dt>
           <dd>
-            {latest?.score != null && latest.score > SCORE_DISPLAY_MAX
-              ? `${SCORE_DISPLAY_MAX}+`
+            {latest?.score != null && latest.score > limits.displayMax
+              ? `${limits.displayMax}+`
               : fmt(latest?.score, 1)}
-            <span className="hint">{t.facts.alarmAt(ALARM_SCORE)}</span>
+            <span className="hint">{t.facts.alarmAt(limits.alarm)}</span>
           </dd>
         </div>
         <div>

@@ -43,7 +43,7 @@ TEST(boots_with_water_off) {
   Safety s;
   CHECK(s.state() == FAILSAFE);
   CHECK(waterOff(s));
-  CHECK(!s.pumpOn());
+  CHECK(!s.pumpOn(0));
 }
 
 TEST(reset_before_any_heartbeat_is_refused) {
@@ -66,7 +66,7 @@ TEST(heartbeat_plus_human_reset_opens_the_valve) {
   s.heartbeat(1000);
   CHECK(s.requestReset(1500));
   CHECK(s.state() == NORMAL);
-  CHECK(s.valveOpen() && s.pumpOn() && !s.buzzerOn(1500));
+  CHECK(s.valveOpen() && s.pumpOn(0) && !s.buzzerOn(1500));
 }
 
 TEST(silent_linux_closes_the_valve_after_10_s) {
@@ -75,7 +75,7 @@ TEST(silent_linux_closes_the_valve_after_10_s) {
   CHECK(s.state() == NORMAL);  // 9.999 s: still fine
   s.tick(1000 + HEARTBEAT_TIMEOUT_MS);
   CHECK(s.state() == FAILSAFE);  // 10 s: fail-safe
-  CHECK(waterOff(s) && !s.pumpOn());
+  CHECK(waterOff(s) && !s.pumpOn(0));
 }
 
 TEST(regular_heartbeats_keep_it_running) {
@@ -92,7 +92,7 @@ TEST(alarm_closes_the_valve_and_sounds) {
   s.raiseAlarm();
   CHECK(s.state() == ALARM);
   CHECK(waterOff(s));
-  CHECK(s.pumpOn());  // animals keep getting water
+  CHECK(s.pumpOn(0));  // animals keep getting water
   CHECK(s.buzzerOn(0) && s.buzzerOn(BUZZER_PULSE_MS));  // continuous
 }
 
@@ -125,7 +125,7 @@ TEST(alarm_then_linux_lost_becomes_failsafe) {
   Safety s = running(0);
   s.raiseAlarm();
   s.tick(HEARTBEAT_TIMEOUT_MS);
-  CHECK(s.state() == FAILSAFE && waterOff(s) && !s.pumpOn());
+  CHECK(s.state() == FAILSAFE && waterOff(s) && !s.pumpOn(0));
 }
 
 TEST(alarm_request_during_failsafe_is_ignored) {
@@ -200,6 +200,44 @@ TEST(button_works_across_millis_wraparound) {
   CHECK(fired == 1);
 }
 
+TEST(pump_runs_continuously_by_default) {
+  Safety s = running(0);
+  for (uint32_t t = 0; t < 120000; t += 250) CHECK(s.pumpOn(t));
+}
+
+TEST(pump_pulses_when_set) {
+  Safety s = running(0);
+  CHECK(s.setPump(3000, 60000));  // 3 s every minute
+  int on = 0;
+  for (uint32_t t = 0; t < 600000; t += 100) on += s.pumpOn(t);
+  CHECK(on == 10 * 30);  // 3 s of every 60 s, sampled every 0.1 s, over 10 min
+  CHECK(s.pumpOn(0) && s.pumpOn(2999) && !s.pumpOn(3000) && !s.pumpOn(59999) && s.pumpOn(60000));
+}
+
+TEST(pump_never_runs_in_failsafe) {
+  Safety s;
+  s.setPump(60000, 60000);
+  for (uint32_t t = 0; t < 120000; t += 500) CHECK(!s.pumpOn(t));
+}
+
+TEST(pump_keeps_pulsing_during_an_alarm) {
+  Safety s = running(0);
+  s.setPump(3000, 60000);
+  s.raiseAlarm();
+  CHECK(s.pumpOn(1000) && !s.pumpOn(30000));
+}
+
+TEST(bad_pump_settings_are_refused) {
+  Safety s = running(0);
+  CHECK(s.setPump(3000, 60000));
+  CHECK(!s.setPump(0, 60000));        // would never run: animals without fresh water
+  CHECK(!s.setPump(70000, 60000));    // on longer than the period
+  CHECK(!s.setPump(1000, 3600000));   // once an hour is too rare
+  CHECK(s.pumpOn(0) && !s.pumpOn(3000));  // the last good setting stays
+  CHECK(s.setPump(0, 0));             // back to continuous
+  CHECK(s.pumpOn(30000));
+}
+
 int main() {
   std::printf("Safety rules (app/sketch/safety.h)\n");
   RUN(boots_with_water_off);
@@ -221,6 +259,11 @@ int main() {
   RUN(button_held_fires_once);
   RUN(button_debounce_timed_from_first_contact_even_at_zero);
   RUN(button_works_across_millis_wraparound);
+  RUN(pump_runs_continuously_by_default);
+  RUN(pump_pulses_when_set);
+  RUN(pump_never_runs_in_failsafe);
+  RUN(pump_keeps_pulsing_during_an_alarm);
+  RUN(bad_pump_settings_are_refused);
   std::printf("\n%d checks, %d failed\n", checks, failures);
   return failures ? 1 : 0;
 }

@@ -106,7 +106,7 @@ void updateMatrix() {
 void applyOutputs() {
   unsigned long now = millis();
   digitalWrite(PIN_VALVE, safety.valveOpen() ? HIGH : LOW);
-  digitalWrite(PIN_PUMP, safety.pumpOn() ? HIGH : LOW);
+  digitalWrite(PIN_PUMP, safety.pumpOn(now) ? HIGH : LOW);
   digitalWrite(PIN_BUZZER, safety.buzzerOn(now) ? HIGH : LOW);
 }
 
@@ -118,6 +118,13 @@ void heartbeat() {
 void raiseAlarm() {
   safety.raiseAlarm();
   applyOutputs();
+}
+
+// Pump pulses from config.json (pump_on_s, pump_period_s), sent by main.py with every
+// heartbeat, so a restarted MCU gets them back within 2 s. Invalid values are refused.
+bool setPump(int on_ms, int period_ms) {
+  if (on_ms < 0 || period_ms < 0) return false;
+  return safety.setPump((uint32_t)on_ms, (uint32_t)period_ms);
 }
 
 // From the dashboard, through main.py. main.py reads get_state afterwards to see
@@ -198,6 +205,7 @@ void setup() {
   Bridge.provide_safe("heartbeat", heartbeat);
   Bridge.provide_safe("raise_alarm", raiseAlarm);
   Bridge.provide_safe("request_reset", requestReset);
+  Bridge.provide_safe("set_pump", setPump);
   Bridge.provide_safe("get_state", getState);
   Bridge.provide_safe("get_temperature", getTemperature);
 }

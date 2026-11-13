@@ -47,6 +47,9 @@ create index if not exists readings_device_ts on public.readings (device_id, ts 
 -- Columns added after the first version; harmless on a fresh database.
 alter table public.readings add column if not exists speed_baseline real;
 alter table public.readings add column if not exists speed_sigma real;
+-- Detector thresholds in use (config.json on the board), so the dashboard draws the right lines.
+alter table public.readings add column if not exists h_warning real;
+alter table public.readings add column if not exists h_alarm real;
 
 -- State changes and actions: detector state, MCU state, alarm sent, app start, ...
 create table if not exists public.events (
@@ -110,14 +113,14 @@ begin
 
   insert into public.readings (device_id, ts, window_s, fps, n_detected, n_tracks, speed, unit,
                                active_fraction, mean_y, temp_c, speed_baseline, speed_sigma,
-                               state, score, reason, mcu_state)
+                               h_warning, h_alarm, state, score, reason, mcu_state)
   select dev, r.ts, r.window_s, r.fps, r.n_detected, r.n_tracks, r.speed, coalesce(r.unit, 'mm'),
          r.active_fraction, r.mean_y, r.temp_c, r.speed_baseline, r.speed_sigma,
-         r.state, r.score, r.reason, r.mcu_state
+         r.h_warning, r.h_alarm, r.state, r.score, r.reason, r.mcu_state
   from jsonb_to_recordset(readings) as r (
     ts timestamptz, window_s real, fps real, n_detected real, n_tracks integer, speed real, unit text,
     active_fraction real, mean_y real, temp_c real, speed_baseline real, speed_sigma real,
-    state text, score real, reason text, mcu_state text
+    h_warning real, h_alarm real, state text, score real, reason text, mcu_state text
   );
   get diagnostics n = row_count;
 
