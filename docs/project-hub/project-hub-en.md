@@ -37,9 +37,9 @@ A few Daphnia live in a thin glass flow cell. Sample water is pumped slowly thro
 
 ### How it works
 
-![How it works (concept)](../../hardware/flow-cell/renders/akis_hucresi_parcalar.png)
+![How AquaSentinel works](../images/how-it-works-en.png)
 
-`[TODO: replace with a labelled photo of the real setup, or an English version of this diagram. Note: this render shows screwed acrylic plates and 3 mm depth; the built cell uses glued glass slides and 4 mm. Use whichever matches the final build.]`
+`[TODO: a labelled photo of the real setup, to go with the diagram]`
 
 1. **Sense.** A peristaltic pump moves sample water gently through the flow cell. Water only touches the pump's tubing, and the flow is slow enough not to disturb the animals. A white LED panel underneath turns each Daphnia into a sharp dark silhouette.
 2. **Measure.** A USB camera feeds the UNO Q's Linux side. Computer vision finds every animal by how much darker it is than the empty cell (so an animal that *stops moving* is still counted), follows each one from frame to frame, and every 10 s works out the median swimming speed, the share of animals that are active, and where they are in the cell.

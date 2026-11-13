@@ -41,7 +41,7 @@ jobs:
           pip install opencv-python-headless numpy matplotlib pytest pyflakes manifold3d trimesh python-docx openpyxl
 
       - name: Lint
-        run: python -m pyflakes app/python vision scripts hardware/flow-cell hardware/wiring hardware/enclosure
+        run: python -m pyflakes app/python vision scripts hardware/flow-cell hardware/wiring hardware/enclosure docs/images
 
       - name: Tests
         run: python -m pytest vision/tests -q
