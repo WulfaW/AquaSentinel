@@ -49,6 +49,25 @@ Still needed from the lab (`[TODO]` in the drafts):
 - [ ] Team photo
 - [ ] Results: baseline, dose-response, OECD 202 comparison, fail-safe tests, animal survival
 
+## Building the submission files
+
+One command builds every file both platforms ask for, named as the participant guide (step 9) requires:
+
+```bash
+python scripts/build_submission.py --team "Takım Adı" --members "Ad Soyad, Ad Soyad, Ad Soyad" --media PATH --hub-url https://projecthub.arduino.cc/...
+```
+
+- **`--media`**: a folder with `kapak.*` (cover), `proje.*` (finished device), `video.*`, and any other photos. The other photos become `_foto_01.jpg`, `_foto_02.jpg`, … in name order.
+- **`dist/<takim>_proje_dosyalari.zip`** is for the Robotistan e-mail:
+  - generated from the repo: the BOM as a Turkish spreadsheet, `_blog.docx` from the Turkish write-up with its images, the code ZIP (the last commit), the App Lab ZIP, the schematic as PDF and JPG, and the STL models
+  - copied from `--media`: the photos and video
+  - every file name gets the team prefix, lowercase, with no Turkish characters or spaces
+- **`dist/projecthub/`** holds the App Lab ZIP and the downloadable files for Project Hub, versioned (`aquasentinel_app_v1.zip`, …).
+- **`dist/eposta.txt`** is the e-mail subject and text with the team's details filled in.
+- **`dist/EKSIKLER.txt`** lists the media files that are still missing and every `[YAPILACAK]` left in the write-up.
+
+It refuses to ship a ZIP that contains `config.json`, `.env`, device keys or the upload buffer. Over 25 MB, share the ZIP as a Drive link instead of an attachment.
+
 ## Checklist before publishing
 
 - [ ] Team name, members and roles filled in, in both files
@@ -57,6 +76,7 @@ Still needed from the lab (`[TODO]` in the drafts):
 - [ ] Test numbers (Python tests, database checks) still match CI
 - [ ] Flow cell decision made; text, images and BOM match it
 - [ ] Repo public, link added. `scripts/check-secrets.sh` (also run by CI on every PR) must report no keys or secrets in the history
+- [ ] `scripts/build_submission.py` run with the final team name, media and Project Hub link; `dist/EKSIKLER.txt` is empty
 - [ ] App Lab ZIP, schematic (`hardware/wiring/kicad/`: KiCad project + PDF), BOM, STL attached
 - [ ] Robotistan links in the components list wherever Robotistan sells the part
 - [ ] Published by **30 Dec**: engagement points (Respect, views, comments) are ranked against other teams
