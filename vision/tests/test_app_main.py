@@ -42,6 +42,7 @@ class FakeMcu:
         self.heartbeats = 0
         self.heartbeat_times = []
         self.alarms, self.resets, self.failsafes = [], [], []
+        self.pump = None
         self.clock = None
 
     def call(self, name, *args, timeout=10):
@@ -64,6 +65,12 @@ class FakeMcu:
             self.alarms.append(self.clock.t)
             if self.state == 0:
                 self.state = 1
+        elif name == "set_pump":
+            on_ms, period_ms = args
+            ok = period_ms == 0 or 0 < on_ms <= period_ms <= 600000
+            if ok:
+                self.pump = (on_ms, period_ms)
+            return ok
         elif name == "request_reset":  # remote reset; heartbeats are fresh in this test
             self.resets.append(self.clock.t)
             self.state = 0
@@ -105,15 +112,15 @@ class FakeApp:
             pass
 
 
-def run_main(tmp_path, monkeypatch, mcu, supabase, telegram):
+def run_main(tmp_path, monkeypatch, mcu, supabase, telegram, extra=None):
     """Runs main.py on the synthetic video until it ends; returns when all uploads are done."""
-    (tmp_path / "config.json").write_text(json.dumps({
+    (tmp_path / "config.json").write_text(json.dumps({**(extra or {}), **{
         "resolution": list(SIZE), "fps": FPS, "mm_per_px": 0.05, "window_s": 5.0, "learn_windows": 10,
         "supabase_url": supabase.url, "supabase_key": "sb_publishable_test",
         "device_name": "lab-1", "device_key": "secret",
         "telegram_bot_token": "TOKEN", "telegram_chat_id": "-100123", "notify_lang": "en",
         "telegram_api": telegram.url,
-    }))
+    }, **(extra or {})}))
     cv2.imwrite(str(tmp_path / "background.png"), synthetic.background_frame(SIZE))
     monkeypatch.setenv("AQUASENTINEL_DATA", str(tmp_path))
 
@@ -242,3 +249,23 @@ def test_no_animals_visible_closes_the_valve(tmp_path, monkeypatch):
     assert len(mcu.failsafes) == 1 and 60 + 60 <= mcu.failsafes[0] - start <= 60 + 60 + 20
     assert "MONITOR_OK" in types_[lost:]  # animals visible again after 150 s
     assert mcu.state == 2
+
+
+def test_thresholds_and_pump_pulses_from_config(tmp_path, monkeypatch):
+    mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
+    run_main(tmp_path, monkeypatch, mcu, supabase, telegram,
+             extra={"h_warning": 5.0, "h_alarm": 9.5, "pump_on_s": 3, "pump_period_s": 60})
+    assert mcu.pump == (3000, 60000)  # sent to the MCU as milliseconds
+    readings = supabase.readings()
+    assert readings and all(r["h_warning"] == 5.0 and r["h_alarm"] == 9.5 for r in readings)
+    assert len(mcu.alarms) == 1  # the pollutant still raises the alarm with the higher threshold
+
+
+def test_bad_thresholds_stop_the_app(tmp_path, monkeypatch):
+    import pytest
+
+    mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
+    with pytest.raises(SystemExit, match="h_warning < h_alarm"):
+        run_main(tmp_path, monkeypatch, mcu, supabase, telegram, extra={"h_warning": 8, "h_alarm": 7})
+    supabase.close()
+    telegram.close()

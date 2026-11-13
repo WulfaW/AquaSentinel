@@ -48,6 +48,7 @@ The MCU exposes these functions; Python calls them with `Bridge.call(name)`:
 | `heartbeat` | Feeds the watchdog. Must arrive at least every 10 s, or the MCU enters `FAILSAFE`. |
 | `raise_alarm` | `NORMAL` → `ALARM`: valve closes, buzzer on, pump keeps sampling |
 | `request_reset` | Back to `NORMAL`, only if heartbeats are fresh. For the dashboard's reset button. |
+| `set_pump(on_ms, period_ms)` | Pump pulses: on for `on_ms` out of every `period_ms`; `0, 0` = continuous (default). Settings that never run the pump, or run it less than once per 10 min, are refused. Sent with every heartbeat when `pump_on_s` is set. |
 | `get_state` | Returns `0` NORMAL, `1` ALARM, `2` FAILSAFE |
 | `get_temperature` | Latest water temperature from the DS18B20 in °C, or NaN when there's no valid reading. The MCU measures every 5 s without blocking `loop()`. |
 
@@ -127,7 +128,7 @@ Files in the app's `data/` folder on the board (git-ignored):
 
 | File | |
 |---|---|
-| `config.json` | Settings, created with defaults on first start: `resolution`, `fps`, `mm_per_px`, `window_s`, `learn_windows`, `threshold`, `capture_background`, `background_frames`, `q10` and `ref_temp_c` (temperature compensation, see below), `blind_timeout_s` and `no_animals_timeout_s` (fail closed when the animals can't be watched, see above), and the dashboard upload settings `supabase_url`, `supabase_key`, `device_name`, `device_key` ([setup](../dashboard/README.md#one-time-setup)). **Holds the device secret: never commit it.** |
+| `config.json` | Settings, created with defaults on first start: `resolution`, `fps`, `mm_per_px`, `window_s`, `learn_windows`, `threshold`, `capture_background`, `background_frames`, `h_warning` and `h_alarm` (detector thresholds, default 4 and 7; set them from `vision/baseline_report.py`), `pump_on_s` and `pump_period_s` (pump pulses, e.g. 3 s every 60 s; `null` = continuous), `q10` and `ref_temp_c` (temperature compensation, see below), `blind_timeout_s` and `no_animals_timeout_s` (fail closed when the animals can't be watched, see above), and the dashboard upload settings `supabase_url`, `supabase_key`, `device_name`, `device_key` ([setup](../dashboard/README.md#one-time-setup)). **Holds the device secret: never commit it.** |
 | `outbox.db` | Readings and events waiting to be uploaded (only grows while the dashboard is unreachable) |
 | `snapshot.jpg` | Latest annotated camera image (every `snapshot_period_s`, default 30 s; `0` turns it off). Also sent to the dashboard. Handy for checking the camera over SSH. |
 | `background.png` | Empty-cell reference image. Captured from the camera on first start, or whenever `capture_background` is `true`. **The cell must be empty then.** |

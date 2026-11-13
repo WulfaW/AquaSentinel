@@ -16,6 +16,7 @@ namespace aquasentinel {
 const uint32_t HEARTBEAT_TIMEOUT_MS = 10000;  // Linux sends one every ~2 s
 const uint32_t BUZZER_PULSE_MS = 500;         // FAILSAFE beep period
 const uint32_t DEBOUNCE_MS = 50;
+const uint32_t PUMP_PERIOD_MAX_MS = 600000;  // pump pulses: at most one per 10 min
 
 enum State { NORMAL = 0, ALARM = 1, FAILSAFE = 2 };
 
@@ -51,8 +52,21 @@ class Safety {
     if (state_ != FAILSAFE && !heartbeatFresh(now)) state_ = FAILSAFE;
   }
 
+  // Pump in pulses: on for on_ms out of every period_ms (the full pump flow would wash the
+  // animals through the cell). period_ms 0 means continuous, the default. Settings that would
+  // never run the pump, or run it less than once per 10 min, are refused.
+  bool setPump(uint32_t on_ms, uint32_t period_ms) {
+    if (period_ms > PUMP_PERIOD_MAX_MS || (period_ms && (on_ms == 0 || on_ms > period_ms))) return false;
+    pumpOnMs_ = on_ms;
+    pumpPeriodMs_ = period_ms;
+    return true;
+  }
+
   bool valveOpen() const { return state_ == NORMAL; }
-  bool pumpOn() const { return state_ != FAILSAFE; }  // in ALARM the animals keep getting water
+  bool pumpOn(uint32_t now) const {  // in ALARM the animals keep getting water
+    if (state_ == FAILSAFE) return false;
+    return pumpPeriodMs_ == 0 || now % pumpPeriodMs_ < pumpOnMs_;
+  }
   bool buzzerOn(uint32_t now) const {
     if (state_ == ALARM) return true;
     if (state_ == FAILSAFE) return (now / BUZZER_PULSE_MS) % 2;
@@ -64,6 +78,8 @@ class Safety {
   State state_ = FAILSAFE;
   uint32_t lastHeartbeat_ = 0;
   bool heartbeatSeen_ = false;
+  uint32_t pumpOnMs_ = 0;
+  uint32_t pumpPeriodMs_ = 0;  // 0: continuous
 };
 
 // Reset button with debounce. Never blocks: a stuck button must not stall the watchdog.

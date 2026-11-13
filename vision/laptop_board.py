@@ -109,6 +109,8 @@ class FakeMcu:
             elif name == "raise_alarm":
                 if self.state == 0:
                     self._set(1, "alarm from the detector")
+            elif name == "set_pump":
+                return True  # no pump on a laptop
             elif name == "request_reset":
                 if self.fresh():
                     self._set(0, "reset from the dashboard")

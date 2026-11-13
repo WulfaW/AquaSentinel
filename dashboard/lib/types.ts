@@ -22,6 +22,8 @@ export interface Reading {
   temp_c: number | null;
   speed_baseline: number | null; // detector's learned normal speed, null while learning
   speed_sigma: number | null;
+  h_warning?: number | null; // detector thresholds in use (config.json on the board); older rows: null
+  h_alarm?: number | null;
   state: DetectorState;
   score: number | null;
   reason: string | null;
@@ -48,9 +50,27 @@ export const RANGES = {
 } as const;
 export type RangeKey = keyof typeof RANGES;
 
-// Must match AnomalyConfig in app/python/aquasentinel/anomaly.py.
+// Defaults of AnomalyConfig in app/python/aquasentinel/anomaly.py, for readings that don't
+// carry the thresholds the board used (older rows, demo data).
 export const WARNING_SCORE = 4;
 export const ALARM_SCORE = 7;
 // The score keeps growing during an alarm; beyond this it's shown as "15+" so the
-// thresholds stay readable on the chart.
+// thresholds stay readable on the chart. Raised when the alarm threshold is higher.
 export const SCORE_DISPLAY_MAX = 15;
+
+export interface Thresholds {
+  warning: number;
+  alarm: number;
+  displayMax: number;
+}
+
+/** The thresholds the board used for the latest reading that reports them. */
+export function thresholdsOf(readings: (Reading | null)[]): Thresholds {
+  for (let i = readings.length - 1; i >= 0; i--) {
+    const r = readings[i];
+    if (r && r.h_warning != null && r.h_alarm != null) {
+      return { warning: r.h_warning, alarm: r.h_alarm, displayMax: Math.max(SCORE_DISPLAY_MAX, Math.ceil(r.h_alarm * 2)) };
+    }
+  }
+  return { warning: WARNING_SCORE, alarm: ALARM_SCORE, displayMax: SCORE_DISPLAY_MAX };
+}

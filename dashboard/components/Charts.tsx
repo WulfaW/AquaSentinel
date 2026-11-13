@@ -17,7 +17,7 @@ import {
 
 import { useLang } from "@/lib/i18n";
 import type { Reading } from "@/lib/types";
-import { ALARM_SCORE, SCORE_DISPLAY_MAX, WARNING_SCORE } from "@/lib/types";
+import { thresholdsOf } from "@/lib/types";
 
 const MAX_POINTS = 1500;
 const BAND_SIGMAS = 2; // the shaded normal range is baseline ± 2 standard deviations
@@ -37,7 +37,7 @@ interface Point {
 type NumKey = Exclude<keyof Point, "t" | "band">;
 const NUM_KEYS: NumKey[] = ["speed", "base", "active", "score", "temp", "tracked", "visible"];
 
-function toPoint(r: Reading): Point {
+function toPoint(r: Reading, scoreMax: number): Point {
   const hasBase = r.speed_baseline !== null && r.speed_sigma !== null;
   return {
     t: Date.parse(r.ts),
@@ -47,7 +47,7 @@ function toPoint(r: Reading): Point {
       ? [Math.max(0, r.speed_baseline! - BAND_SIGMAS * r.speed_sigma!), r.speed_baseline! + BAND_SIGMAS * r.speed_sigma!]
       : null,
     active: r.active_fraction === null ? null : r.active_fraction * 100,
-    score: r.score === null ? null : Math.min(r.score, SCORE_DISPLAY_MAX),
+    score: r.score === null ? null : Math.min(r.score, scoreMax),
     temp: r.temp_c,
     tracked: r.n_tracks,
     visible: r.n_detected,
@@ -60,8 +60,8 @@ function mean(values: (number | null)[]): number | null {
 }
 
 /** Average into at most MAX_POINTS buckets so long ranges stay fast to draw. */
-function downsample(readings: Reading[]): Point[] {
-  const points = readings.map(toPoint);
+function downsample(readings: Reading[], scoreMax: number): Point[] {
+  const points = readings.map((r) => toPoint(r, scoreMax));
   if (points.length <= MAX_POINTS) return points;
   const size = Math.ceil(points.length / MAX_POINTS);
   const out: Point[] = [];
@@ -200,7 +200,8 @@ function Chart({
 }
 
 export function Charts({ readings }: { readings: Reading[] }) {
-  const data = useMemo(() => downsample(readings), [readings]);
+  const limits = useMemo(() => thresholdsOf(readings), [readings]);
+  const data = useMemo(() => downsample(readings, limits.displayMax), [readings, limits.displayMax]);
   const shading = useMemo(() => stateBands(readings), [readings]);
   const hasTemp = useMemo(() => readings.some((r) => r.temp_c !== null), [readings]);
   const unit = readings[readings.length - 1]?.unit ?? "mm";
@@ -229,13 +230,13 @@ export function Charts({ readings }: { readings: Reading[] }) {
         {...common}
       />
       <Chart
-        title={t.charts.score(SCORE_DISPLAY_MAX)}
+        title={t.charts.score(limits.displayMax)}
         unit=""
         series={[{ key: "score", name: t.facts.score, colour: "var(--series-3)" }]}
-        domain={[0, SCORE_DISPLAY_MAX]}
+        domain={[0, limits.displayMax]}
         thresholds={[
-          { value: WARNING_SCORE, label: t.charts.warning, colour: "var(--warning)" },
-          { value: ALARM_SCORE, label: t.charts.alarm, colour: "var(--alarm)" },
+          { value: limits.warning, label: t.charts.warning, colour: "var(--warning)" },
+          { value: limits.alarm, label: t.charts.alarm, colour: "var(--alarm)" },
         ]}
         {...common}
       />
@@ -267,7 +268,7 @@ export function Charts({ readings }: { readings: Reading[] }) {
 export function downloadCsv(readings: Reading[], filename: string) {
   const columns: (keyof Reading)[] = [
     "ts", "state", "score", "reason", "speed", "unit", "speed_baseline", "speed_sigma", "active_fraction",
-    "n_tracks", "n_detected", "mean_y", "temp_c", "fps", "window_s", "mcu_state",
+    "n_tracks", "n_detected", "mean_y", "temp_c", "fps", "window_s", "mcu_state", "h_warning", "h_alarm",
   ];
   const cell = (v: unknown) => {
     if (v === null || v === undefined) return "";
