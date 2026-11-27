@@ -59,6 +59,7 @@ DEFAULTS = {
     "max_area_px": 5000,
     "polarity": "dark",  # "light" if the animals are lighter than the background (front light, no backlight)
     "roi": None,  # [x0, y0, x1, y1] as fractions of the frame: leave out tank rims and the like
+    "active_threshold": None,  # speed (mm/s, or px/s uncalibrated) above which an animal counts as active; null = 1 mm/s or 20 px/s
     # Detector thresholds on the evidence score (CUSUM). Set them from vision/baseline_report.py
     # after the clean-water run; the dashboard draws whatever the board uses.
     "h_warning": 4.0,
@@ -156,7 +157,7 @@ class Monitor:
         self.pipeline = Pipeline(background, PipelineConfig(
             mm_per_px=config["mm_per_px"], window_s=config["window_s"], threshold=config["threshold"],
             min_area_px=config["min_area_px"], max_area_px=config["max_area_px"],
-            polarity=config["polarity"], roi=config["roi"]))
+            polarity=config["polarity"], roi=config["roi"], active_threshold=config["active_threshold"]))
         if not 0 < config["h_warning"] < config["h_alarm"]:
             raise SystemExit(f"config.json: need 0 < h_warning < h_alarm, got {config['h_warning']} and {config['h_alarm']}")
         self.detector = AnomalyDetector(AnomalyConfig(

@@ -63,6 +63,8 @@ The detector assumes dark animals on a bright backlight. With a light from the s
 "resolution": [960, 540], "polarity": "light", "threshold": 12, "min_area_px": 11, "max_area_px": 1350, "roi": [0, 0.36, 1, 1]
 ```
 
+With a provisional `mm_per_px` the default 1 mm/s makes every animal "active" (the metric saturates at 100 %): set `active_threshold` to about two thirds of the median speed from `metrics.csv`. Top light on a phone video: `threshold` 10 works, and DroidCam's auto exposure moves the picture's brightness a lot, so lock exposure in the phone app.
+
 Re-tune with `vision/replay.py video.avi --width 960 --light --roi 0,0.36,1,1 --threshold 12 --min-area 11 --max-area 1350`. The phone app must serve one client only (DroidCam answers "Busy" otherwise): close browser tabs that show the stream.
 
 ## Temperature compensation
