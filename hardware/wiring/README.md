@@ -32,9 +32,9 @@ Avoid **D0/D1** (UART). The MCU's GPIOs are 3.3 V logic, 20 mA per pin max.
 | 2 | DC jack + | Module #1 power + **and** module #2 power + | ≥ 0.5 mm² (≈ 20 AWG) |
 | 3 | DC jack − | UNO Q GND, module #1 power −, module #2 power − | ≥ 0.5 mm² |
 | 4 | Module #1 load + / load − | Valve coil (either way round) | ≥ 0.5 mm² |
-| 5 | Module #1 load + / load − | 1N5819: **stripe (cathode) to load +**, other end to load − | |
+| 5 | Module #1 load + / load − | 1N4007 (or 1N5819): **stripe (cathode) to load +**, other end to load − | |
 | 6 | Module #2 load + / load − | Pump motor (+ to load +, sets the flow direction) | ≥ 0.5 mm² |
-| 7 | Module #2 load + / load − | 1N5819: **stripe to load +** | |
+| 7 | Module #2 load + / load − | 1N4007 (or 1N5819): **stripe to load +** | |
 | 8 | UNO Q D5 | Module #1 signal input; 10 kΩ from D5 to GND | |
 | 9 | UNO Q D6 | Module #2 signal input; 10 kΩ from D6 to GND | |
 | 10 | UNO Q GND | Module #1 and #2 signal GND | |
@@ -46,6 +46,7 @@ Avoid **D0/D1** (UART). The MCU's GPIOs are 3.3 V logic, 20 mA per pin max.
 | 16 | UNO Q 3.3V | DS18B20 VDD (red) | |
 | 17 | UNO Q D2 | DS18B20 DQ (yellow); 4.7 kΩ between DQ and 3.3V | |
 | 18 | UNO Q GND | DS18B20 GND (black) | |
+| 19 | DC jack + / DC jack − | 1000 µF 25 V capacitor: **long leg (+) to jack +, striped side (−) to jack −**, right at the modules' power terminals | ≥ 0.5 mm² |
 
 Terminal names differ between D4184 boards (e.g. `DC+ DC−` / `VIN+ VIN−` for power, `OUT+ OUT−` for the load, `PWM`/`TRIG` and `GND` for the signal). On these modules the load + terminal is tied to the supply +, and load − is the switched side.
 
@@ -55,6 +56,7 @@ Terminal names differ between D4184 boards (e.g. `DC+ DC−` / `VIN+ VIN−` for
 - **Flyback diodes.** The valve coil and pump motor produce a voltage spike when switched off. The diode across each load clamps it; reversed, it would short the supply when the MOSFET turns on.
 - **Buzzer via transistor.** The TMB12A05 needs 4–8 V and up to 30 mA, more than a 3.3 V GPIO can supply. The NPN switches it from the 5 V rail; with a 1 kΩ base resistor, base current is about 2.6 mA.
 - **DS18B20 on the UNO Q is a known risk.** Early 2026 reports on the [Arduino forum](https://forum.arduino.cc/t/ds18b20-onewire-not-detected-on-arduino-uno-q-zephyr-timing-gpio-rpc-issue/1422785) describe the sensor not being detected because of a microsecond-timing problem in the Zephyr core. Later posts report it working after updates. Compiling confirms part of the cause: OneWire 2.3.8 has no fast pin access for this board and warns that it falls back to the standard `digitalRead`/`digitalWrite` calls, with "operation not guaranteed". The [test app](test-app/) checks the sensor first. Fallback: a waterproof 10 kΩ NTC thermistor on an analog pin (no timing requirements).
+- **Supply dip.** A DC pump draws a short surge when it starts, which can pull the 12 V rail down far enough to reset the UNO Q. The 1000 µF capacitor across the rail (row 19) smooths it; ramp the pump's PWM up instead of switching it on at full speed.
 - **12 V wiring stays off the breadboard.** Pump and valve currents go through the screw terminals and heavier wire; the breadboard carries only 3.3 V and 5 V signals.
 
 ## Component test
