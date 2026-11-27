@@ -34,6 +34,7 @@ It stops the app, replaces its code in `~/ArduinoApps/aquasentinel`, writes `dat
 |---|---|
 | `--dry-run` | Show every step and the settings (secrets masked) without changing anything |
 | `--test-app` | Install the component test app (`hardware/wiring/test-app`, issue #11) instead |
+| `--camera-url URL` | Write `camera_source` to the board's settings, e.g. a phone's IP-camera stream (`usb` = back to the USB camera). No password in the URL: it is stored in `config.json` and shown by `--dry-run` |
 | `--logs` | Follow the running app's log |
 | `--host`, `--user` | Board address (default `aquasentinel`, user `arduino`) |
 
@@ -128,7 +129,7 @@ Files in the app's `data/` folder on the board (git-ignored):
 
 | File | |
 |---|---|
-| `config.json` | Settings, created with defaults on first start: `resolution`, `fps`, `mm_per_px`, `window_s`, `learn_windows`, `threshold`, `capture_background`, `background_frames`, `h_warning` and `h_alarm` (detector thresholds, default 4 and 7; set them from `vision/baseline_report.py`), `pump_on_s` and `pump_period_s` (pump pulses, e.g. 3 s every 60 s; `null` = continuous), `q10` and `ref_temp_c` (temperature compensation, see below), `blind_timeout_s` and `no_animals_timeout_s` (fail closed when the animals can't be watched, see above), and the dashboard upload settings `supabase_url`, `supabase_key`, `device_name`, `device_key` ([setup](../dashboard/README.md#one-time-setup)). **Holds the device secret: never commit it.** |
+| `config.json` | Settings, created with defaults on first start: `resolution`, `fps`, `camera_source` (`null` = the USB camera; a stream URL such as a phone's `http://192.168.x.x:8080/video` is passed to App Lab's `Camera`; the environment variable `AQUASENTINEL_CAMERA` overrides it), `mm_per_px`, `window_s`, `learn_windows`, `threshold`, `capture_background`, `background_frames`, `h_warning` and `h_alarm` (detector thresholds, default 4 and 7; set them from `vision/baseline_report.py`), `pump_on_s` and `pump_period_s` (pump pulses, e.g. 3 s every 60 s; `null` = continuous), `q10` and `ref_temp_c` (temperature compensation, see below), `blind_timeout_s` and `no_animals_timeout_s` (fail closed when the animals can't be watched, see above), and the dashboard upload settings `supabase_url`, `supabase_key`, `device_name`, `device_key` ([setup](../dashboard/README.md#one-time-setup)). **Holds the device secret: never commit it.** |
 | `outbox.db` | Readings and events waiting to be uploaded (only grows while the dashboard is unreachable) |
 | `snapshot.jpg` | Latest annotated camera image (every `snapshot_period_s`, default 30 s; `0` turns it off). Also sent to the dashboard. Handy for checking the camera over SSH. |
 | `background.png` | Empty-cell reference image. Captured from the camera on first start, or whenever `capture_background` is `true`. **The cell must be empty then.** |

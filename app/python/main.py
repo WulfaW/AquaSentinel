@@ -35,6 +35,9 @@ SNAPSHOT_PATH = DATA / "snapshot.jpg"
 DEFAULTS = {
     "resolution": [640, 480],
     "fps": 30,
+    # null = the first USB camera. A stream URL (http/https/rtsp, e.g. a phone's IP-camera app
+    # "http://192.168.x.x:8080/video") is passed to App Lab's Camera. AQUASENTINEL_CAMERA overrides it.
+    "camera_source": None,
     "mm_per_px": None,  # measure with vision/calibrate.py at this resolution
     "window_s": 10.0,
     "learn_windows": 30,
@@ -128,7 +131,8 @@ class Monitor:
     def __init__(self):
         config = load_config()
         width, height = config["resolution"]
-        self.camera = Camera(resolution=(width, height), fps=config["fps"])
+        source = os.environ.get("AQUASENTINEL_CAMERA") or config["camera_source"]
+        self.camera = Camera(resolution=(width, height), fps=config["fps"], **({"source": source} if source else {}))
         self.camera.start()
         background = load_background(self.camera, config)
         self.pipeline = Pipeline(background, PipelineConfig(

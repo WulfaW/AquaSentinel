@@ -1,12 +1,15 @@
 """Live webcam window with the AquaSentinel tracker drawn on top.
 
     python vision/live_webcam.py --camera 2
+    python vision/live_webcam.py --camera http://192.168.x.x:8080/video      # a phone's IP-camera app
 
-First a plain preview (aim, focus, light). With the dish EMPTY press b to take the background,
-then add the animals. b again retakes it, q quits.
+--camera is a webcam index or a stream URL (http, https, rtsp); AQUASENTINEL_CAMERA sets the
+default. First a plain preview (aim, focus, light). With the dish EMPTY press b to take the
+background, then add the animals. b again retakes it, q quits.
 """
 
 import argparse
+import os
 import sys
 import time
 
@@ -19,9 +22,26 @@ from aquasentinel import AnomalyConfig, AnomalyDetector, Pipeline, PipelineConfi
 BACKGROUND_FRAMES = 30
 
 
+def camera_source(text):
+    """A webcam index as an int, anything else (a stream URL) unchanged."""
+    return int(text) if text.isdigit() else text
+
+
+def open_camera(source, width, height):
+    if isinstance(source, int):
+        cap = cv2.VideoCapture(source, cv2.CAP_DSHOW)
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+    else:  # the phone sends its own resolution
+        cap = cv2.VideoCapture(source, cv2.CAP_FFMPEG)
+        cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)  # keep the delay small
+    return cap
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--camera", type=int, default=0)
+    p.add_argument("--camera", type=camera_source, default=camera_source(os.environ.get("AQUASENTINEL_CAMERA", "0")),
+                   help="webcam index or stream URL (default 0, or AQUASENTINEL_CAMERA)")
     p.add_argument("--width", type=int, default=1280)
     p.add_argument("--height", type=int, default=720)
     p.add_argument("--mm-per-px", type=float, help="see calibrate.py; speeds are in px/s without it")
@@ -29,9 +49,7 @@ def main():
     p.add_argument("--min-area", type=int, default=15, help="smallest animal, px")
     args = p.parse_args()
 
-    cap = cv2.VideoCapture(args.camera, cv2.CAP_DSHOW)
-    cap.set(cv2.CAP_PROP_FRAME_WIDTH, args.width)
-    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, args.height)
+    cap = open_camera(args.camera, args.width, args.height)
     if not cap.isOpened():
         sys.exit(f"cannot open camera {args.camera}")
 

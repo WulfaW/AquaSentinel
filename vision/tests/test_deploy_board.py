@@ -62,6 +62,16 @@ def test_deploy_order_and_board_settings_kept(laptop):
     assert written == config
 
 
+def test_camera_url_is_written_and_usb_resets_it(laptop):
+    home, env = laptop
+    url = "http://192.168.0.50:8080/video"
+    config = deploy_board.deploy(FakeBoard(), "main", "lab-1", home, env, camera_source=url)
+    assert config["camera_source"] == url
+    assert "camera_source" not in deploy_board.deploy(FakeBoard(), "main", "lab-1", home, env)  # not touched
+    config = deploy_board.deploy(FakeBoard({"camera_source": url}), "main", "lab-1", home, env, camera_source="usb")
+    assert config["camera_source"] is None
+
+
 def test_secrets_never_in_a_command_line(laptop):
     home, env = laptop
     (home / "telegram.json").write_text(json.dumps({"bot_token": TOKEN, "chat_id": -100123}))

@@ -125,7 +125,7 @@ class Board:
         return "" if stream else result.stdout.decode("utf-8", errors="replace")
 
 
-def deploy(board, app="main", device="lab-1", home=HOME, env_local=ENV_LOCAL, start=True):
+def deploy(board, app="main", device="lab-1", home=HOME, env_local=ENV_LOCAL, start=True, camera_source=None):
     src, folder, needs_settings = APPS[app]
     path = f'"$HOME/ArduinoApps/{folder}"'
     say(f"{src.relative_to(ROOT)} -> ~/ArduinoApps/{folder} on {board.target}")
@@ -135,6 +135,8 @@ def deploy(board, app="main", device="lab-1", home=HOME, env_local=ENV_LOCAL, st
         raw = board.run(f"cat {path}/data/config.json 2>/dev/null || true")
         existing = json.loads(raw) if raw.strip() else {}
         config = board_config(existing, device, home, env_local)
+        if camera_source:  # "usb" goes back to the USB camera
+            config["camera_source"] = None if camera_source == "usb" else camera_source
         kept = sorted(set(existing) - {"supabase_url", "supabase_key", "device_name", "device_key",
                                        "telegram_bot_token", "telegram_chat_id"})
         say(f"settings: {len(existing)} on the board ({', '.join(kept) or 'none'} kept), "
@@ -160,6 +162,9 @@ def main(argv=None):
     p.add_argument("--user", default="arduino", help="user on the board (default arduino)")
     p.add_argument("--device", default="lab-1", help="device name registered in Supabase (default lab-1)")
     p.add_argument("--test-app", action="store_true", help="install the component test app instead (#11)")
+    p.add_argument("--camera-url", metavar="URL",
+                   help="camera stream for the board, e.g. http://192.168.x.x:8080/video from a phone's IP-camera "
+                        "app (no password in the URL; 'usb' = back to the USB camera)")
     p.add_argument("--no-start", action="store_true", help="copy and configure, but don't start")
     p.add_argument("--logs", action="store_true", help="follow the app's log instead of deploying")
     p.add_argument("--dry-run", action="store_true", help="show the steps; change nothing on the board")
@@ -172,7 +177,7 @@ def main(argv=None):
         folder = APPS[app][1]
         board.run(f'arduino-app-cli app logs "$HOME/ArduinoApps/{folder}" --all', check=False, stream=True)
         return
-    config = deploy(board, app, args.device, start=not args.no_start)
+    config = deploy(board, app, args.device, start=not args.no_start, camera_source=args.camera_url)
     if config is not None and (args.show_settings or args.dry_run):
         print(json.dumps(masked(config), indent=2))
 

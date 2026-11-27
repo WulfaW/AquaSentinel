@@ -10,6 +10,7 @@ The pipeline itself lives in [`app/python/aquasentinel/`](../app/python/aquasent
 | `calibrate.py` | Click two points on the ruler in the frame → `--mm-per-px` value |
 | `synthetic.py` | Generate test videos with known speeds, still animals and an optional simulated pollutant |
 | `baseline_report.py` | Analyse clean-water baseline runs (`metrics.csv`) and suggest detector thresholds |
+| `live_webcam.py` | Live window with the tracker drawn on top; `--camera` is a webcam index or a stream URL (a phone's IP-camera app) |
 | `laptop_board.py` | Run the **whole board app** on this laptop, with stand-ins for the microcontroller and camera, live to the dashboard and Telegram |
 | `tests/` | Checks against synthetic ground truth (`pytest vision/tests`) |
 

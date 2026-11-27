@@ -81,8 +81,11 @@ class FakeCamera:
     blank = None  # (from_s, to_s): no image at all, like an unplugged camera
     empty = None  # (from_s, to_s): images of the cell without any animals (e.g. light or cell problem)
 
-    def __init__(self, resolution, fps):
+    source = None  # what main.py passed as the camera source
+
+    def __init__(self, resolution, fps, source=None):
         assert tuple(resolution) == SIZE
+        FakeCamera.source = source
         self.frames = synthetic.render(n_moving=10, n_still=0, speed_px_s=40.0, fps=FPS, seconds=210, size=SIZE,
                                        speed_jitter=0.2, toxic_at_s=TOXIC_AT, toxic_ramp_s=40.0, seed=7)
         self.t = 0.0
@@ -192,6 +195,19 @@ def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
     alarm = [c for c in telegram.calls if "TOXICITY ALARM" in c[1]]
     assert len(alarm) == 1 and alarm[0][0] == "sendPhoto" and jpeg_magic in alarm[0][2]
     assert not any("Fail-safe" in text for _, text, _ in telegram.calls)
+
+
+def test_camera_source_comes_from_the_environment_or_the_settings(tmp_path, monkeypatch):
+    run_main(tmp_path, monkeypatch, FakeMcu(), FakeSupabase(), FakeTelegram())
+    assert FakeCamera.source is None  # default: App Lab picks the USB camera
+
+    config = {"camera_source": "http://192.168.0.50:8080/video"}
+    run_main(tmp_path, monkeypatch, FakeMcu(), FakeSupabase(), FakeTelegram(), extra=config)
+    assert FakeCamera.source == "http://192.168.0.50:8080/video"
+
+    monkeypatch.setenv("AQUASENTINEL_CAMERA", "rtsp://phone/stream")
+    run_main(tmp_path, monkeypatch, FakeMcu(), FakeSupabase(), FakeTelegram(), extra=config)
+    assert FakeCamera.source == "rtsp://phone/stream"  # the environment wins
 
 
 def test_dashboard_reset_reopens_the_valve(tmp_path, monkeypatch):
