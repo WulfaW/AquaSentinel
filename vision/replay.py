@@ -105,6 +105,9 @@ def main(argv=None):
     p.add_argument("--threshold", type=int, default=40, help="darkness threshold, grey levels (default 40)")
     p.add_argument("--min-area", type=int, default=15, help="smallest animal, px (default 15)")
     p.add_argument("--max-area", type=int, default=5000, help="largest animal, px (default 5000)")
+    p.add_argument("--light", action="store_true", help="animals are lighter than the background (front light)")
+    p.add_argument("--roi", type=lambda s: tuple(float(v) for v in s.split(",")), metavar="X0,Y0,X1,Y1",
+                   help="only look inside this box, as fractions of the frame (e.g. 0,0.3,1,1)")
     p.add_argument("--max-speed", type=float, default=40.0,
                    help="fastest plausible swimming, mm/s, used to link tracks (default 40)")
     p.add_argument("--active-threshold", type=float,
@@ -143,6 +146,8 @@ def main(argv=None):
         mm_per_px=args.mm_per_px * orig_w / width if args.mm_per_px else None,
         window_s=args.window,
         threshold=args.threshold,
+        polarity="light" if args.light else "dark",
+        roi=args.roi,
         min_area_px=args.min_area,
         max_area_px=args.max_area,
         max_speed_mm_s=args.max_speed,

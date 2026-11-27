@@ -204,7 +204,7 @@ def test_camera_source_comes_from_the_environment_or_the_settings(tmp_path, monk
     assert FakeCamera.source is None  # default: App Lab picks the USB camera
 
     # An http(s) URL goes to the plain OpenCV stream camera: App Lab's IPCamera HEAD-checks it first.
-    monkeypatch.setattr(streamcam, "StreamCamera", lambda url: FakeCamera(SIZE, FPS, source="stream:" + url))
+    monkeypatch.setattr(streamcam, "StreamCamera", lambda url, width: FakeCamera(SIZE, FPS, source="stream:" + url))
     config = {"camera_source": "http://192.168.0.50:8080/video"}
     run_main(tmp_path, monkeypatch, FakeMcu(), FakeSupabase(), FakeTelegram(), extra=config)
     assert FakeCamera.source == "stream:http://192.168.0.50:8080/video"

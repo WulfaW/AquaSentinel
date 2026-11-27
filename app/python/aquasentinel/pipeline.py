@@ -24,6 +24,8 @@ class PipelineConfig:
     max_speed_px_s: float = 900.0  # same limit when uncalibrated
     active_threshold: float | None = None  # units/s; default 1 mm/s, or 20 px/s uncalibrated
     max_missed: int = 5
+    polarity: str = "dark"  # "light" for animals lighter than the background
+    roi: tuple[float, float, float, float] | None = None  # (x0, y0, x1, y1) fractions of the frame
 
 
 class Pipeline:
@@ -40,7 +42,8 @@ class Pipeline:
             max_speed_px_s = c.max_speed_px_s
             active = 20.0 if c.active_threshold is None else c.active_threshold
 
-        self.detector = Detector(background, DetectorConfig(c.threshold, c.min_area_px, c.max_area_px))
+        self.detector = Detector(background, DetectorConfig(c.threshold, c.min_area_px, c.max_area_px,
+                                                       polarity=c.polarity, roi=c.roi))
         self.tracker = Tracker(max_speed_px_s=max_speed_px_s, max_missed=c.max_missed)
         self.window = MetricsWindow(c.window_s, background.shape[0], units_per_px, active)
         self.detections: list[Detection] = []

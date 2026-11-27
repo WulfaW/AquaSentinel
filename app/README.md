@@ -55,6 +55,16 @@ The MCU exposes these functions; Python calls them with `Bridge.call(name)`:
 
 The MCU boots into `FAILSAFE` and only opens the valve after Linux is alive **and** someone resets it.
 
+## Front-lit setup (phone camera, no backlight)
+
+The detector assumes dark animals on a bright backlight. With a light from the side or front the animals are **lighter** than the water, so set `"polarity": "light"`. `"roi": [x0, y0, x1, y1]` (fractions of the frame) leaves out tank rims and glare, `min_area_px` / `max_area_px` set the animal size at the processing width (`resolution[0]`, stream frames are shrunk to it). Values that tracked ~20–30 animals on a phone video of the first culture (frame 640 px wide, animals of 8 to 250 px², rim above 36 % of the height):
+
+```json
+"polarity": "light", "threshold": 15, "min_area_px": 8, "max_area_px": 600, "roi": [0, 0.36, 1, 1]
+```
+
+Re-tune with `vision/replay.py video.avi --width 640 --light --roi 0,0.36,1,1 --threshold 15 --min-area 8 --max-area 600`. The phone app must serve one client only (DroidCam answers "Busy" otherwise): close browser tabs that show the stream.
+
 ## Temperature compensation
 
 Daphnia swim faster in warmer water. A room warming up by a few degrees can look like the hyperactivity some toxicants cause, and costs alarm margin. With `"q10"` set in `config.json`, the detector rescales every window's speed to `ref_temp_c` (default 20 °C) before comparing it with the baseline:

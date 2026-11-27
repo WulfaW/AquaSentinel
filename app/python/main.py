@@ -54,6 +54,11 @@ DEFAULTS = {
     "q10": None,
     "ref_temp_c": 20.0,
     "threshold": 40,
+    # What counts as an animal: grey levels off the background, and its size in pixels at this resolution.
+    "min_area_px": 15,
+    "max_area_px": 5000,
+    "polarity": "dark",  # "light" if the animals are lighter than the background (front light, no backlight)
+    "roi": None,  # [x0, y0, x1, y1] as fractions of the frame: leave out tank rims and the like
     # Detector thresholds on the evidence score (CUSUM). Set them from vision/baseline_report.py
     # after the clean-water run; the dashboard draws whatever the board uses.
     "h_warning": 4.0,
@@ -143,13 +148,15 @@ class Monitor:
         source = os.environ.get("AQUASENTINEL_CAMERA") or config["camera_source"]
         if source and source.startswith(("http://", "https://")):
             # App Lab's IPCamera HEAD-checks the URL first and DroidCam-style apps answer that with 404.
-            self.camera = StreamCamera(source)
+            self.camera = StreamCamera(source, width)
         else:
             self.camera = Camera(resolution=(width, height), fps=config["fps"], **({"source": source} if source else {}))
         self.camera.start()
         background = load_background(self.camera, config)
         self.pipeline = Pipeline(background, PipelineConfig(
-            mm_per_px=config["mm_per_px"], window_s=config["window_s"], threshold=config["threshold"]))
+            mm_per_px=config["mm_per_px"], window_s=config["window_s"], threshold=config["threshold"],
+            min_area_px=config["min_area_px"], max_area_px=config["max_area_px"],
+            polarity=config["polarity"], roi=config["roi"]))
         if not 0 < config["h_warning"] < config["h_alarm"]:
             raise SystemExit(f"config.json: need 0 < h_warning < h_alarm, got {config['h_warning']} and {config['h_alarm']}")
         self.detector = AnomalyDetector(AnomalyConfig(

@@ -19,6 +19,7 @@ def test_frames_then_an_error_then_a_reconnect(tmp_path):
         writer.write(np.full((48, 64, 3), 128, np.uint8))
     writer.release()
 
+    assert StreamCamera(str(path), width=32).capture().shape == (24, 32, 3)  # shrunk, aspect kept
     camera = StreamCamera(str(path))
     assert [camera.capture().shape for _ in range(3)] == [(48, 64, 3)] * 3
     with pytest.raises(RuntimeError):  # the stream ended

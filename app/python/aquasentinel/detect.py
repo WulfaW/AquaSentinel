@@ -26,6 +26,8 @@ class DetectorConfig:
     min_area_px: int = 15
     max_area_px: int = 5000
     blur_px: int = 3  # median blur kernel (odd); 0 or 1 disables
+    polarity: str = "dark"  # "dark": animals darker than the background (backlight); "light": lighter (front light)
+    roi: tuple[float, float, float, float] | None = None  # (x0, y0, x1, y1) as fractions of the frame; None = all
 
 
 def to_gray(frame: np.ndarray) -> np.ndarray:
@@ -52,6 +54,12 @@ class Detector:
         self.background = bg.astype(np.float32)
         self._bg_level = max(float(np.median(bg)), 1.0)
         self._kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+        self._roi = None
+        if self.config.roi:  # keeps tank rims and other bright edges out of the detection
+            h, w = bg.shape
+            x0, y0, x1, y1 = self.config.roi
+            self._roi = np.zeros((h, w), np.uint8)
+            self._roi[round(y0 * h):round(y1 * h), round(x0 * w):round(x1 * w)] = 255
 
     def _prepare(self, gray: np.ndarray) -> np.ndarray:
         if self.config.blur_px > 1:
@@ -63,9 +71,12 @@ class Detector:
         # Follow global brightness drift so a dimmer backlight doesn't turn the
         # whole frame into "dark animal".
         gain = float(np.median(gray)) / self._bg_level
-        diff = self.background * gain - gray.astype(np.float32)
+        diff = self.background * gain - gray.astype(np.float32)  # positive: darker than the background
+        if self.config.polarity == "light":
+            diff = -diff
         mask = np.where(diff > self.config.threshold, 255, 0).astype(np.uint8)
-        return cv2.morphologyEx(mask, cv2.MORPH_OPEN, self._kernel)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, self._kernel)
+        return mask if self._roi is None else cv2.bitwise_and(mask, self._roi)
 
     def detect(self, frame: np.ndarray) -> list[Detection]:
         contours, _ = cv2.findContours(self.mask(frame), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
