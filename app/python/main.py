@@ -17,8 +17,18 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from arduino.app_peripherals.camera import Camera
 from arduino.app_utils import App, Bridge
+
+try:
+    from arduino.app_peripherals.camera import Camera
+except ImportError:  # the 0.5.0 base image only has USBCamera, no stream URLs
+    from arduino.app_peripherals.usb_camera import USBCamera
+
+    from aquasentinel.streamcam import StreamCamera
+
+    def Camera(resolution, fps, source=None):  # noqa: N802
+        return StreamCamera(source) if source else USBCamera(resolution=resolution, fps=fps)
+
 
 from aquasentinel import AnomalyConfig, AnomalyDetector, Pipeline, PipelineConfig, State, median_background
 from aquasentinel.notify import TelegramNotifier
