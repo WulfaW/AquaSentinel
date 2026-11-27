@@ -198,16 +198,20 @@ def test_main_sends_alarm_once_after_pollutant(tmp_path, monkeypatch):
 
 
 def test_camera_source_comes_from_the_environment_or_the_settings(tmp_path, monkeypatch):
+    import aquasentinel.streamcam as streamcam
+
     run_main(tmp_path, monkeypatch, FakeMcu(), FakeSupabase(), FakeTelegram())
     assert FakeCamera.source is None  # default: App Lab picks the USB camera
 
+    # An http(s) URL goes to the plain OpenCV stream camera: App Lab's IPCamera HEAD-checks it first.
+    monkeypatch.setattr(streamcam, "StreamCamera", lambda url: FakeCamera(SIZE, FPS, source="stream:" + url))
     config = {"camera_source": "http://192.168.0.50:8080/video"}
     run_main(tmp_path, monkeypatch, FakeMcu(), FakeSupabase(), FakeTelegram(), extra=config)
-    assert FakeCamera.source == "http://192.168.0.50:8080/video"
+    assert FakeCamera.source == "stream:http://192.168.0.50:8080/video"
 
-    monkeypatch.setenv("AQUASENTINEL_CAMERA", "rtsp://phone/stream")
+    monkeypatch.setenv("AQUASENTINEL_CAMERA", "rtsp://phone/stream")  # the environment wins, other schemes use App Lab's Camera
     run_main(tmp_path, monkeypatch, FakeMcu(), FakeSupabase(), FakeTelegram(), extra=config)
-    assert FakeCamera.source == "rtsp://phone/stream"  # the environment wins
+    assert FakeCamera.source == "rtsp://phone/stream"
 
 
 def test_dashboard_reset_reopens_the_valve(tmp_path, monkeypatch):

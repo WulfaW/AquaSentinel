@@ -24,8 +24,6 @@ try:
 except ImportError:  # the 0.5.0 base image only has USBCamera, no stream URLs
     from arduino.app_peripherals.usb_camera import USBCamera
 
-    from aquasentinel.streamcam import StreamCamera
-
     def Camera(resolution, fps, source=None):  # noqa: N802
         return StreamCamera(source) if source else USBCamera(resolution=resolution, fps=fps)
 
@@ -33,6 +31,7 @@ except ImportError:  # the 0.5.0 base image only has USBCamera, no stream URLs
 from aquasentinel import AnomalyConfig, AnomalyDetector, Pipeline, PipelineConfig, State, median_background
 from aquasentinel.notify import TelegramNotifier
 from aquasentinel.snapshot import annotate, encode_jpeg
+from aquasentinel.streamcam import StreamCamera
 from aquasentinel.telemetry import Telemetry
 
 DATA = Path(os.environ.get("AQUASENTINEL_DATA", Path(__file__).resolve().parent.parent / "data"))
@@ -142,7 +141,11 @@ class Monitor:
         config = load_config()
         width, height = config["resolution"]
         source = os.environ.get("AQUASENTINEL_CAMERA") or config["camera_source"]
-        self.camera = Camera(resolution=(width, height), fps=config["fps"], **({"source": source} if source else {}))
+        if source and source.startswith(("http://", "https://")):
+            # App Lab's IPCamera HEAD-checks the URL first and DroidCam-style apps answer that with 404.
+            self.camera = StreamCamera(source)
+        else:
+            self.camera = Camera(resolution=(width, height), fps=config["fps"], **({"source": source} if source else {}))
         self.camera.start()
         background = load_background(self.camera, config)
         self.pipeline = Pipeline(background, PipelineConfig(
