@@ -99,6 +99,14 @@ const en = {
     demo: "Simulated image (demo mode)",
     alt: "Latest annotated camera image of the flow cell",
   },
+  liveCam: {
+    title: "Live camera",
+    url: "Stream address (http://…/video)",
+    show: "Show",
+    hint: "A phone or tablet camera app on the same network (DroidCam: http://IP:4747/video). Only one viewer at a time.",
+    blocked: "This page is served over https, so the browser blocks an http stream. Open the dashboard at http://localhost:3000 on the same network, or use an https stream address.",
+    failed: "No picture. Check the address, and that no other viewer (or the board) is using the stream.",
+  },
   eventLabels: {
     START: "App started",
     LEARNING: "Learning baseline",
@@ -268,6 +276,14 @@ const tr: Dict = {
     empty: "Henüz kamera görüntüsü yok.",
     demo: "Simüle görüntü (demo modu)",
     alt: "Akış hücresinin işaretlenmiş son kamera görüntüsü",
+  },
+  liveCam: {
+    title: "Canlı kamera",
+    url: "Akış adresi (http://…/video)",
+    show: "Göster",
+    hint: "Aynı ağdaki bir telefon ya da tablet kamera uygulaması (DroidCam: http://IP:4747/video). Aynı anda tek izleyici.",
+    blocked: "Bu sayfa https ile sunuluyor, tarayıcı http akışını engeller. Panoyu aynı ağda http://localhost:3000 adresinde aç ya da https bir akış adresi kullan.",
+    failed: "Görüntü yok. Adresi ve akışı başka bir izleyicinin (ya da kartın) kullanmadığını kontrol et.",
   },
   eventLabels: {
     START: "Uygulama başladı",

@@ -97,6 +97,9 @@ code { font-size: 13px; }
 .camera figure { margin: 0; }
 .camera img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); background: var(--grid); }
 .camera figcaption { margin-top: 6px; color: var(--muted); font-size: 12px; }
+.livecam form { display: flex; gap: 6px; margin-bottom: 8px; }
+.livecam input { flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--panel); color: var(--text); border-radius: 8px; padding: 5px 8px; font: inherit; font-size: 13px; }
+.livecam .note { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
 .charts { display: flex; flex-direction: column; gap: 6px; }
 .chart { margin: 0; }
 .chart figcaption { font-size: 13px; font-weight: 600; margin-bottom: 2px; }

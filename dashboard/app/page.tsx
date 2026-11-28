@@ -6,6 +6,7 @@ import { Charts, downloadCsv } from "@/components/Charts";
 import { CameraPanel } from "@/components/CameraPanel";
 import { EventLog } from "@/components/EventLog";
 import { HowItWorks } from "@/components/HowItWorks";
+import { LiveCamera } from "@/components/LiveCamera";
 import { Logo } from "@/components/Logo";
 import { ResetControl } from "@/components/ResetControl";
 import { StatusPanel } from "@/components/StatusPanel";
@@ -122,6 +123,7 @@ export default function Dashboard() {
         </section>
         <div className="side">
           <CameraPanel snapshot={snapshot} demo={data.mode === "demo"} now={now} />
+          <LiveCamera />
           <section>
             <h2>{t.events}</h2>
             <EventLog events={data.events} />
