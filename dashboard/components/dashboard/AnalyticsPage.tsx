@@ -30,7 +30,7 @@ export function AnalyticsPage() {
       </section>
       <section className="panel-card analytics-chart-panel">
         <div className="panel-heading"><div><p className="panel-eyebrow">{ui.range} · {ui.ranges[range]}</p><h2>{ui.analyticsTitle}</h2></div><span className="data-count">{data.readings.length.toLocaleString()} {ui.readingRecords}</span></div>
-        {data.status === "loading" ? <div className="loading-panel" role="status">{ui.loading}</div> : <Charts readings={data.readings} />}
+        {data.status === "loading" ? <div className="loading-panel" role="status">{ui.loading}</div> : <Charts readings={data.readings} range={range} />}
       </section>
       <p className="scientific-footnote"><span aria-hidden="true">i</span>{ui.baselineCaveat}</p>
     </>
