@@ -367,33 +367,85 @@
 
 .fluid-panel { margin-top: 13px; }
 .fluid-panel .panel-heading { align-items: center; }
-.fluid-panel .panel-heading h2 { font-size: 12px; }
+.fluid-panel .panel-heading h2 { font-size: 13px; }
 .flow-state { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 9px; white-space: nowrap; }
 .flow-state > span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
 .flow-state.is-flowing { color: var(--aqua); }
-.flow-state.is-flowing > span { background: var(--aqua); }
-.fluid-path { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 5px; padding: 12px 1px; overflow-x: auto; }
-.fluid-node { position: relative; min-width: 112px; flex: 0 0 15%; }
-.fluid-node summary { display: flex; min-height: 76px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 5px; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-soft); list-style: none; cursor: pointer; }
-.fluid-node summary::-webkit-details-marker { display: none; }
-.fluid-node summary:hover, .fluid-node[open] summary { border-color: var(--line-strong); background: var(--panel-raised); }
-.fluid-node-icon { color: var(--aqua); }
-.fluid-node-title { color: var(--secondary); font-size: 8px; line-height: 1.3; }
-.fluid-node-status { color: var(--text); font: 9px/1.2 "Geist Mono", ui-monospace, monospace; }
-.node-closed .fluid-node-status, .node-stopped .fluid-node-status { color: var(--red); }
-.node-open .fluid-node-status, .node-running .fluid-node-status, .node-monitoring .fluid-node-status { color: var(--aqua); }
-.node-unknown .fluid-node-status { color: var(--muted); }
-.fluid-node-details { position: absolute; z-index: 15; top: calc(100% + 6px); left: 0; width: 218px; display: flex; flex-direction: column; gap: 5px; padding: 11px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--panel-raised); box-shadow: var(--shadow); }
-.fluid-node-details strong { color: var(--text); font-size: 10px; }
-.fluid-node-details span, .fluid-node-details small { color: var(--secondary); font-size: 9px; line-height: 1.5; }
-.fluid-node-details small { color: var(--muted); font-family: "Geist Mono", ui-monospace, monospace; }
-.fluid-connector { position: relative; min-width: 14px; height: 1px; flex: 1; background: var(--line-strong); }
-.fluid-connector > span { position: absolute; inset: -1px 0; background: repeating-linear-gradient(90deg, var(--aqua) 0 4px, transparent 4px 8px); opacity: 0.14; }
-.fluid-connector.is-flowing > span { opacity: 0.9; animation: flow-dashes 1.4s linear infinite; }
+.flow-state.is-flowing > span { background: var(--aqua); box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.1); }
+.twin-processor-link { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, auto) minmax(0, 1fr); align-items: center; gap: 14px; padding: 12px 14px 8px; border: 1px solid var(--line); border-radius: 7px 7px 0 0; background: linear-gradient(110deg, var(--panel-soft), var(--panel)); }
+.twin-processor-node { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.twin-processor-node.is-right { align-items: flex-end; text-align: right; }
+.twin-processor-node > span { color: var(--muted); font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; }
+.twin-processor-node > strong { color: var(--secondary); font: 550 10px/1.3 "Geist Mono", ui-monospace, monospace; }
+.twin-processor-bridge { display: flex; align-items: center; gap: 8px; color: var(--aqua); }
+.twin-processor-bridge small { flex: 0 0 auto; color: var(--secondary); font-size: 8px; }
+.twin-bridge-wire { position: relative; height: 1px; flex: 1; background: var(--line-strong); }
+.twin-bridge-wire::after { position: absolute; top: -2px; left: 50%; width: 5px; height: 5px; border: 1px solid var(--aqua); border-radius: 50%; background: var(--panel); content: ""; }
+.twin-controller-mode { display: flex; align-items: center; gap: 6px; margin: 0; padding: 6px 14px 10px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); border-radius: 0 0 7px 7px; color: var(--muted); font: 8px/1.4 "Geist Mono", ui-monospace, monospace; }
+.twin-controller-mode > span { width: 5px; height: 5px; flex: 0 0 auto; border-radius: 50%; background: var(--aqua); }
+.twin-schematic-surface { overflow: hidden; margin-top: 12px; border: 1px solid var(--line); border-radius: 7px; background-color: var(--panel-soft); background-image: radial-gradient(var(--line) 0.65px, transparent 0.65px); background-position: center; background-size: 18px 18px; }
+.twin-schematic { display: block; width: 100%; height: auto; overflow: visible; }
+.twin-schematic-mobile { display: none; }
+.twin-tube-base { fill: none; stroke: var(--line-strong); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.twin-flow-particles { fill: none; stroke: var(--aqua); stroke-width: 3; stroke-dasharray: 0.1 17; stroke-linecap: round; opacity: 0; }
+.twin-flow-particles.is-flowing { opacity: 0.95; animation: twin-particle-flow 1.6s linear infinite; }
+.twin-direction-mark { fill: var(--secondary); opacity: 0.44; }
+.twin-glass { fill: var(--panel); fill-opacity: 0.76; stroke: var(--line-strong); stroke-width: 1.5; }
+.twin-water-fill { fill: rgba(45, 212, 191, 0.12); stroke: none; }
+.twin-waterline { fill: none; stroke: var(--aqua); stroke-width: 1.1; opacity: 0.58; }
+.twin-tank-rim { fill: none; stroke: var(--line-strong); stroke-width: 1.5; stroke-linecap: round; }
+.twin-tank-ticks { fill: none; stroke: var(--muted); stroke-width: 1; opacity: 0.52; }
+.twin-port { fill: none; stroke: var(--line-strong); stroke-width: 5; stroke-linecap: round; }
+.twin-node { outline: none; }
+.twin-node:focus-visible .twin-glass, .twin-node:focus-visible .twin-chamber-glass, .twin-node:focus-visible .twin-pump-housing, .twin-node:focus-visible .twin-valve-housing { stroke: var(--aqua); stroke-width: 2.5; }
+.twin-node-label { fill: var(--secondary); font: 550 11px/1.2 "Geist", sans-serif; }
+.twin-node-state { fill: var(--muted); font: 8px/1.2 "Geist Mono", ui-monospace, monospace; letter-spacing: 0.025em; }
+.twin-node-state.tone-active { fill: var(--aqua); }
+.twin-node-state.tone-safe { fill: var(--amber); }
+.twin-node-state.tone-unknown { fill: var(--muted); }
+.twin-valve-housing { fill: var(--panel); stroke: var(--line-strong); stroke-width: 1.5; }
+.twin-solenoid { fill: var(--panel-raised); stroke: var(--line-strong); stroke-width: 1.2; }
+.twin-solenoid-coil { fill: none; stroke: var(--secondary); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.twin-valve-seat { fill: var(--panel-raised); stroke: var(--secondary); stroke-width: 1; stroke-linejoin: round; }
+.twin-valve-gate { fill: var(--panel-raised); stroke: var(--secondary); stroke-width: 1.5; transform-box: fill-box; transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1), fill 250ms ease, stroke 250ms ease; }
+.twin-valve.is-open .twin-valve-gate { transform: translateY(-12px); fill: var(--aqua); stroke: var(--aqua); }
+.twin-valve.is-closed .twin-valve-gate { transform: translateY(0); fill: var(--amber); stroke: var(--amber); animation: twin-valve-seat 520ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.twin-valve.is-unknown .twin-valve-gate { transform: translateY(-6px); fill: var(--panel); stroke: var(--muted); stroke-dasharray: 2 2; }
+.twin-valve.is-vertical.is-open .twin-valve-gate { transform: translateX(13px); }
+.twin-valve.is-vertical.is-closed .twin-valve-gate { transform: translateX(0); animation-name: twin-valve-seat-vertical; }
+.twin-valve.is-vertical.is-unknown .twin-valve-gate { transform: translateX(7px); }
+.twin-pump-housing { fill: var(--panel); fill-opacity: 0.9; stroke: var(--line-strong); stroke-width: 1.5; }
+.twin-pump-inner { fill: var(--panel-soft); stroke: var(--line); stroke-width: 1; }
+.twin-rotor { transform-box: fill-box; transform-origin: center; }
+.twin-rotor.is-running { animation: twin-rotor-spin 8s linear infinite; }
+.twin-rotor-arm { fill: none; stroke: var(--secondary); stroke-width: 3; stroke-linecap: round; }
+.twin-roller { fill: var(--panel-raised); stroke: var(--aqua); stroke-width: 1.4; }
+.twin-rotor-hub { fill: var(--aqua); stroke: var(--panel); stroke-width: 1.5; }
+.twin-pump-fastener { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; opacity: 0.7; }
+.twin-chamber-water { fill: rgba(45, 212, 191, 0.09); stroke: none; }
+.twin-chamber-glass { fill: var(--panel); fill-opacity: 0.25; stroke: var(--line-strong); stroke-width: 1.5; }
+.twin-chamber-edge { fill: none; stroke: var(--line); stroke-width: 1; }
+.twin-organism-body { fill: rgba(45, 212, 191, 0.24); stroke: var(--aqua); stroke-width: 1.3; }
+.twin-organism-eye { fill: var(--aqua); }
+.twin-organism-detail { fill: none; stroke: var(--aqua); stroke-width: 1.2; stroke-linecap: round; opacity: 0.8; }
+.twin-track-count { fill: var(--secondary); font: 7px/1.2 "Geist Mono", ui-monospace, monospace; letter-spacing: 0.04em; }
+.twin-diagram-index { fill: var(--muted); font: 7px/1 "Geist Mono", ui-monospace, monospace; opacity: 0.62; }
+.twin-schematic-legend { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 18px; padding: 10px 2px 11px; color: var(--muted); font-size: 8px; line-height: 1.55; }
+.twin-schematic-legend > span { display: inline-flex; max-width: 640px; align-items: flex-start; gap: 7px; }
+.twin-legend-organism { width: 7px; height: 7px; flex: 0 0 auto; margin-top: 2px; border: 1px solid var(--aqua); border-radius: 60% 40% 55% 45%; background: rgba(45, 212, 191, 0.2); transform: rotate(-25deg); }
+.twin-legend-flow { width: 12px; height: 2px; flex: 0 0 auto; margin-top: 5px; border-radius: 2px; background: var(--muted); }
+.twin-legend-flow.is-flowing { background: var(--aqua); box-shadow: 0 0 7px rgba(45, 212, 191, 0.4); }
 .fluid-panel-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; padding-top: 10px; border-top: 1px solid var(--line); }
 .fluid-panel-footer p { max-width: 600px; margin: 0; color: var(--muted); font-size: 8px; line-height: 1.55; }
 .fluid-panel-footer time { color: var(--muted); font: 8px/1.4 "Geist Mono", ui-monospace, monospace; }
-@keyframes flow-dashes { to { background-position: 8px 0; } }
+@keyframes twin-particle-flow { to { stroke-dashoffset: -34; } }
+@keyframes twin-rotor-spin { to { transform: rotate(360deg); } }
+@keyframes twin-valve-seat { from { transform: translateY(-12px); } to { transform: translateY(0); } }
+@keyframes twin-valve-seat-vertical { from { transform: translateX(13px); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .twin-flow-particles.is-flowing, .twin-rotor.is-running { animation: none; }
+  .twin-valve-gate { transition: none; animation: none !important; }
+}
 
 .analytics-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); }
 .analytics-summary > div { display: flex; min-width: 0; flex-direction: column; gap: 4px; padding: 12px 14px; }
@@ -557,8 +609,23 @@
   .overview-grid { grid-template-columns: minmax(0, 1fr); }
   .overview-chart-panel, .overview-side-column { grid-column: 1 / -1; }
   .overview-side-column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-  .fluid-path { justify-content: flex-start; }
-  .fluid-node { flex-basis: 132px; }
+  .twin-processor-link { grid-template-columns: minmax(0, 1fr) minmax(104px, auto) minmax(0, 1fr); gap: 8px; padding-inline: 9px; }
+  .twin-processor-node > span { font-size: 7px; }
+  .twin-processor-node > strong { font-size: 9px; }
+  .twin-processor-bridge { gap: 5px; }
+  .twin-processor-bridge small { font-size: 7px; }
+  .twin-controller-mode { padding-inline: 9px; }
+  .twin-schematic-desktop { display: none; }
+  .twin-schematic-mobile { display: block; }
+  .twin-schematic-mobile .twin-node-label { font-size: 12px; }
+  .twin-schematic-mobile .twin-node-state { font-size: 9px; }
+  .twin-schematic-mobile .twin-track-count { font-size: 8px; }
+  .twin-chamber .twin-node-label, .twin-chamber .twin-node-state { paint-order: stroke; stroke: var(--panel-soft); stroke-width: 4px; stroke-linejoin: round; }
+  .twin-valve.is-vertical.is-open .twin-valve-gate { transform: translateX(13px); }
+  .twin-valve.is-vertical.is-closed .twin-valve-gate { transform: translateX(0); }
+  .twin-valve.is-vertical.is-unknown .twin-valve-gate { transform: translateX(7px); }
+  .twin-schematic-legend { flex-direction: column; gap: 5px; }
+  .twin-schematic-legend > span { max-width: none; }
 }
 @media (max-width: 720px) {
   .demo-banner { align-items: stretch; flex-direction: column; }
