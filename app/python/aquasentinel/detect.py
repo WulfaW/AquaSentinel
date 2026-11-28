@@ -26,7 +26,7 @@ class DetectorConfig:
     min_area_px: int = 15
     max_area_px: int = 5000
     blur_px: int = 3  # median blur kernel (odd); 0 or 1 disables
-    polarity: str = "dark"  # "dark": animals darker than the background (backlight); "light": lighter (front light)
+    polarity: str = "dark"  # "dark": animals darker than the background (backlight); "light": lighter (front light); "color": orange/brown animals on a grey/blue tank (needs colour frames)
     roi: tuple[float, float, float, float] | None = None  # (x0, y0, x1, y1) as fractions of the frame; None = all
 
 
@@ -66,7 +66,19 @@ class Detector:
             return cv2.medianBlur(gray, self.config.blur_px)
         return gray
 
+    def _color_mask(self, frame: np.ndarray) -> np.ndarray:
+        # Orange-brown animals: red well above blue, compared with the local average so slow
+        # colour gradients, tank edges and grid lines (all grey/blue) never trigger. No background needed.
+        b, _, r = cv2.split(frame)
+        chroma = r.astype(np.float32) - b.astype(np.float32)
+        diff = chroma - cv2.blur(chroma, (45, 45))  # box filter: much faster than a Gaussian on the board
+        mask = np.where(diff > self.config.threshold, 255, 0).astype(np.uint8)
+        return cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
+
     def mask(self, frame: np.ndarray) -> np.ndarray:
+        if self.config.polarity == "color" and frame.ndim == 3:
+            mask = self._color_mask(frame)
+            return mask if self._roi is None else cv2.bitwise_and(mask, self._roi)
         gray = self._prepare(to_gray(frame))
         # Follow global brightness drift so a dimmer backlight doesn't turn the
         # whole frame into "dark animal".

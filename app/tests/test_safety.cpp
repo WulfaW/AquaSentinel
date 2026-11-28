@@ -69,12 +69,12 @@ TEST(heartbeat_plus_human_reset_opens_the_valve) {
   CHECK(s.valveOpen() && s.pumpOn(0) && !s.buzzerOn(1500));
 }
 
-TEST(silent_linux_closes_the_valve_after_10_s) {
+TEST(silent_linux_closes_the_valve_after_the_timeout) {
   Safety s = running(1000);
   s.tick(1000 + HEARTBEAT_TIMEOUT_MS - 1);
-  CHECK(s.state() == NORMAL);  // 9.999 s: still fine
+  CHECK(s.state() == NORMAL);  // one ms short of the timeout: still fine
   s.tick(1000 + HEARTBEAT_TIMEOUT_MS);
-  CHECK(s.state() == FAILSAFE);  // 10 s: fail-safe
+  CHECK(s.state() == FAILSAFE);  // timeout reached: fail-safe
   CHECK(waterOff(s) && !s.pumpOn(0));
 }
 
@@ -92,7 +92,7 @@ TEST(alarm_closes_the_valve_and_sounds) {
   s.raiseAlarm();
   CHECK(s.state() == ALARM);
   CHECK(waterOff(s));
-  CHECK(s.pumpOn(0));  // animals keep getting water
+  CHECK(!s.pumpOn(0));  // never pump against the closed valve
   CHECK(s.buzzerOn(0) && s.buzzerOn(BUZZER_PULSE_MS));  // continuous
 }
 
@@ -220,11 +220,33 @@ TEST(pump_never_runs_in_failsafe) {
   for (uint32_t t = 0; t < 120000; t += 500) CHECK(!s.pumpOn(t));
 }
 
-TEST(pump_keeps_pulsing_during_an_alarm) {
+TEST(pump_stops_in_an_alarm) {
   Safety s = running(0);
   s.setPump(3000, 60000);
+  CHECK(s.pumpOn(1000));  // mid-pulse, valve open
   s.raiseAlarm();
-  CHECK(s.pumpOn(1000) && !s.pumpOn(30000));
+  CHECK(!s.pumpOn(1000));  // same instant, alarm: stopped at once
+  CHECK(!s.pumpOn(60000 + 1000));  // and no pulse comes later
+  s.heartbeat(5000);
+  CHECK(s.requestReset(5000));
+  CHECK(s.pumpOn(60000 + 1000));  // a human reset brings the pulses back
+}
+
+TEST(pump_quiet_time_counts_from_the_end_of_a_pulse) {
+  Safety s = running(0);
+  s.setPump(3000, 60000);
+  CHECK(s.pumpQuietMs(0) == 0 && s.pumpQuietMs(2999) == 0);  // pumping
+  CHECK(s.pumpQuietMs(3000) == 0);  // just stopped
+  CHECK(s.pumpQuietMs(8000) == 5000);
+  CHECK(s.pumpQuietMs(59999) == 56999);
+  CHECK(s.pumpQuietMs(60000) == 0);  // next pulse
+  s.raiseAlarm();
+  CHECK(s.pumpQuietMs(0) == PUMP_PERIOD_MAX_MS);  // off for good: water is still
+}
+
+TEST(pump_quiet_time_is_zero_when_continuous) {
+  Safety s = running(0);
+  CHECK(s.pumpQuietMs(123456) == 0);
 }
 
 TEST(bad_pump_settings_are_refused) {
@@ -244,7 +266,7 @@ int main() {
   RUN(reset_before_any_heartbeat_is_refused);
   RUN(heartbeats_alone_never_open_the_valve);
   RUN(heartbeat_plus_human_reset_opens_the_valve);
-  RUN(silent_linux_closes_the_valve_after_10_s);
+  RUN(silent_linux_closes_the_valve_after_the_timeout);
   RUN(regular_heartbeats_keep_it_running);
   RUN(alarm_closes_the_valve_and_sounds);
   RUN(alarm_is_latched_while_linux_runs);
@@ -262,7 +284,9 @@ int main() {
   RUN(pump_runs_continuously_by_default);
   RUN(pump_pulses_when_set);
   RUN(pump_never_runs_in_failsafe);
-  RUN(pump_keeps_pulsing_during_an_alarm);
+  RUN(pump_stops_in_an_alarm);
+  RUN(pump_quiet_time_counts_from_the_end_of_a_pulse);
+  RUN(pump_quiet_time_is_zero_when_continuous);
   RUN(bad_pump_settings_are_refused);
   std::printf("\n%d checks, %d failed\n", checks, failures);
   return failures ? 1 : 0;

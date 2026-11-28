@@ -24,7 +24,7 @@ Runs as the Python half of an Arduino App Lab app.
 | Job | Detail |
 |---|---|
 | State machine | `NORMAL`, `ALARM`, `FAILSAFE` (see below) |
-| Watchdog | Expects a heartbeat from Linux every 2 s; more than 10 s without one → `FAILSAFE` |
+| Watchdog | Expects a heartbeat from Linux every 2 s; more than 6 s without one → `FAILSAFE` |
 | Actuators | Peristaltic pump (MOSFET, PWM), solenoid valve (MOSFET), buzzer |
 | Sensors | DS18B20 water temperature, reported to Linux (speed depends strongly on temperature) |
 | Local display | Onboard LED matrix: `OK` steady, warning triangle blinking fast on `ALARM`, `FAIL` blinking slowly on `FAILSAFE` ([pictures](../app/README.md#led-matrix)) |
@@ -61,17 +61,19 @@ flowchart LR
 stateDiagram-v2
     [*] --> FAILSAFE: power on
     NORMAL --> ALARM: Linux reports ALARM
-    NORMAL --> FAILSAFE: no heartbeat for 10 s
+    NORMAL --> FAILSAFE: no heartbeat for 6 s
     ALARM --> NORMAL: manual reset (button or dashboard)
     FAILSAFE --> NORMAL: heartbeats resume + manual reset
-    ALARM --> FAILSAFE: no heartbeat for 10 s
+    ALARM --> FAILSAFE: no heartbeat for 6 s
 ```
 
 | State | Valve | Pump | Buzzer / LED matrix |
 |---|---|---|---|
 | `NORMAL` | open | running | off / "OK" |
-| `ALARM` | **closed** | running (keep sampling) | on / "ALARM" |
+| `ALARM` | **closed** | **stopped** | on / "ALARM" |
 | `FAILSAFE` | **closed** | stopped | pulsing / "FAIL" |
+
+**Plumbing.** The valve goes on the inlet side, between the sample container and the pump. A peristaltic pump is positive-displacement: run against a closed valve it builds pressure (hoses come off, glass unsticks, animals are hurt), so ALARM and FAILSAFE stop the pump together with the valve. In ALARM the animals stay in the cell and are still watched, but no new water arrives.
 
 The MCU **boots into `FAILSAFE`** and sets its outputs to safe values before starting the Bridge, because `Bridge.begin()` can block while Linux is still booting. Leaving `ALARM` or `FAILSAFE` always needs a human (button or dashboard) and fresh heartbeats. The system never reopens the water supply on its own.
 
@@ -85,7 +87,7 @@ The Bridge runs over an internal UART with a 256-byte message limit, so only hea
 | Pump type | Peristaltic | Water touches only the tubing; gentle and precise flow, so the animals aren't harmed |
 | Alarm signal | Population-level metrics, not individual identities | Daphnia cross paths constantly; averaging over many animals is robust to tracking errors |
 | Temperature sensor | Included | Swimming speed rises with temperature; without it, a warm afternoon looks like an anomaly |
-| Heartbeat timing | 2 s period, 10 s timeout | Fast enough to matter, tolerant of short CPU spikes; tune during tests |
+| Heartbeat timing | 2 s period, 6 s timeout | Three missed heartbeats; fast enough to matter, tolerant of short CPU spikes; tune during tests |
 | Boot state | `FAILSAFE` until a human resets | A crash-and-reboot of Linux must not silently reopen the valve |
 | Power | One 12 V supply via VIN, camera on an OTG adapter | Robotistan sells no PD hub; fewer parts and one plug. A PD hub is the fallback if the OTG test fails. |
 | Valve actuation | Direct-acting (0 bar) solenoid | Pilot-operated valves need line pressure and stay shut on gravity flow |

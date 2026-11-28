@@ -13,7 +13,7 @@
 
 namespace aquasentinel {
 
-const uint32_t HEARTBEAT_TIMEOUT_MS = 10000;  // Linux sends one every ~2 s
+const uint32_t HEARTBEAT_TIMEOUT_MS = 6000;  // Linux sends one every ~2 s: three missed ones
 const uint32_t BUZZER_PULSE_MS = 500;         // FAILSAFE beep period
 const uint32_t DEBOUNCE_MS = 50;
 const uint32_t PUMP_PERIOD_MAX_MS = 600000;  // pump pulses: at most one per 10 min
@@ -63,9 +63,21 @@ class Safety {
   }
 
   bool valveOpen() const { return state_ == NORMAL; }
-  bool pumpOn(uint32_t now) const {  // in ALARM the animals keep getting water
-    if (state_ == FAILSAFE) return false;
+  // The pump runs only while the valve is open: a peristaltic pump is positive-displacement and
+  // would build pressure against a closed valve (hoses off, glass unstuck). The valve belongs
+  // upstream of the pump and the cell, so ALARM and FAILSAFE both stop the flow.
+  bool pumpOn(uint32_t now) const {
+    if (state_ != NORMAL) return false;
     return pumpPeriodMs_ == 0 || now % pumpPeriodMs_ < pumpOnMs_;
+  }
+  // Milliseconds since the pump last stopped: 0 while it runs, or when it never stops (continuous).
+  // Linux ignores the animals' speed until the water has settled. Capped at the longest pulse
+  // period, which is also the answer when the pump is off for good (ALARM, FAILSAFE).
+  uint32_t pumpQuietMs(uint32_t now) const {
+    if (state_ != NORMAL) return PUMP_PERIOD_MAX_MS;
+    if (pumpPeriodMs_ == 0) return 0;
+    uint32_t phase = now % pumpPeriodMs_;
+    return phase < pumpOnMs_ ? 0 : phase - pumpOnMs_;
   }
   bool buzzerOn(uint32_t now) const {
     if (state_ == ALARM) return true;

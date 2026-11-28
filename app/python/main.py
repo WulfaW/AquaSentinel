@@ -57,7 +57,7 @@ DEFAULTS = {
     # What counts as an animal: grey levels off the background, and its size in pixels at this resolution.
     "min_area_px": 15,
     "max_area_px": 5000,
-    "polarity": "dark",  # "light" if the animals are lighter than the background (front light, no backlight)
+    "polarity": "dark",  # "light" if the animals are lighter than the background (front light, no backlight); "color" for orange/brown animals on a grey tank (threshold = colour levels, ~18)
     "roi": None,  # [x0, y0, x1, y1] as fractions of the frame: leave out tank rims and the like
     "active_threshold": None,  # speed (mm/s, or px/s uncalibrated) above which an animal counts as active; null = 1 mm/s or 20 px/s
     # Detector thresholds on the evidence score (CUSUM). Set them from vision/baseline_report.py
@@ -73,8 +73,11 @@ DEFAULTS = {
     "background_frames": 60,
     # Fail closed when the animals can't be watched: no camera image for this long, or too few
     # animals visible for this long, stops the heartbeat so the MCU closes the valve.
-    "blind_timeout_s": 30,
-    "no_animals_timeout_s": 60,
+    "blind_timeout_s": 10,
+    "no_animals_timeout_s": 30,
+    # A pulsed pump stirs the water: windows that end less than window_s + pump_settle_s after a
+    # pulse are not judged (the animals are carried along, not swimming).
+    "pump_settle_s": 8,
     # Annotated camera image: saved to data/snapshot.jpg and sent to the dashboard. 0 = off.
     "snapshot_period_s": 30,
     # Telegram alerts to the team (both needed; see app/README.md). Never commit the token.
@@ -170,7 +173,12 @@ class Monitor:
             if not 0 < on <= period <= 600:
                 raise SystemExit(f"config.json: need 0 < pump_on_s <= pump_period_s <= 600, got {on} and {period}")
             self.pump = (round(on * 1000), round(period * 1000))
-            log(f"pump: {on:g} s every {period:g} s")
+            self.pump_settle_s = config["pump_settle_s"]
+            clean = 2 * config["window_s"] + self.pump_settle_s  # a whole window plus the settling time must fit,
+            if period - on < clean:  # wherever the window edges fall between two pulses
+                raise SystemExit(f"config.json: the pump rests {period - on:g} s between pulses, but a clean window "
+                                 f"needs at least 2 * window_s + pump_settle_s = {clean:g} s")
+            log(f"pump: {on:g} s every {period:g} s, windows skipped for {self.pump_settle_s:g} s after a pulse")
         self.pump_error = None
         if config["q10"]:
             log(f"temperature compensation on: Q10 {config['q10']}, speeds normalised to {config['ref_temp_c']} °C")
@@ -205,7 +213,10 @@ class Monitor:
         self.last_snapshot = -math.inf
         self.blind_timeout_s = config["blind_timeout_s"]
         self.no_animals_timeout_s = config["no_animals_timeout_s"]
-        self.last_frame_t = 0.0
+        self.last_frame_t = 0.0  # last NEW picture
+        self.last_arrival_t = 0.0  # last frame of any kind
+        self.last_stamp = None
+        self.quiet_supported = False  # the MCU answered get_pump_quiet_ms at least once
         self.no_data_since = None  # start of the current run of NO_DATA windows
         self.monitor_lost = None  # why the animals can't be watched, while that lasts
         self._open_log()
@@ -264,7 +275,7 @@ class Monitor:
     def handle_commands(self):
         """Alarm reset requested by a team member on the dashboard. The MCU still decides:
         it only reopens the valve while Linux is alive (fresh heartbeats)."""
-        if not self.telemetry:
+        if not self.telemetry or self.monitor_lost:  # blind: a reset waits (it expires after 10 min)
             return
         for command in self.telemetry.commands():
             if command.get("command_type") != "RESET":
@@ -281,7 +292,30 @@ class Monitor:
             if not accepted:
                 self.send_event("REMOTE_RESET_REFUSED", "valve controller did not accept the reset")
 
+    def flow_disturbed(self, metrics):
+        """True when the pulsed pump's flow moved the animals during this window or just before it.
+        An MCU that never answered get_pump_quiet_ms (older sketch) is judged as before; one that
+        stops answering is not trusted, the window is skipped."""
+        if not self.pump:
+            return False
+        try:
+            quiet_ms = Bridge.call("get_pump_quiet_ms", timeout=2)
+            self.quiet_supported = True
+        except (TimeoutError, ValueError):
+            return self.quiet_supported
+        window_s = metrics.t_end_s - metrics.t_start_s  # the real length, not the configured one
+        return quiet_ms < (window_s + self.pump_settle_s) * 1000
+
     def on_window(self, metrics, t):
+        if self.flow_disturbed(metrics):
+            # The speeds are not reliable in stirred water, but "no animals visible" is: keep watching that.
+            if metrics.n_tracks < self.detector.config.min_tracks or math.isnan(metrics.speed):
+                if self.no_data_since is None:
+                    self.no_data_since = metrics.t_start_s
+            else:
+                self.no_data_since = None
+            self.frames = 0
+            return
         # The normal range this window is judged against (read before the update), for the
         # dashboard's baseline band. None while the detector is still learning.
         base, sigma = self.detector.baseline("speed") if self.detector.learned else (None, None)
@@ -353,11 +387,21 @@ class Monitor:
         if self.notifier:
             self.notifier.notify(kind, detail, photo)
 
+    def is_new_picture(self, frame):
+        """False for a repeat of the previous image: a frozen camera or stream keeps sending its
+        last frame. Real sensors always differ a little from one frame to the next."""
+        stamp = hash(frame[::4, ::4].tobytes())
+        new = stamp != self.last_stamp
+        self.last_stamp = stamp
+        return new
+
     def check_monitoring(self, t):
         """Fail closed when the animals can't be watched; report when they can again."""
         reason = None
         if t - self.last_frame_t >= self.blind_timeout_s:
-            reason = f"no camera image ({t - self.last_frame_t:.0f} s)"
+            frozen = t - self.last_arrival_t < self.blind_timeout_s  # frames still come, but all alike
+            reason = (f"camera image frozen ({t - self.last_frame_t:.0f} s)" if frozen
+                      else f"no camera image ({t - self.last_frame_t:.0f} s)")
         elif self.no_data_since is not None and t - self.no_data_since >= self.no_animals_timeout_s:
             reason = f"too few animals visible ({t - self.no_data_since:.0f} s)"
         if reason and not self.monitor_lost:
@@ -375,7 +419,9 @@ class Monitor:
         t = time.monotonic() - self.t0
         frame = grab(self.camera)
         if frame is not None:
-            self.last_frame_t = t
+            self.last_arrival_t = t
+            if self.is_new_picture(frame):
+                self.last_frame_t = t
         self.check_monitoring(t)
         self.heartbeat(t)
         if frame is None:

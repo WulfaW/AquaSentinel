@@ -79,8 +79,6 @@ def draw(frame, pipeline, metrics, verdict, t_s):
             continue
         pts = np.array([(x, y) for _, x, y in track.points[-TRAIL_POINTS:]], dtype=np.int32)
         cv2.polylines(out, [pts], False, (255, 140, 0), 1)
-        x, y = pts[-1]
-        cv2.putText(out, str(track.id), (int(x) + 6, int(y) - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (0, 0, 255), 1)
     hud = f"t={t_s:6.1f}s  n={len(pipeline.detections)}"
     if metrics is not None and not math.isnan(metrics.speed):
         hud += f"  speed={metrics.speed:.2f} {pipeline.unit}/s  active={metrics.active_fraction:.0%}"

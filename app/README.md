@@ -46,11 +46,12 @@ The MCU exposes these functions; Python calls them with `Bridge.call(name)`:
 
 | Function | Effect |
 |---|---|
-| `heartbeat` | Feeds the watchdog. Must arrive at least every 10 s, or the MCU enters `FAILSAFE`. |
-| `raise_alarm` | `NORMAL` → `ALARM`: valve closes, buzzer on, pump keeps sampling |
+| `heartbeat` | Feeds the watchdog. Must arrive at least every 6 s (Linux sends one every 2 s), or the MCU enters `FAILSAFE`. |
+| `raise_alarm` | `NORMAL` → `ALARM`: valve closes, buzzer on, **pump stops** (a peristaltic pump must never push against a closed valve) |
 | `request_reset` | Back to `NORMAL`, only if heartbeats are fresh. For the dashboard's reset button. |
 | `set_pump(on_ms, period_ms)` | Pump pulses: on for `on_ms` out of every `period_ms`; `0, 0` = continuous (default). Settings that never run the pump, or run it less than once per 10 min, are refused. Sent with every heartbeat when `pump_on_s` is set. |
 | `get_state` | Returns `0` NORMAL, `1` ALARM, `2` FAILSAFE |
+| `get_pump_quiet_ms` | Milliseconds since the last pump pulse ended; `0` while pumping or when the pump runs continuously; `600000` when the pump is off for good (ALARM, FAILSAFE). `main.py` skips windows that end too soon after a pulse. |
 | `get_temperature` | Latest water temperature from the DS18B20 in °C, or NaN when there's no valid reading. The MCU measures every 5 s without blocking `loop()`. |
 
 The MCU boots into `FAILSAFE` and only opens the valve after Linux is alive **and** someone resets it.
@@ -90,7 +91,7 @@ The board can message the team's Telegram chat directly. That works even when no
 | Valve controller drops to fail-safe while running | Linux went quiet or the board restarted. The normal fail-safe at power-on is not reported. |
 | Alarm reset by a person | Back to normal |
 | Temperature sensor lost | Once |
-| Monitoring lost: no camera image for 30 s, or too few animals visible for 60 s | Why, with the last camera image; the valve is closing (see below). Once more when monitoring is back. |
+| Monitoring lost: no camera image (or a frozen one) for 10 s, or too few animals visible for 30 s | Why, with the last camera image; the valve is closing (see below). Once more when monitoring is back. |
 | Device stops sending data for 5 minutes, and when it's back | Sent **by Supabase, not the board**, because a board without power or internet can't report that itself. Turkish and English in one message. Setup: [dashboard/README.md](../dashboard/README.md#5-offline-alert-after-the-telegram-bot). |
 
 Messages are in Turkish (`"notify_lang": "en"` for English). Sending never blocks monitoring: a failed message is retried 3 times over about a minute, then dropped (the dashboard keeps the full log).
@@ -130,18 +131,20 @@ A signed-in team member can press **Reset alarm** on the dashboard ([setup](../d
 
 Every frame: camera → detection and tracking. Every window (10 s): behaviour metrics → anomaly detector → on `ALARM`, `raise_alarm` to the MCU, once. Every 2 s: heartbeat, MCU state and water temperature. When a human resets the MCU (button or dashboard), the detector's evidence is cleared too. If configured, every window and every state change also goes to the dashboard.
 
-**Fail closed when the animals can't be watched.** A camera that delivers no image for `blind_timeout_s` (default 30 s), or too few visible animals for `no_animals_timeout_s` (default 60 s), means nobody is watching the water:
+**Fail closed when the animals can't be watched.** A camera that delivers no new image for `blind_timeout_s` (default 10 s; a frozen stream that keeps repeating its last frame counts too), or too few visible animals for `no_animals_timeout_s` (default 30 s), means nobody is watching the water:
 - `main.py` logs `MONITOR_LOST` with the reason and alerts the team.
-- It **stops sending heartbeats**, so the MCU's watchdog closes the valve within 10 s. No firmware change is involved: it is the same path as a crashed Linux side.
+- It **stops sending heartbeats**, so the MCU's watchdog closes the valve within 6 s. No firmware change is involved: it is the same path as a crashed Linux side.
 - Without this, the board would keep the valve open while blind, because no window completes and no alarm can fire.
 - When images and animals are back, it logs `MONITOR_OK` and resumes heartbeats. **The valve stays closed until a person resets it** (button or dashboard), as after any fail-safe.
 - A camera error never stops the app: it counts as "no image".
+
+**Pulsed pump.** With `pump_on_s` set, the pump stirs the water, and animals carried along are not swimming. Before each window is judged, `main.py` asks the MCU `get_pump_quiet_ms`; a window that ends less than `window_s + pump_settle_s` (default 8 s) after a pulse is skipped, not logged and not sent to the detector. The app refuses a pump setting that leaves no clean window between pulses. An MCU without `get_pump_quiet_ms` (older sketch) is judged as before.
 
 Files in the app's `data/` folder on the board (git-ignored):
 
 | File | |
 |---|---|
-| `config.json` | Settings, created with defaults on first start: `resolution`, `fps`, `camera_source` (`null` = the USB camera; a stream URL such as a phone's `http://192.168.x.x:8080/video` is passed to App Lab's `Camera`; the environment variable `AQUASENTINEL_CAMERA` overrides it), `mm_per_px`, `window_s`, `learn_windows`, `threshold`, `capture_background`, `background_frames`, `h_warning` and `h_alarm` (detector thresholds, default 4 and 7; set them from `vision/baseline_report.py`), `pump_on_s` and `pump_period_s` (pump pulses, e.g. 3 s every 60 s; `null` = continuous), `q10` and `ref_temp_c` (temperature compensation, see below), `blind_timeout_s` and `no_animals_timeout_s` (fail closed when the animals can't be watched, see above), and the dashboard upload settings `supabase_url`, `supabase_key`, `device_name`, `device_key` ([setup](../dashboard/README.md#one-time-setup)). **Holds the device secret: never commit it.** |
+| `config.json` | Settings, created with defaults on first start: `resolution`, `fps`, `camera_source` (`null` = the USB camera; a stream URL such as a phone's `http://192.168.x.x:8080/video` is passed to App Lab's `Camera`; the environment variable `AQUASENTINEL_CAMERA` overrides it), `mm_per_px`, `window_s`, `learn_windows`, `threshold`, `capture_background`, `background_frames`, `h_warning` and `h_alarm` (detector thresholds, default 4 and 7; set them from `vision/baseline_report.py`), `pump_on_s` and `pump_period_s` (pump pulses, e.g. 3 s every 60 s; `null` = continuous), `q10` and `ref_temp_c` (temperature compensation, see below), `blind_timeout_s`, `no_animals_timeout_s` and `pump_settle_s` (fail closed when the animals can't be watched, and the pump's settling time, see above), and the dashboard upload settings `supabase_url`, `supabase_key`, `device_name`, `device_key` ([setup](../dashboard/README.md#one-time-setup)). **Holds the device secret: never commit it.** |
 | `outbox.db` | Readings and events waiting to be uploaded (only grows while the dashboard is unreachable) |
 | `snapshot.jpg` | Latest annotated camera image (every `snapshot_period_s`, default 30 s; `0` turns it off). Also sent to the dashboard. Handy for checking the camera over SSH. |
 | `background.png` | Empty-cell reference image. Captured from the camera on first start, or whenever `capture_background` is `true`. **The cell must be empty then.** |
@@ -151,7 +154,7 @@ Files in the app's `data/` folder on the board (git-ignored):
 
 - **Sketch:** watchdog, state machine, Bridge wiring, LED matrix status and DS18B20 temperature. **Compiles and links** for `arduino:zephyr:unoq` (board package 1.0.0, Arduino_RouterBridge 0.4.4, OneWire 2.3.8): 99 KB flash (12%), 40 KB RAM (15%), no warnings from our code. Check with `scripts/compile-sketches.sh`. Not yet run on a board.
 - **Safety rules:** the state machine, watchdog and reset button logic live in [`sketch/safety.h`](sketch/safety.h), plain C++ without Arduino headers.
-  - [`tests/test_safety.cpp`](tests/test_safety.cpp) runs them on a laptop: 19 tests, 42 checks, one per rule (boots closed, 10 s watchdog, alarm latched, reset only with Linux alive, no reopening by itself, `millis()` wrap after 49 days, button debounce).
+  - [`tests/test_safety.cpp`](tests/test_safety.cpp) runs them on a laptop: 26 tests, 784 checks, one per rule (boots closed, 6 s watchdog, no pump against a closed valve, alarm latched, reset only with Linux alive, no reopening by itself, `millis()` wrap after 49 days, button debounce).
   - Each test was checked by deliberately breaking the rule it guards.
   - Run them with `scripts/test-firmware.sh` (any C++ compiler). CI runs them on every PR.
 - **`main.py`:** full pipeline. Tested on a laptop by `vision/tests/test_app_main.py`, which runs it with stand-ins for the camera, Bridge and MCU against a synthetic pollutant. **Not yet run on a board**, and the `Camera` API (constructor arguments, `capture()` return type) is taken from Arduino's examples, not verified.

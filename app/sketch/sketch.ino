@@ -184,6 +184,11 @@ int getState() {
   return safety.state();
 }
 
+// Lets Linux skip the windows where the pump's flow still moves the animals.
+int getPumpQuietMs() {
+  return (int)safety.pumpQuietMs(millis());
+}
+
 // --- Main -------------------------------------------------------------------
 void setup() {
   // Safe outputs first: Bridge.begin() may block while Linux is still booting.
@@ -207,6 +212,7 @@ void setup() {
   Bridge.provide_safe("request_reset", requestReset);
   Bridge.provide_safe("set_pump", setPump);
   Bridge.provide_safe("get_state", getState);
+  Bridge.provide_safe("get_pump_quiet_ms", getPumpQuietMs);
   Bridge.provide_safe("get_temperature", getTemperature);
 }
 

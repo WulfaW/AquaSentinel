@@ -16,6 +16,7 @@ import types
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 import synthetic
 from test_notify import FakeTelegram
@@ -35,7 +36,7 @@ class Clock:
 
 class FakeMcu:
     """Mirrors the sketch: boots in FAILSAFE, a human reset makes it NORMAL, and no heartbeat
-    for 10 s means FAILSAFE (app/sketch/safety.h)."""
+    for 6 s means FAILSAFE (app/sketch/safety.h)."""
 
     def __init__(self):
         self.state = 2
@@ -46,7 +47,7 @@ class FakeMcu:
         self.clock = None
 
     def call(self, name, *args, timeout=10):
-        if self.state != 2 and self.heartbeat_times and self.clock.t - self.heartbeat_times[-1] >= 10:
+        if self.state != 2 and self.heartbeat_times and self.clock.t - self.heartbeat_times[-1] >= 6:
             self.state = 2
             self.failsafes.append(self.clock.t)
         if name == "heartbeat":
@@ -56,6 +57,13 @@ class FakeMcu:
                 self.state = 0
         elif name == "get_state":
             return self.state
+        elif name == "get_pump_quiet_ms":  # PumpQuiet = time since the pump pulse ended (safety.h)
+            if self.state != 0:
+                return 600000
+            if not self.pump or self.pump[1] == 0:
+                return 0
+            phase = round((self.clock.t - 1000.0) * 1000) % self.pump[1]
+            return 0 if phase < self.pump[0] else phase - self.pump[0]
         elif name == "get_temperature":
             # No reading for the first 10 s, then 20.5 °C, then the sensor drops out.
             if self.heartbeats <= 5 or self.heartbeats > 90:
@@ -80,6 +88,7 @@ class FakeMcu:
 class FakeCamera:
     blank = None  # (from_s, to_s): no image at all, like an unplugged camera
     empty = None  # (from_s, to_s): images of the cell without any animals (e.g. light or cell problem)
+    frozen = None  # (from_s, to_s): the stream keeps sending its last picture
 
     source = None  # what main.py passed as the camera source
 
@@ -90,6 +99,8 @@ class FakeCamera:
                                        speed_jitter=0.2, toxic_at_s=TOXIC_AT, toxic_ramp_s=40.0, seed=7)
         self.t = 0.0
         self.empty_frame = cv2.cvtColor(synthetic.background_frame(SIZE), cv2.COLOR_GRAY2BGR)
+        self.last_frame = None
+        self.rng = np.random.default_rng(3)
 
     def start(self):
         pass
@@ -100,8 +111,12 @@ class FakeCamera:
         frame = next(self.frames)[0]  # the video keeps running underneath
         if self.blank and self.blank[0] <= self.t < self.blank[1]:
             return None
+        if self.frozen and self.frozen[0] <= self.t < self.frozen[1] and self.last_frame is not None:
+            return self.last_frame.copy()
         if self.empty and self.empty[0] <= self.t < self.empty[1]:
-            return self.empty_frame.copy()
+            noise = self.rng.integers(-2, 3, self.empty_frame.shape)  # a real sensor is never noise-free
+            frame = np.clip(self.empty_frame + noise, 0, 255).astype(np.uint8)
+        self.last_frame = frame
         return frame
 
 
@@ -244,10 +259,10 @@ def test_lost_camera_closes_the_valve(tmp_path, monkeypatch):
     lost = types_.index("MONITOR_LOST")
     assert "no camera image" in events[lost][1]
     assert "MCU_FAILSAFE" in types_[lost:] and "MONITOR_OK" in types_[lost:]
-    # Monitoring is lost 30 s into the gap and heartbeats stop; the MCU's watchdog closes the valve
-    # within 10 s (10 s after the last heartbeat, which was sent up to 2 s earlier).
-    assert len(mcu.failsafes) == 1 and 60 + 30 < mcu.failsafes[0] - start <= 60 + 30 + 10
-    silent = [t - start for t in mcu.heartbeat_times if 92 <= t - start <= 104]
+    # Monitoring is lost 10 s into the gap and heartbeats stop; the MCU's watchdog closes the valve
+    # within 6 s (6 s after the last heartbeat, which was sent up to 2 s earlier).
+    assert len(mcu.failsafes) == 1 and 60 + 10 < mcu.failsafes[0] - start <= 60 + 10 + 6
+    silent = [t - start for t in mcu.heartbeat_times if 72 <= t - start <= 104]
     assert silent == []
     assert mcu.state == 2  # images came back, but the valve stays closed until a human resets
     texts = [text for _, text, _ in telegram.calls]
@@ -266,7 +281,7 @@ def test_no_animals_visible_closes_the_valve(tmp_path, monkeypatch):
     lost = types_.index("MONITOR_LOST")
     assert "too few animals visible" in events[lost][1]
     assert "NO_DATA" in types_[:lost]
-    assert len(mcu.failsafes) == 1 and 60 + 60 <= mcu.failsafes[0] - start <= 60 + 60 + 20
+    assert len(mcu.failsafes) == 1 and 60 + 30 <= mcu.failsafes[0] - start <= 60 + 30 + 20
     assert "MONITOR_OK" in types_[lost:]  # animals visible again after 150 s
     assert mcu.state == 2
 
@@ -287,5 +302,43 @@ def test_bad_thresholds_stop_the_app(tmp_path, monkeypatch):
     mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
     with pytest.raises(SystemExit, match="h_warning < h_alarm"):
         run_main(tmp_path, monkeypatch, mcu, supabase, telegram, extra={"h_warning": 8, "h_alarm": 7})
+    supabase.close()
+    telegram.close()
+
+
+def test_frozen_camera_closes_the_valve(tmp_path, monkeypatch):
+    monkeypatch.setattr(FakeCamera, "frozen", (60.0, 105.0))  # frames arrive, but all the same picture
+    mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
+    run_main(tmp_path, monkeypatch, mcu, supabase, telegram)
+    start = 1000.0
+
+    events = [(e["type"], e.get("detail") or "") for e in supabase.events()]
+    types_ = [t for t, _ in events]
+    lost = types_.index("MONITOR_LOST")
+    assert "camera image frozen" in events[lost][1]
+    assert len(mcu.failsafes) == 1 and 60 + 10 < mcu.failsafes[0] - start <= 60 + 10 + 6
+    assert mcu.state == 2  # the picture moves again, but the valve stays closed until a human resets it
+
+
+def test_windows_after_a_pump_pulse_are_not_judged(tmp_path, monkeypatch):
+    mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
+    run_main(tmp_path, monkeypatch, mcu, supabase, telegram,
+             extra={"pump_on_s": 3, "pump_period_s": 60, "pump_settle_s": 8})
+    with open(tmp_path / "metrics.csv") as f:
+        rows = list(csv.DictReader(f))
+    # While the valve is open the pump pulses. A window is kept only when its end is at least
+    # window (5 s) + settle (8 s) + pulse (3 s) into the minute. After the alarm the pump is off for good.
+    ends = [float(r["t_end_s"]) for r in rows if r["mcu_state"] == "NORMAL"]
+    assert ends and all(e % 60 >= 16 - 0.5 for e in ends), [e % 60 for e in ends]
+    assert len(ends) < TOXIC_AT / 5 * 0.8  # a fifth or more of the windows before the alarm were skipped
+
+
+def test_pump_pulses_too_close_for_a_clean_window_stop_the_app(tmp_path, monkeypatch):
+    import pytest
+
+    mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
+    with pytest.raises(SystemExit, match="pump_settle_s"):
+        run_main(tmp_path, monkeypatch, mcu, supabase, telegram,
+                 extra={"pump_on_s": 3, "pump_period_s": 10, "pump_settle_s": 8})
     supabase.close()
     telegram.close()

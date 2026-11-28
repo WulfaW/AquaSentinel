@@ -77,6 +77,7 @@ def main():
     p.add_argument("--min-area", type=int, default=15, help="smallest animal, px (default 15)")
     p.add_argument("--max-area", type=int, default=5000, help="largest animal, px (default 5000)")
     p.add_argument("--light", action="store_true", help="animals are lighter than the background (front light)")
+    p.add_argument("--color", action="store_true", help="find orange/brown animals by colour (--threshold = colour levels, try 18)")
     p.add_argument("--roi", type=lambda s: tuple(float(v) for v in s.split(",")), metavar="X0,Y0,X1,Y1",
                    help="only look inside this box, as fractions of the frame")
     args = p.parse_args()
@@ -93,7 +94,7 @@ def main():
             background = take_background(cap, args.width)
             pipeline = Pipeline(background, PipelineConfig(
                 mm_per_px=args.mm_per_px, threshold=args.threshold, min_area_px=args.min_area,
-                max_area_px=args.max_area, polarity="light" if args.light else "dark", roi=args.roi, max_missed=5))
+                max_area_px=args.max_area, polarity="color" if args.color else "light" if args.light else "dark", roi=args.roi, max_missed=5))
             detector = AnomalyDetector(AnomalyConfig())
             metrics = verdict = None
             t0 = time.perf_counter()

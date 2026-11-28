@@ -65,6 +65,6 @@ After printing, push a 1.5 mm drill bit or needle through both bores by hand to 
 
 ## Open questions
 
-- **Flow rate.** The pump gives up to ~80 ml/min, which would replace the whole cell volume in about 2 seconds and is far too strong for the animals. So the pump runs in short pulses, set in the board's `config.json` (`"pump_on_s": 3, "pump_period_s": 60` = 3 s every minute). The microcontroller enforces them and never runs the pump in fail-safe. The right values are measured in the first wet tests ([guide 06](../../docs/ekip/06-temel-olcumler.md)).
+- **Flow rate.** The pump gives up to ~80 ml/min, which would replace the whole cell volume in about 2 seconds and is far too strong for the animals. So the pump runs in short pulses, set in the board's `config.json` (`"pump_on_s": 1, "pump_period_s": 60` = 1 s every minute; 3 s would push about 4 mL, more than the whole cell). The microcontroller enforces them and never runs the pump in fail-safe. The right values are measured in the first wet tests ([guide 06](../../docs/ekip/06-temel-olcumler.md)).
 - **Holder.** A stand that fixes the cell between the backlight and the camera at a repeatable distance comes next, once the camera is chosen.
 - **Material safety.** Printed PETG and cured silicone must pass the 48 h Daphnia soak test before real measurements (see the [hardware notes](../README.md#flow-cell-design-notes)).
