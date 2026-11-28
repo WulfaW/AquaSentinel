@@ -142,7 +142,7 @@ export function useDashboardData(deviceId: string | null, range: RangeKey): Dash
   };
 }
 
-const SNAPSHOT_POLL_MS = 20_000;
+const SNAPSHOT_POLL_MS = 5_000; // near-live; a hidden tab skips it, so a forgotten tab costs no data
 
 /** Latest annotated camera image. Polled: images are too big for realtime messages. */
 export function useSnapshot(deviceId: string | null): Snapshot | null {
@@ -155,6 +155,7 @@ export function useSnapshot(deviceId: string | null): Snapshot | null {
     }
     let cancelled = false;
     const load = async () => {
+      if (document.visibilityState !== "visible") return;
       const { data } = await supabase!
         .from("snapshots")
         .select("ts, jpeg")
