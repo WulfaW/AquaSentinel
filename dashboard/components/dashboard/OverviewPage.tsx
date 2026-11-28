@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo } from "react";
-import { Activity, Camera, Download, Gauge, HeartPulse, Thermometer } from "lucide-react";
+import Link from "next/link";
+import { Activity, ArrowUpRight, Camera, Download, Gauge, HeartPulse, Thermometer } from "lucide-react";
 
 import { CameraPanel } from "@/components/CameraPanel";
-import { Charts, downloadCsv } from "@/components/Charts";
+import { downloadCsv, OverviewAnalytics } from "@/components/Charts";
 import { EventLog } from "@/components/EventLog";
 import { ResetControl } from "@/components/ResetControl";
 import { useCopy } from "@/lib/copy";
@@ -26,6 +27,7 @@ export function OverviewPage() {
     ? ((latest.speed - latest.speed_baseline) / latest.speed_baseline) * 100
     : null;
   const csvName = `aquasentinel_${device?.name ?? "device"}_${range}_${new Date().toISOString().slice(0, 10)}.csv`;
+  const recentEvents = useMemo(() => [...data.events].sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts)).slice(0, 4), [data.events]);
 
   return (
     <>
@@ -47,7 +49,7 @@ export function OverviewPage() {
 
       {team.status === "member" ? <ResetControl deviceId={deviceId} latest={latest} events={data.events} online={online} now={now} /> : null}
 
-      <section className="metric-grid" aria-label="Latest telemetry metrics">
+      <section className="metric-grid" aria-label={ui.latestMetrics}>
         <MetricCard
           label={ui.score}
           value={formatScore(latest?.score, thresholds.displayMax)}
@@ -108,16 +110,27 @@ export function OverviewPage() {
             <div><p className="panel-eyebrow">{ui.analyticsTitle}</p><h2>{t.behaviour}</h2></div>
             <span className="panel-range-label">{ui.ranges[range]}</span>
           </div>
-          {data.status === "loading" ? <div className="loading-panel" role="status">{ui.loading}</div> : <Charts readings={data.readings} />}
+          {data.status === "loading" ? <div className="loading-panel" role="status">{ui.loading}</div> : <OverviewAnalytics readings={data.readings} range={range} />}
         </section>
         <div className="overview-side-column">
           <section className="panel-card overview-camera-panel">
-            <div className="panel-heading"><div><p className="panel-eyebrow">{ui.liveTitle}</p><h2>{ui.cameraRate}</h2></div><span className={`camera-fps${isTelemetryFresh ? " is-fresh" : ""}`}>{formatValue(latest?.fps, 0)} <small>FPS</small></span></div>
+            <div className="panel-heading">
+              <div><p className="panel-eyebrow">{ui.cameraConnection}</p><h2>{ui.liveTitle}</h2></div>
+              <span className={`camera-fps${isTelemetryFresh ? " is-fresh" : ""}`}>{formatValue(latest?.fps, 0)} <small>FPS</small></span>
+            </div>
             <CameraPanel snapshot={snapshot} demo={data.mode === "demo"} now={now} />
+            <Link className="panel-inline-link" href="/dashboard/live">
+              {ui.openLiveVision}<ArrowUpRight size={13} aria-hidden="true" />
+            </Link>
           </section>
           <section className="panel-card overview-events-panel">
-            <div className="panel-heading"><div><p className="panel-eyebrow">{ui.system}</p><h2>{t.events}</h2></div></div>
-            <EventLog events={data.events.slice(0, 5)} />
+            <div className="panel-heading">
+              <div><p className="panel-eyebrow">{ui.system}</p><h2>{t.events}</h2></div>
+              <Link className="panel-inline-link" href="/dashboard/logs">
+                {ui.viewAllEvents}<ArrowUpRight size={13} aria-hidden="true" />
+              </Link>
+            </div>
+            <EventLog events={recentEvents} />
           </section>
         </div>
       </div>
