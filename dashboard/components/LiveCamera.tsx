@@ -17,8 +17,7 @@ export function LiveCamera() {
     let saved: string | null = null;
     try { saved = localStorage.getItem(KEY); } catch { /* private mode: no memory, fine */ }
     const start = saved ?? process.env.NEXT_PUBLIC_LIVE_CAMERA_URL ?? "";
-    setUrl(start);
-    setShown(start);
+    setUrl(start); // only prefilled: a phone app serves one viewer, so the stream starts when asked
   }, []);
 
   const blocked = shown.startsWith("http:") && typeof window !== "undefined" && location.protocol === "https:";
