@@ -27,7 +27,7 @@ One of each main part: only cheap consumables (resistors, diodes) come in packs.
 | 15 | Jumper wires | 1 set | [40 pin M-F jumper, 20 cm](https://www.robotistan.com/40-pin-ayrilabilen-disi-erkek-m-f-jumper-kablo-200-mm) | 56.17 | Wiring | to order |
 | 16 | PETG filament | 1 kg | [Fibromast 1.75 mm PETG, şeffaf](https://www.robotistan.com/fibromast-3d-175-mm-petg-filament-seffaf) | 743.79 | Flow cell frame, mounts, enclosure (clear lid shows the LED matrix) | skip if the team already has PETG |
 
-**Robotistan subtotal:** ≈ 814 TL (≈ 1,558 TL with the filament); +52 TL for the spare module.
+**Robotistan subtotal:** ≈ 814 TL (rows 1–16) + ≈ 100 TL for rows 29–31 and 38 (≈ 1,558 TL with the filament); +52 TL for the spare module.
 
 The voucher is 50 USD (≈ 2,500 TL at the central bank's 6 Nov rate; check its terms). Robotistan does not sell the valve, the camera, the OTG adapter or a 3 A supply (see below), so about 1,000 TL of it has nothing useful to buy here.
 
@@ -35,7 +35,7 @@ The voucher is 50 USD (≈ 2,500 TL at the central bank's 6 Nov rate; check its 
 
 | # | Item | Qty | Required spec | Purpose | Status |
 |---|---|---|---|---|---|
-| 17 | Normally-closed valve | 1 | **Decision (29 Nov): no confirmed in-stock plastic direct-acting valve exists in Turkey, so the valve is a DIY pinch valve** on the 3/5 mm silicone line, upstream of the pump: a 12 V spring-return (push/pull) solenoid + printed clamp. Spring closes the tube with no power, so power loss fails closed. The pump's own occlusion is a second closure. Parts: one 12 V push-pull solenoid (open-frame, ≥ 4 mm stroke, < 0.5 A) + the clamp from `hardware/flow-cell`. **Alternative (only if the vendor answers yes on all three questions):** [Royal Green 12 V 1/4″ plastic NC valve](https://royalgreen.com.tr/urun/12-volt-1-4-mavi-selenoid-valf/), 2,150 TL, 6 in stock: needs *direct-acting, works at 0 bar, no copper/brass wetted parts*. Rejected: direnc.net 2W-025-08 (brass body, copper is toxic to Daphnia), pilot-operated valves (need ≥ 0.02 MPa). | Shut off water on alarm; MOSFET #1 (D5) | to order; **closing force and closing time must be measured** before it counts as a safety valve |
+| 17 | Normally-closed valve | 1 | **Decision (29 Nov): do not buy a valve yet.** Robotistan has no 12 V push-pull solenoid in stock (only a 24 V one, which would give ~¼ of the force at 12 V) and no usable 12 V fluid valve; a home-made pinch valve is unproven. Ask [Royal Green's 12 V 1/4″ plastic NC valve (2,150 TL, 6 in stock)](https://royalgreen.com.tr/urun/12-volt-1-4-mavi-selenoid-valf/) three things: *direct-acting? works at 0 bar? any copper/brass wetted parts?* Buy it only if all three answers are good. If not, the **pump stops and its rollers close the tube** (the MCU already stops the pump in ALARM/FAILSAFE), and the valve is dropped as a safety claim. Rejected: direnc.net 2W-025-08 (brass, copper is toxic to Daphnia), pilot-operated valves (need ≥ 0.02 MPa). | Shut off water on alarm; MOSFET #1 (D5) | **on hold until the vendor answers**; test pump leak-through with the pump stopped (water level difference 5 cm) before claiming it closes |
 | 18 | Camera | 1 | **Decision: keep the tablet (DroidCam stream) for the demo; buy the ESP32-CAM OV5640 as the fixed-focus-adjustable backup** ([Robotistan, ≈ 1,012 TL, in stock](https://www.robotistan.com/esp32-cam-wifi-bluetooth-gelistirme-karti-ov5640-kamera-modul)) + FTDI USB-serial adapter (≈ 99 TL) + its own 5 V 2 A supply (not from the 12 V rail). The app already reads a network stream (`StreamCamera`). Ideal part, if it ever comes in stock: UVC macro USB camera (Arducam B0468 by quote at AREMAK; Robotistan OV5640 USB camera 2,097–2,441 TL is out of stock). Cheap USB microscopes: field of view too small for the 45–50 mm cell. | Imaging the Daphnia | tablet in use; ESP32-CAM to order; decide 5 Dec |
 | 19 | 12 V power supply | 1 | 12 V **3 A**, 5.5×2.1 mm center-positive plug. *Robotistan has no 3 A or larger supply in stock (checked 27 Nov); its 12 V 2 A leaves too little margin for pump + valve + board.* | Board (VIN), pump, valve | to order |
 | 20 | USB-C OTG adapter | 1 | USB-C male → USB-A female, USB 2.0 or 3.x; not needed with a Type-C camera | Camera on the board's USB-C port | to order |
@@ -46,16 +46,16 @@ The voucher is 50 USD (≈ 2,500 TL at the central bank's 6 Nov rate; check its 
 | 25 | Aquarium silicone | 1 | 100% silicone, aquarium-safe, **no anti-mould additive**; fully cured before contact with Daphnia | Seal flow cell windows | to order |
 | 26 | Mesh | small piece | Nylon or stainless, ~200 µm opening (~70–80 mesh) | Keep Daphnia in the cell | to order |
 | 27 | Glass microscope slides | 2+ | — | Flow cell windows | to find |
-| 29 | Fuse + holder | 1 | 12 V line, 3 A fast-blow (5×20 mm) in an inline holder, placed right after the barrel jack | Short-circuit protection | to find (Robotistan first) |
-| 30 | Main switch / e-stop | 1 | Rocker or mushroom switch rated ≥ 12 V 5 A, in the 12 V line | Cut all power by hand | to find |
-| 31 | Terminal blocks | 4–6 | 2-pin screw terminals, 5 mm pitch | Pump, valve, supply, buzzer connections (no breadboard on the 12 V side) | to find |
-| 32 | Schottky diode | 1 pack | 1N5822 / SS34 (3 A), if the 1N4007 is too slow for the PWM pump | Pump flyback | optional |
+| 29 | Fuse | 3 | [5×20 mm 3 A cam sigorta](https://www.robotistan.com/5x20mm-16), 1.48 TL; inline holder not sold by Robotistan (find elsewhere or use a fuse-holder terminal block) | 12 V line, right after the barrel jack | to order |
+| 30 | Main switch | 1 | [KCD4 geniş ışıklı anahtar 10A](https://www.robotistan.com/kcd4-genis-isikli-anahtar-sari-10a), 18.52 TL (rocker). Robotistan's 16 mm E-stops are sold out | Cut all power by hand, in the 12 V line | to order |
+| 31 | Terminal blocks | 6 | [KF2EDGV 5.08 mm 2-pin](https://www.robotistan.com/kf2edgv-508-2p), 8.09 TL | Pump, valve, supply, buzzer connections | to order |
+| 32 | Schottky diode | — | **Dropped:** Robotistan has no 3 A Schottky in stock (only 10 A+ TO-220 parts); the 1N4007 in row 4 stays | — | dropped |
 | 33 | 100 nF capacitors | 1 pack | Ceramic 50 V, one across each motor/coil terminal pair | Switching noise | to find |
-| 34 | Wire | 2 m each | 0.5–0.75 mm² red/black (12 V), thin for signals | Wiring | to find |
+| 34 | Wire | 2 m each | 0.5–0.75 mm² red/black stranded; not found at Robotistan, any local electronics/hardware shop | Wiring | to find |
 | 35 | Sample + waste containers | 2 | Food-safe, with lids; waste lower than the cell outlet | Sample in, waste out | to find |
 | 36 | Spill tray | 1 | Any shallow tray under the whole rig | Catch leaks away from electronics | to find |
 | 37 | Camera mount | 1 | Printed arm or stand holding the camera 7 cm above the cell | Fixed geometry (needed for mm/px calibration) | print |
-| 38 | Perfboard | 1 | Half-size, to move the circuit off the breadboard | Final build | to find |
+| 38 | Perfboard | 2 | [4×6 cm](https://www.robotistan.com/4x6cm-cift-yuzlu-pertinaks-2) 27.17 TL and [5×5 cm](https://www.robotistan.com/5x5cm-cift-yuzlu-pertinaks) 24.08 TL (half-size is sold out) | Final build of resistors, transistor, diodes | to order |
 | 39 | Enclosure | 1 | Printed from `hardware/enclosure`, PETG | Electronics box | print |
 | 28 | *Daphnia magna* culture + medium | — | — | Biological sensor | culture in hand (see [issue #3](https://github.com/WulfaW/AquaSentinel/issues/3)) |
 
@@ -71,7 +71,7 @@ Power layout and the reasoning behind it: [docs/architecture.md](../docs/archite
 ## Changes from v2 (29 Nov)
 
 - From the independent review: spare MOSFET module, fuse, e-stop, terminal blocks, wire, containers, spill tray, camera mount, perfboard, enclosure (rows 29–39).
-- Valve: DIY pinch valve (spring closes it unpowered); Royal Green only if it answers yes to the three questions. Camera: tablet now, ESP32-CAM OV5640 + FTDI + 5 V supply as backup.
+- Valve: on hold; Royal Green must answer three questions, otherwise the pump's occlusion is the only closure and the valve is dropped. Camera: tablet now, ESP32-CAM OV5640 + FTDI + 5 V supply as backup.
 - The valve goes on the **inlet side**, before the pump: the pump is stopped in ALARM and FAILSAFE, never run against a closed valve.
 - Unverified: pump page lists 3/5 mm tubing (marketed brand GROTHEN, check the seller's data), pinch-valve closing force, ESP32-CAM focus at 5–10 cm.
 
