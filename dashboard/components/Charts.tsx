@@ -41,12 +41,13 @@ type NumKey = Exclude<keyof Point, "t" | "band" | "state" | "isGap">;
 const NUM_KEYS: NumKey[] = ["speed", "base", "active", "score", "temp", "tracked", "visible"];
 
 function toPoint(reading: Reading): Point {
-  const hasBase = reading.speed_baseline !== null && reading.speed_sigma !== null;
+  const hasBase = reading.speed_baseline !== null && Number.isFinite(reading.speed_baseline);
+  const hasSpread = reading.speed_sigma !== null && Number.isFinite(reading.speed_sigma) && reading.speed_sigma >= 0;
   return {
     t: Date.parse(reading.ts),
     speed: reading.speed,
     base: hasBase ? reading.speed_baseline : null,
-    band: hasBase
+    band: hasBase && hasSpread
       ? [Math.max(0, reading.speed_baseline! - BAND_SIGMAS * reading.speed_sigma!), reading.speed_baseline! + BAND_SIGMAS * reading.speed_sigma!]
       : null,
     active: reading.active_fraction === null ? null : reading.active_fraction * 100,
@@ -110,10 +111,10 @@ function downsample(readings: Reading[]): Point[] {
 }
 
 /** Contiguous WARNING / ALARM periods, split whenever telemetry itself has a gap. */
-function stateBands(readings: Reading[]): { from: number; to: number; state: string }[] {
+function stateBands(readings: Reading[]): { from: number; to: number; state: "WARNING" | "ALARM" }[] {
   const sorted = [...readings].sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
   const gapLimit = typicalInterval(sorted) * 2.5;
-  const bands: { from: number; to: number; state: string }[] = [];
+  const bands: { from: number; to: number; state: "WARNING" | "ALARM" }[] = [];
 
   sorted.forEach((reading, index) => {
     if (reading.state !== "WARNING" && reading.state !== "ALARM") return;
@@ -125,6 +126,35 @@ function stateBands(readings: Reading[]): { from: number; to: number; state: str
     else bands.push({ from: time - (reading.window_s ?? 10) * 1000, to: time, state: reading.state });
   });
   return bands;
+}
+
+interface StateMarker {
+  t: number;
+  state: Reading["state"];
+}
+
+function stateTransitions(readings: Reading[]): StateMarker[] {
+  const sorted = [...readings].sort((a, b) => Date.parse(a.ts) - Date.parse(b.ts));
+  return sorted.flatMap((reading, index) => {
+    const previous = sorted[index - 1];
+    if (!previous || previous.state === reading.state) return [];
+    return [{ t: Date.parse(reading.ts), state: reading.state }];
+  });
+}
+
+function stateColour(state: Reading["state"]): string {
+  if (state === "ALARM") return "var(--alarm)";
+  if (state === "WARNING") return "var(--warning)";
+  if (state === "NORMAL") return "var(--aqua)";
+  return "var(--muted)";
+}
+
+function hasReferenceSpread(reading: Reading): boolean {
+  return reading.speed_baseline !== null
+    && Number.isFinite(reading.speed_baseline)
+    && reading.speed_sigma !== null
+    && Number.isFinite(reading.speed_sigma)
+    && reading.speed_sigma >= 0;
 }
 
 interface Series {
@@ -162,6 +192,7 @@ function Chart({
   series,
   unit,
   shading,
+  stateMarkers = [],
   locale,
   range,
   domain,
@@ -175,7 +206,8 @@ function Chart({
   data: Point[];
   series: Series[];
   unit: string;
-  shading: { from: number; to: number; state: string }[];
+  shading: { from: number; to: number; state: "WARNING" | "ALARM" }[];
+  stateMarkers?: StateMarker[];
   locale: string;
   range: RangeKey;
   domain?: [number | "auto", number | "auto"];
@@ -201,9 +233,25 @@ function Chart({
   const tickLimit: Record<RangeKey, number> = { "15m": 8, "1h": 8, "6h": 7, "24h": 6, "7d": 6 };
   const tickCount = Math.max(3, Math.min(tickLimit[range], Math.floor((chartWidth || 620) / 105)));
   const decimals = unit === "" || unit === "count" ? 0 : 2;
+  const eventStates = [...new Set(shading.map((event) => event.state))];
+  const transitionStates = [...new Set(stateMarkers.map((marker) => marker.state))];
+  const hasGaps = data.some((point) => point.isGap || series.some((item) => point[item.key] === null));
   const legendItems = [
     ...series.map((item) => ({ name: item.name, colour: item.colour, dashed: item.dashed })),
     ...(band ? [{ name: band.name, colour: band.colour, dashed: false, band: true }] : []),
+    ...eventStates.map((state) => ({
+      name: state === "ALARM" ? t.charts.alarmInterval : t.charts.warningInterval,
+      colour: stateColour(state),
+      dashed: false,
+      band: true,
+    })),
+    ...transitionStates.map((state) => ({
+      name: `${t.charts.stateTransitions} · ${t.states[state]}`,
+      colour: stateColour(state),
+      dashed: false,
+      marker: true,
+    })),
+    ...(hasGaps ? [{ name: t.charts.missingDataGap, colour: "var(--muted)", dashed: false, gap: true }] : []),
     ...thresholds.map((item) => ({ name: `${item.label} ${numberText(item.value, locale, 8)}`, colour: item.colour, dashed: true })),
   ];
 
@@ -231,7 +279,7 @@ function Chart({
         <ul className="chart-legend" aria-label={t.charts.legend}>
           {legendItems.map((item, index) => (
             <li key={`${item.name}-${index}`}>
-              <span className={`chart-legend-mark${item.dashed ? " is-dashed" : ""}${"band" in item && item.band ? " is-band" : ""}`} style={{ "--legend-colour": item.colour } as CSSProperties} aria-hidden="true" />
+              <span className={`chart-legend-mark${item.dashed ? " is-dashed" : ""}${"band" in item && item.band ? " is-band" : ""}${"marker" in item && item.marker ? " is-marker" : ""}${"gap" in item && item.gap ? " is-gap" : ""}`} style={{ "--legend-colour": item.colour } as CSSProperties} aria-hidden="true" />
               <span>{item.name}</span>
             </li>
           ))}
@@ -249,6 +297,16 @@ function Chart({
                 fill={event.state === "ALARM" ? "var(--alarm)" : "var(--warning)"}
                 fillOpacity={0.08}
                 ifOverflow="extendDomain"
+              />
+            ))}
+            {stateMarkers.map((marker) => (
+              <ReferenceLine
+                key={`${marker.state}-${marker.t}`}
+                x={marker.t}
+                stroke={stateColour(marker.state)}
+                strokeDasharray="2 4"
+                strokeOpacity={0.85}
+                label={{ value: t.states[marker.state], position: "insideTop", fill: stateColour(marker.state), fontSize: 8 }}
               />
             ))}
             {band ? (
@@ -352,6 +410,8 @@ export function OverviewAnalytics({ readings, range }: { readings: Reading[]; ra
   const overflow = useMemo(() => scoreOverflow(readings), [readings]);
   const data = useMemo(() => downsample(readings), [readings]);
   const shading = useMemo(() => stateBands(readings), [readings]);
+  const transitions = useMemo(() => stateTransitions(readings), [readings]);
+  const hasSpread = readings.some(hasReferenceSpread);
   const latest = readings[readings.length - 1];
   const unit = latest?.unit ?? "mm";
   const values = readings.map((reading) => metricValue(reading, metric)).filter((value): value is number => value !== null && Number.isFinite(value));
@@ -365,8 +425,8 @@ export function OverviewAnalytics({ readings, range }: { readings: Reading[]; ra
     ? [{ key: "score", name: t.facts.score, colour: "var(--series-3)" }]
     : metric === "speed"
       ? [
-          { key: "speed", name: t.facts.speed, colour: "var(--series-1)" },
-          { key: "base", name: t.charts.baseline, colour: "var(--muted)", dashed: true },
+          { key: "speed", name: t.charts.observedMedian, colour: "var(--series-1)" },
+          { key: "base", name: t.charts.cleanWaterReference, colour: "var(--muted)", dashed: true },
         ]
       : metric === "active"
         ? [{ key: "active", name: t.facts.active, colour: "var(--series-2)" }]
@@ -442,7 +502,8 @@ export function OverviewAnalytics({ readings, range }: { readings: Reading[]; ra
           locale={t.locale}
           range={range}
           domain={selectedDomain}
-          band={metric === "speed" ? { name: t.charts.normalRange, colour: "var(--series-1)" } : undefined}
+          band={metric === "speed" && hasSpread ? { name: t.charts.referenceRange, colour: "var(--series-1)" } : undefined}
+          stateMarkers={metric === "speed" ? transitions : undefined}
           thresholds={metric === "cusum" ? [
             { value: limits.warning, label: t.charts.warning, colour: "var(--warning)" },
             { value: limits.alarm, label: t.charts.alarm, colour: "var(--alarm)" },
@@ -462,6 +523,8 @@ export function Charts({ readings, range = "6h" }: { readings: Reading[]; range?
   const overflow = useMemo(() => scoreOverflow(readings), [readings]);
   const data = useMemo(() => downsample(readings), [readings]);
   const shading = useMemo(() => stateBands(readings), [readings]);
+  const transitions = useMemo(() => stateTransitions(readings), [readings]);
+  const hasReferenceRange = readings.some(hasReferenceSpread);
   const hasTemp = useMemo(() => readings.some((reading) => reading.temp_c !== null), [readings]);
   const unit = readings[readings.length - 1]?.unit ?? "mm";
   const { t } = useLang();
@@ -475,10 +538,11 @@ export function Charts({ readings, range = "6h" }: { readings: Reading[]; range?
         title={t.charts.speed(unit)}
         unit={`${unit}/s`}
         series={[
-          { key: "speed", name: t.facts.speed, colour: "var(--series-1)" },
-          { key: "base", name: t.charts.baseline, colour: "var(--muted)", dashed: true },
+          { key: "speed", name: t.charts.observedMedian, colour: "var(--series-1)" },
+          { key: "base", name: t.charts.cleanWaterReference, colour: "var(--muted)", dashed: true },
         ]}
-        band={{ name: t.charts.normalRange, colour: "var(--series-1)" }}
+        band={hasReferenceRange ? { name: t.charts.referenceRange, colour: "var(--series-1)" } : undefined}
+        stateMarkers={transitions}
         height={240}
         {...common}
       />
