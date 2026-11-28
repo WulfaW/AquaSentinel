@@ -44,9 +44,11 @@ export interface Snapshot {
 }
 
 export const RANGES = {
+  "15m": 15 * 60e3,
   "1h": 3600e3,
   "6h": 6 * 3600e3,
   "24h": 24 * 3600e3,
+  "7d": 7 * 24 * 3600e3,
 } as const;
 export type RangeKey = keyof typeof RANGES;
 

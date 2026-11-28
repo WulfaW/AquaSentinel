@@ -189,7 +189,7 @@ function Chart({
               strokeDasharray={s.dashed ? "5 4" : undefined}
               dot={false}
               isAnimationActive={false}
-              connectNulls={!s.dashed}
+              connectNulls={false}
             />
           ))}
           {showLegend ? <Legend verticalAlign="top" height={22} iconSize={10} wrapperStyle={{ fontSize: 12 }} /> : null}

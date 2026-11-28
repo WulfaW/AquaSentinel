@@ -3,6 +3,7 @@
 import { translateReason, useLang, type Dict } from "@/lib/i18n";
 import type { Device, Reading } from "@/lib/types";
 import { thresholdsOf } from "@/lib/types";
+import { formatScore } from "@/lib/presentation";
 
 function age(iso: string | null | undefined, now: number, t: Dict): string {
   if (!iso) return t.ago.never;
@@ -60,9 +61,7 @@ export function StatusPanel({ device, latest, now }: { device: Device | null; la
         <div>
           <dt>{t.facts.score}</dt>
           <dd>
-            {latest?.score != null && latest.score > limits.displayMax
-              ? `${limits.displayMax}+`
-              : fmt(latest?.score, 1)}
+            {formatScore(latest?.score, limits.displayMax)}
             <span className="hint">{t.facts.alarmAt(limits.alarm)}</span>
           </dd>
         </div>
