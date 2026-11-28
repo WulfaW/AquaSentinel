@@ -245,7 +245,7 @@
 .camera-frame:fullscreen img { width: 100%; height: 100%; object-fit: contain; }
 .camera-fullscreen { position: absolute; top: 9px; right: 9px; display: inline-grid; width: 30px; height: 30px; place-items: center; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px; background: rgba(5, 9, 13, 0.72); color: #f1f5f9; cursor: pointer; transition: background 180ms ease, border-color 180ms ease, transform 180ms ease; }
 .camera-fullscreen:hover { border-color: rgba(255, 255, 255, 0.42); background: rgba(5, 9, 13, 0.92); transform: translateY(-1px); }
-.camera-fullscreen:focus-visible, .panel-inline-link:focus-visible, .analytics-metric-tabs button:focus-visible { outline: 2px solid var(--aqua); outline-offset: 2px; }
+.camera-fullscreen:focus-visible, .panel-inline-link:focus-visible, .analytics-metric-tabs button:focus-visible, .chart-scale-control button:focus-visible { outline: 2px solid var(--aqua); outline-offset: 2px; }
 .camera-caption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 10px; margin-top: 10px; color: var(--secondary); font-size: 9px; }
 .camera-status { width: fit-content; padding: 3px 7px; border: 1px solid rgba(45, 212, 191, 0.22); border-radius: 999px; background: rgba(45, 212, 191, 0.07); color: var(--aqua); font-size: 8px; font-weight: 600; }
 .camera-status.is-stale, .camera-status.is-unavailable { border-color: rgba(251, 191, 36, 0.24); background: rgba(251, 191, 36, 0.07); color: var(--amber); }
@@ -268,6 +268,9 @@
 .chart:first-child .recharts-responsive-container { min-height: 182px; }
 .chart .recharts-cartesian-axis-tick-value { fill: var(--secondary); }
 .chart .recharts-tooltip-wrapper { outline: none; }
+.chart-control-row { display: flex; min-width: 0; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 7px 10px; margin-bottom: 7px; }
+.chart-scale-control { flex: 0 0 auto; }
+.chart-overflow-note { min-width: 0; margin: 0 0 0 auto; padding: 4px 7px; border: 1px solid rgba(251, 191, 36, 0.2); border-radius: 5px; background: rgba(251, 191, 36, 0.05); color: var(--amber); font-size: 8px; line-height: 1.4; text-align: right; }
 .chart-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 5px; padding: 0; list-style: none; }
 .chart-legend li { display: inline-flex; align-items: center; gap: 6px; color: var(--secondary); font-size: 9px; }
 .chart-legend-mark { width: 13px; height: 2px; flex: 0 0 auto; background: var(--legend-colour); }

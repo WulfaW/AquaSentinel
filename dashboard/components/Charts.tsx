@@ -20,6 +20,8 @@ import { thresholdsOf } from "@/lib/types";
 
 const MAX_POINTS = 1500;
 const BAND_SIGMAS = 2;
+const CUSUM_THRESHOLD_MAX = 15;
+type CusumScaleMode = "threshold" | "full";
 
 interface Point {
   t: number;
@@ -138,6 +140,22 @@ function numberText(value: number, locale: string, digits = 2): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
 }
 
+function rawScoreText(value: number, locale: string): string {
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 20 }).format(value);
+}
+
+function scoreOverflow(readings: Reading[]): { count: number; maximum: number } | null {
+  let count = 0;
+  let maximum = 0;
+  readings.forEach(({ score }) => {
+    if (score !== null && Number.isFinite(score) && score > CUSUM_THRESHOLD_MAX) {
+      count += 1;
+      maximum = Math.max(maximum, score);
+    }
+  });
+  return count ? { count, maximum } : null;
+}
+
 function Chart({
   title,
   data,
@@ -151,6 +169,7 @@ function Chart({
   thresholds = [],
   height = 220,
   minimal = false,
+  cusumScale,
 }: {
   title: string;
   data: Point[];
@@ -164,6 +183,11 @@ function Chart({
   thresholds?: ThresholdLine[];
   height?: number;
   minimal?: boolean;
+  cusumScale?: {
+    value: CusumScaleMode;
+    onChange: (value: CusumScaleMode) => void;
+    overflow: { count: number; maximum: number } | null;
+  };
 }) {
   const { t } = useLang();
   const [chartWidth, setChartWidth] = useState(0);
@@ -186,6 +210,23 @@ function Chart({
   return (
     <figure className={`chart${minimal ? " chart-minimal" : ""}`}>
       <figcaption className={minimal ? "sr-only" : undefined}>{title}</figcaption>
+      {cusumScale ? (
+        <div className="chart-control-row">
+          <div className="range-control chart-scale-control" role="group" aria-label={t.charts.scaleSelect}>
+            <button type="button" aria-pressed={cusumScale.value === "threshold"} className={cusumScale.value === "threshold" ? "is-selected" : ""} onClick={() => cusumScale.onChange("threshold")}>
+              {t.charts.thresholdView}
+            </button>
+            <button type="button" aria-pressed={cusumScale.value === "full"} className={cusumScale.value === "full" ? "is-selected" : ""} onClick={() => cusumScale.onChange("full")}>
+              {t.charts.fullRange}
+            </button>
+          </div>
+          {cusumScale.value === "threshold" && cusumScale.overflow ? (
+            <p className="chart-overflow-note" role="status">
+              {t.charts.valuesAboveRange(cusumScale.overflow.count, rawScoreText(cusumScale.overflow.maximum, locale))}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       {legendItems.length > 1 || thresholds.length ? (
         <ul className="chart-legend" aria-label={t.charts.legend}>
           {legendItems.map((item, index) => (
@@ -244,6 +285,7 @@ function Chart({
             />
             <YAxis
               domain={domain ?? [0, "auto"]}
+              allowDataOverflow={cusumScale?.value === "threshold"}
               stroke="var(--muted)"
               fontSize={11}
               width={48}
@@ -253,7 +295,10 @@ function Chart({
               labelFormatter={(value) => stamp(Number(value))}
               formatter={(value, name) => {
                 if (Array.isArray(value)) return [`${numberText(Number(value[0]), locale)}–${numberText(Number(value[1]), locale)} ${unit}`.trim(), name];
-                return [typeof value === "number" ? `${numberText(value, locale, Math.max(decimals, 2))} ${unit}`.trim() : "—", name];
+                const formatted = typeof value === "number"
+                  ? String(name) === t.facts.score ? rawScoreText(value, locale) : numberText(value, locale, Math.max(decimals, 2))
+                  : "—";
+                return [`${formatted} ${unit}`.trim(), name];
               }}
               contentStyle={{ background: "var(--panel-raised)", border: "1px solid var(--line)", borderRadius: 7, fontSize: 11 }}
               labelStyle={{ color: "var(--text)", marginBottom: 4 }}
@@ -302,7 +347,9 @@ function formatMetric(value: number | null, locale: string, unit = "", digits = 
 export function OverviewAnalytics({ readings, range }: { readings: Reading[]; range: RangeKey }) {
   const { t } = useLang();
   const [metric, setMetric] = useState<OverviewMetric>("cusum");
+  const [cusumScale, setCusumScale] = useState<CusumScaleMode>("threshold");
   const limits = useMemo(() => thresholdsOf(readings), [readings]);
+  const overflow = useMemo(() => scoreOverflow(readings), [readings]);
   const data = useMemo(() => downsample(readings), [readings]);
   const shading = useMemo(() => stateBands(readings), [readings]);
   const latest = readings[readings.length - 1];
@@ -338,7 +385,7 @@ export function OverviewAnalytics({ readings, range }: { readings: Reading[]; ra
   const selectedDomain: [number | "auto", number | "auto"] = metric === "active"
     ? [0, 100]
     : metric === "cusum"
-      ? [0, Math.max(limits.displayMax, maximum ?? 0)]
+      ? [0, cusumScale === "threshold" ? CUSUM_THRESHOLD_MAX : Math.max(maximum ?? 0, 0.001)]
       : [0, "auto"];
   const summary = metric === "cusum"
     ? [
@@ -400,7 +447,8 @@ export function OverviewAnalytics({ readings, range }: { readings: Reading[]; ra
             { value: limits.warning, label: t.charts.warning, colour: "var(--warning)" },
             { value: limits.alarm, label: t.charts.alarm, colour: "var(--alarm)" },
           ] : []}
-          height={330}
+          cusumScale={metric === "cusum" ? { value: cusumScale, onChange: setCusumScale, overflow } : undefined}
+          height={300}
           minimal
         />
       </div>
@@ -410,13 +458,15 @@ export function OverviewAnalytics({ readings, range }: { readings: Reading[]; ra
 
 export function Charts({ readings, range = "6h" }: { readings: Reading[]; range?: RangeKey }) {
   const limits = useMemo(() => thresholdsOf(readings), [readings]);
+  const [cusumScale, setCusumScale] = useState<CusumScaleMode>("threshold");
+  const overflow = useMemo(() => scoreOverflow(readings), [readings]);
   const data = useMemo(() => downsample(readings), [readings]);
   const shading = useMemo(() => stateBands(readings), [readings]);
   const hasTemp = useMemo(() => readings.some((reading) => reading.temp_c !== null), [readings]);
   const unit = readings[readings.length - 1]?.unit ?? "mm";
   const { t } = useLang();
   const common = { data, shading, locale: t.locale, range };
-  const scoreMaximum = readings.reduce((maximum, reading) => Math.max(maximum, reading.score ?? 0), limits.displayMax);
+  const scoreMaximum = readings.reduce((maximum, reading) => Math.max(maximum, reading.score ?? 0), 0);
 
   if (!readings.length) return <p className="empty">{t.charts.empty}</p>;
   return (
@@ -443,11 +493,13 @@ export function Charts({ readings, range = "6h" }: { readings: Reading[]; range?
         title={t.charts.score}
         unit=""
         series={[{ key: "score", name: t.facts.score, colour: "var(--series-3)" }]}
-        domain={[0, scoreMaximum]}
+        domain={[0, cusumScale === "threshold" ? CUSUM_THRESHOLD_MAX : scoreMaximum || CUSUM_THRESHOLD_MAX]}
         thresholds={[
           { value: limits.warning, label: t.charts.warning, colour: "var(--warning)" },
           { value: limits.alarm, label: t.charts.alarm, colour: "var(--alarm)" },
         ]}
+        cusumScale={{ value: cusumScale, onChange: setCusumScale, overflow }}
+        height={300}
         {...common}
       />
       {hasTemp ? (
