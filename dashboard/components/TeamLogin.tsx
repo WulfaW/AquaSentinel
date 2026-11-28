@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { LogIn, LogOut, UserRound } from "lucide-react";
 
 import { useLang } from "@/lib/i18n";
 import type { Team } from "@/lib/useTeam";
@@ -34,16 +35,16 @@ export function TeamLogin({ team }: { team: Team }) {
       <span className="team">
         <span className={`team-who ${team.status === "not-member" ? "team-warn" : ""}`}
               title={team.status === "not-member" ? t.team.notMember : t.team.signedInAs(team.email ?? "")}>
-          🔑 {team.email}
+          <UserRound size={14} aria-hidden="true" />{team.email}
         </span>
-        <button className="btn" onClick={team.signOut}>{t.team.logout}</button>
+        <button className="btn" onClick={team.signOut}><LogOut size={13} aria-hidden="true" />{t.team.logout}</button>
       </span>
     );
   }
 
   return (
     <>
-      <button className="btn" onClick={() => dialog.current?.showModal()}>🔑 {t.team.login}</button>
+      <button className="btn" onClick={() => dialog.current?.showModal()}><LogIn size={13} aria-hidden="true" />{t.team.login}</button>
       <dialog ref={dialog} className="modal" aria-labelledby="team-login-title">
         <form onSubmit={submit}>
           <h3 id="team-login-title">{t.team.title}</h3>

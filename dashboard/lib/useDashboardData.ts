@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { demoHistory, DEMO_DEVICE } from "./demo";
+import { demoHistory, DEMO_DEVICE, type DemoScenario } from "./demo";
 import { supabase } from "./supabase";
 import type { Device, DeviceEvent, RangeKey, Reading, Snapshot } from "./types";
 import { RANGES } from "./types";
@@ -52,7 +52,7 @@ export function useDevices(): { devices: Device[]; error: string | null } {
   return { devices, error };
 }
 
-export function useDashboardData(deviceId: string | null, range: RangeKey): DashboardData {
+export function useDashboardData(deviceId: string | null, range: RangeKey, demoScenario: DemoScenario = "alarm"): DashboardData {
   const [readings, setReadings] = useState<Reading[]>([]);
   const [events, setEvents] = useState<DeviceEvent[]>([]);
   const [status, setStatus] = useState<DashboardData["status"]>("loading");
@@ -65,7 +65,7 @@ export function useDashboardData(deviceId: string | null, range: RangeKey): Dash
 
     // Demo mode: simulated history plus a new reading every 10 s.
     if (!supabase) {
-      const { readings: all, events: ev } = demoHistory(24);
+      const { readings: all, events: ev } = demoHistory(24, Date.now(), demoScenario);
       setReadings(all.filter((r) => Date.parse(r.ts) >= since));
       setEvents(ev.slice(-MAX_EVENTS).reverse());
       setStatus("ready");
@@ -130,7 +130,7 @@ export function useDashboardData(deviceId: string | null, range: RangeKey): Dash
       cancelled = true;
       supabase!.removeChannel(channel);
     };
-  }, [deviceId, range]);
+  }, [deviceId, range, demoScenario]);
 
   return {
     mode: supabase ? "live" : "demo",
@@ -145,12 +145,12 @@ export function useDashboardData(deviceId: string | null, range: RangeKey): Dash
 const SNAPSHOT_POLL_MS = 5_000; // near-live; a hidden tab skips it, so a forgotten tab costs no data
 
 /** Latest annotated camera image. Polled: images are too big for realtime messages. */
-export function useSnapshot(deviceId: string | null): Snapshot | null {
+export function useSnapshot(deviceId: string | null, demoScenario: DemoScenario = "alarm"): Snapshot | null {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   useEffect(() => {
     if (!deviceId) return;
     if (!supabase) {
-      setSnapshot({ ts: new Date().toISOString(), src: "/demo-snapshot.jpg" });
+      setSnapshot(demoScenario === "camera" ? null : { ts: new Date().toISOString(), src: "/demo-snapshot.jpg" });
       return;
     }
     let cancelled = false;
@@ -169,6 +169,6 @@ export function useSnapshot(deviceId: string | null): Snapshot | null {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [deviceId]);
+  }, [deviceId, demoScenario]);
   return snapshot;
 }
