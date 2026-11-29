@@ -32,9 +32,9 @@ Onaylı ara toplam: **≈ 662,07 TL**
 | 17 | Perfboard 4×6 cm | 1 | 27,17 | 27,17 | https://www.robotistan.com/4x6cm-cift-yuzlu-pertinaks-2 |
 | 18 | Perfboard 5×5 cm | 1 | 24,08 | 24,08 | https://www.robotistan.com/5x5cm-cift-yuzlu-pertinaks |
 
-B ara toplamı: **≈ 273,67 TL**. **A + B = ≈ 935,78 TL** (1.500 TL altında, kargo ücretli olabilir).
+B ara toplamı: **≈ 273,67 TL**. **A + B = ≈ 935,78 TL (+ B2 ≈ 4,10 TL = **≈ 939,88 TL**)** (1.500 TL altında, kargo ücretli olabilir).
 
-## B2. Robotistan'da bulundu, onay bekliyor (29 Kas)
+## B2. Robotistan: onaylandı (WulfaW sepete ekle butonunu ve fiyatları gördü, 29 Kas)
 
 | # | Ürün | Adet | Birim TL | Link |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ B ara toplamı: **≈ 273,67 TL**. **A + B = ≈ 935,78 TL** (1.500 TL altında,
 | 20 | M3 × 10 mm yıldız silindirik başlı vida (10'lu) | 2 paket | 0,82 | https://www.robotistan.com/m3-10mm-ysb-yildiz-silindirik-bas-metrik-vida-10-adet |
 | 21 | M3 somun (50'li) | 1 paket | 0,96 | https://www.robotistan.com/m3-somun-50-adet |
 
-Not: bu satırlar arama sonucundan okundu, ürün sayfasında paket adedini ve stoğu kontrol edin. 12 V 2 A adaptör Robotistan'da var (GePro UM-0285, 213,64 TL, https://www.robotistan.com/gepro-um-75-12v-500ma-adaptor-6360), **3 A yok**; fiş ölçüsü ve gerçek akım sayfada doğrulanmalı.
+Not: 12 V 2 A adaptör Robotistan'da var (GePro UM-0285, 213,64 TL, https://www.robotistan.com/gepro-um-75-12v-500ma-adaptor-6360), **3 A yok**; fiş ölçüsü ve gerçek akım sayfada doğrulanmalı.
 
 ## C. Önce evde bak
 
