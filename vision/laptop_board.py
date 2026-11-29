@@ -8,7 +8,7 @@ Stand-ins replace the three things only the board has:
   - App Lab's App.run loop.
 
 Everything else is the real thing: the pipeline, the detector, the uploads to Supabase
-(as a separate test device), Telegram, remote reset from the dashboard.
+(as a separate test device), Telegram, reset requests from the dashboard.
 
     python vision/laptop_board.py --register                 # once: test device secret + SQL
     python vision/laptop_board.py --synthetic                # pollutant arrives after 10 min

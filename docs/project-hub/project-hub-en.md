@@ -57,12 +57,12 @@ AquaSentinel uses both halves of the UNO Q for what each does best, and the spli
 | **Talks over** | Bridge (RPC): heartbeat every 2 s, alarm request, state and temperature queries | |
 
 **Fail-safe by design:**
-- The microcontroller expects a heartbeat from Linux every 2 s. If none arrives for 10 s (a crash, a freeze, a reboot), it closes the valve on its own and blinks **FAIL**.
+- The microcontroller expects a heartbeat from Linux every 2 s. If none arrives for 6 s (three missed in a row: a crash, a freeze, a reboot), it closes the valve on its own and blinks **FAIL**.
 - It **boots** with the valve closed and only opens it after Linux is alive *and* a person has pressed reset.
 - An alarm can never be cleared by software alone: reopening the water always needs a human.
 - That human doesn't have to be in the lab. A signed-in team member can request a reset from the dashboard, but **the dashboard never opens the valve**: nothing on the network can tell whether the water is safe again, so the valve reopens only when someone presses the physical reset button on the device. Every remote request is logged with who asked and acknowledged by the device, and a request the device didn't pick up within 10 minutes expires.
 - 10 kΩ pull-downs on the MOSFET inputs keep the valve closed even while the microcontroller is still starting up.
-- **No watching, no water.** If the camera delivers no image for 30 s, or too few animals are visible for 60 s, the Linux side stops its heartbeat on purpose. The microcontroller then closes the valve, and the team gets a message saying why. When the view is back, the valve still waits for a human reset.
+- **No watching, no water.** If the camera delivers no new image for 10 s (or keeps repeating a frozen one), or too few animals are visible for 30 s, the Linux side stops its heartbeat on purpose. The microcontroller then closes the valve, and the team gets a message saying why. When the view is back, the valve still waits for a human reset.
 - If the device goes silent (power cut, network down), it can't report that itself. So the cloud database watches for it: after 5 minutes without data it messages the team on Telegram, and again when data is back.
 
 ![LED matrix states](../images/led-matrix-states.png)
@@ -122,7 +122,7 @@ All code is in the project repository `[TODO: public GitHub link]`.
 | **Vision** (Python + OpenCV) | Detection against an empty-cell background, frame-to-frame tracking, behaviour metrics per 10 s window |
 | **Anomaly detector** | Robust baseline (median and MAD), two-sided CUSUM; the alarm latches until a human resets it |
 | **Telemetry** | Uploads every window to Supabase from a background thread and buffers in SQLite when offline. The board writes only through database functions that check a per-device secret. |
-| **Dashboard** (Next.js) | Live state, speed with its normal range, activity, evidence score, temperature, camera image, event log, browser alerts, CSV download, Turkish / English. Team login for the remote alarm reset. |
+| **Dashboard** (Next.js) | Live state, speed with its normal range, activity, evidence score, temperature, camera image, event log, browser alerts, CSV download, Turkish / English. Team login to request an alarm reset (recorded; the valve opens only with the button on the device). |
 | **Telegram** | The board messages the team on warning, on alarm (with the camera image), on fail-safe and when it's back to normal. The database adds a message when the device goes silent and when it's back. |
 | **Lab tools** (laptop) | Replay a recorded video through the exact same pipeline, set the scale by clicking two points on a ruler, generate test videos with a known answer, and analyse long clean-water runs to choose the alarm thresholds |
 
@@ -136,12 +136,12 @@ All code is in the project repository `[TODO: public GitHub link]`.
 - A reset request is accepted only from a signed-in account on the team list. The database checks that itself; hiding the button is just for clarity.
 
 **How we kept it reliable:** every change runs automated checks:
-- 68 Python tests check the vision pipeline against videos with known answers and the detector against long runs of clean-water noise. They also run the whole board app against stand-ins for the camera, the microcontroller, the database and Telegram, including:
-  - an alarm followed by a reset from the dashboard
-  - the camera going blind, which closes the valve
+- 90 Python tests check the vision pipeline against videos with known answers and the detector against long runs of clean-water noise. They also run the whole board app against stand-ins for the camera, the microcontroller, the database and Telegram, including:
+  - a reset request from the dashboard, which is recorded but leaves the valve closed until the button on the device is pressed
+  - the camera going blind or freezing, which closes the valve
   - the animals disappearing from view, which closes it too
-- 55 database checks cover the security rules above, the reset commands, the offline alert and the nightly clean-up of old data.
-- The microcontroller's safety rules are plain C++, so 19 tests run them on a laptop. They cover booting closed, the 10 s watchdog, the latched alarm, reset only while Linux is alive, never reopening by itself, the `millis()` rollover after 49 days and the button debounce. We checked every test by deliberately breaking the rule it guards and watching it fail.
+- 56 database checks cover the security rules above, the reset commands, the offline alert and the nightly clean-up of old data.
+- The microcontroller's safety rules are plain C++, so 26 tests run them on a laptop. They cover booting closed, the 6 s watchdog, no pump against a closed valve, the pump pulses, the latched alarm, reset only while Linux is alive, never reopening by itself, the `millis()` rollover after 49 days and the button debounce. We checked the core rules by deliberately breaking each one and watching its test fail.
 - The dashboard is built.
 - The firmware is compiled for the UNO Q.
 
@@ -171,7 +171,7 @@ We also built a **baseline report** tool. It replays the detector on a long clea
 - **Baseline:** `[TODO: X h of clean water, n animals, typical speed ± spread, temperature range, Q10, false alarms]`
 - **Pollutant test (dose-response):** `[TODO: substance (e.g. NaCl as a reference toxicant), concentrations, time to alarm at each]`
 - **Comparison with OECD 202:** `[TODO: 24/48 h immobilisation in the standard test vs. AquaSentinel's time to alarm]`
-- **Fail-safe tests:** `[TODO: unplug Linux / kill the app → valve closes in ≤ 10 s; power loss → valve closed]`
+- **Fail-safe tests:** `[TODO: unplug Linux / kill the app → valve closes in ≤ 6 s; power loss → valve closed]`
 - **Animal welfare:** `[TODO: survival after N days in the flow cell]`
 
 `[TODO: demo video: normal flow → pollutant added → speed drops → ALARM → valve closes → Telegram message → reset]`

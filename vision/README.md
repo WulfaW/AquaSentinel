@@ -63,7 +63,7 @@ python vision/replay.py data/raw/2026-10-24_normal_az_01.mp4 --background data/r
 - **Microcontroller:** follows the rules in `app/sketch/safety.h`: it boots in fail-safe, has a 10 s heartbeat watchdog, latches alarms and accepts a reset only while Linux is alive.
 - **Camera:** plays frames in real time from a synthetic video, a recorded video or the webcam.
 
-Everything else is real: the pipeline, the detector, the uploads to Supabase, Telegram and the remote reset. That makes it possible to test the dashboard, the alerts and the reset button before the hardware exists. Later it can play the team's Daphnia videos onto the live dashboard, for example for the demo video.
+Everything else is real: the pipeline, the detector, the uploads to Supabase, Telegram and the dashboard's reset requests. That makes it possible to test the dashboard, the alerts and the reset button before the hardware exists. Later it can play the team's Daphnia videos onto the live dashboard, for example for the demo video.
 
 It uploads as a separate test device, `laptop-test`, so the real `lab-1` data stays clean. Register it once:
 

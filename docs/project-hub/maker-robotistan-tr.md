@@ -72,12 +72,12 @@ Birkaç Daphnia, ince cam pencereli bir akış hücresinde yaşar. Numune suyu h
 | **Neden burada** | İşlem gücü ve ağ bağlantısı gerekir | Gerçek zamanlı tepki vermeli ve her koşulda çalışmalı |
 | **Haberleşme** | Bridge (RPC): 2 saniyede bir "hayattayım" sinyali, alarm isteği, durum ve sıcaklık sorgusu | |
 
-- **Güvenli mod:** Mikrodenetleyici Linux'tan 2 saniyede bir sinyal bekler. 10 saniye boyunca sinyal gelmezse (çökme, donma, yeniden başlama) vanayı kendi başına kapatır ve **FAIL** yazısını yakıp söndürür.
+- **Güvenli mod:** Mikrodenetleyici Linux'tan 2 saniyede bir sinyal bekler. 6 saniye boyunca sinyal gelmezse (üst üste üç sinyal kaçarsa: çökme, donma, yeniden başlama) vanayı kendi başına kapatır ve **FAIL** yazısını yakıp söndürür.
 - Kart **vana kapalıyken açılır**; vanayı ancak Linux çalışıyorsa *ve* bir insan sıfırlama butonuna bastıysa açar.
 - Alarm yalnızca yazılımla kaldırılamaz: suyu yeniden açmak her zaman bir insan gerektirir.
 - Bu insanın laboratuvarda olması gerekmez. Giriş yapmış bir ekip üyesi panelden sıfırlama isteyebilir, ancak **panel vanayı asla açmaz**: ağdan suyun güvenli olduğu doğrulanamaz, bu yüzden vana yalnızca cihazdaki fiziksel düğmeye biri bastığında açılır. Her uzaktan istek, isteyen kişiyle birlikte kaydedilir ve cihaz isteği kaydettiğini bildirir. Cihazın 10 dakika içinde almadığı istek geçersiz olur.
 - MOSFET girişlerindeki 10 kΩ pull-down dirençler, mikrodenetleyici daha açılırken bile vanayı kapalı tutar.
-- **İzleme yoksa su da yok.** Kamera 30 saniye görüntü vermezse ya da 60 saniye boyunca yeterli hayvan görünmezse Linux tarafı "hayattayım" sinyalini bilerek keser. Mikrodenetleyici vanayı kapatır ve ekibe nedenini bildiren bir mesaj gider. Görüntü geri geldiğinde de vana yeniden açılmak için bir insanın sıfırlamasını bekler.
+- **İzleme yoksa su da yok.** Kamera 10 saniye yeni görüntü vermezse (ya da donmuş görüntüyü tekrarlarsa) veya 30 saniye boyunca yeterli hayvan görünmezse Linux tarafı "hayattayım" sinyalini bilerek keser. Mikrodenetleyici vanayı kapatır ve ekibe nedenini bildiren bir mesaj gider. Görüntü geri geldiğinde de vana yeniden açılmak için bir insanın sıfırlamasını bekler.
 - Cihaz susarsa (elektrik kesintisi, internet kopması) bunu kendisi bildiremez. Bu yüzden bulut veritabanı cihazı izler: 5 dakika veri gelmezse ekibe Telegram'dan mesaj gönderir, veri tekrar gelince bir kez daha haber verir.
 
 ![LED matris durumları](../images/led-matrix-states.png)
@@ -123,7 +123,7 @@ Tüm elektronik, sudan uzakta **3D baskı bir kutuda** durur:
 - **Görüntü işleme (Python + OpenCV):** boş hücre referansına göre tespit, kareden kareye takip, her 10 saniyede davranış ölçümleri.
 - **Anomali dedektörü:** sağlam istatistikle (medyan, MAD) referans ve iki yönlü CUSUM. Alarm, bir insan sıfırlayana kadar kilitli kalır.
 - **Veri gönderimi:** Her ölçüm arka planda Supabase'e gönderilir; internet yoksa SQLite'ta biriktirilir. Kart veritabanına yalnızca cihaz anahtarını doğrulayan fonksiyonlar üzerinden yazabilir.
-- **Canlı panel (Next.js):** anlık durum, normal aralığıyla birlikte yüzme hızı, aktivite, kanıt skoru, sıcaklık, kamera görüntüsü, olay günlüğü, tarayıcı bildirimleri, CSV indirme; Türkçe ve İngilizce. Uzaktan alarm sıfırlama için ekip girişi.
+- **Canlı panel (Next.js):** anlık durum, normal aralığıyla birlikte yüzme hızı, aktivite, kanıt skoru, sıcaklık, kamera görüntüsü, olay günlüğü, tarayıcı bildirimleri, CSV indirme; Türkçe ve İngilizce. Ekip girişiyle alarm sıfırlama isteği bırakılır (kaydedilir; vana yalnızca cihazdaki düğmeyle açılır).
 - **Telegram:** Kart; uyarıda, alarmda (kamera görüntüsüyle), güvenli moda geçişte ve normale dönüşte ekibe mesaj gönderir. Veritabanı da cihaz sustuğunda ve tekrar veri gönderdiğinde mesaj ekler.
 - **Laboratuvar araçları (bilgisayarda):** kaydedilmiş bir videoyu kartla aynı yazılımdan geçirme, cetvel üzerinde iki noktaya tıklayarak ölçek ayarlama, doğru cevabı bilinen test videoları üretme ve alarm eşiklerini seçmek için uzun temiz su kayıtlarını analiz etme.
 - **Herkese açık ama vana açamayan bir panel:** Jüri dahil herkes canlı paneli hesap açmadan izleyebilir. Yazma izinleri doğrudan veritabanında kilitlidir:
@@ -131,9 +131,9 @@ Tüm elektronik, sudan uzakta **3D baskı bir kutuda** durur:
   - Ziyaretçiler ölçümleri ve olayları okuyabilir, başka hiçbir şey yapamaz.
   - Sıfırlama isteği yalnızca ekip listesindeki, giriş yapmış bir hesaptan kabul edilir. Bunu veritabanı kendisi kontrol eder; butonu gizlemek yalnızca kolaylık içindir.
 - **Güvenilirlik:** Her değişiklikte otomatik kontroller çalışır:
-  - 68 Python testi; görüntü işlemeyi doğru cevabı bilinen videolarla, dedektörü uzun temiz su gürültüsüyle sınar ve kart uygulamasının tamamını kamera, mikrodenetleyici, veritabanı ve Telegram yerine geçen taklitlerle çalıştırır. Bunlara panelden sıfırlama istenen ve düğmeyle açılan bir alarm, kameranın görüntü vermemesi ve hayvanların görüş alanından kaybolması dahildir; son ikisinde vana kapanır.
-  - 55 veritabanı kontrolü: yukarıdaki güvenlik kuralları, sıfırlama komutları, cihaz susma uyarısı ve eski verilerin gece temizliği
-  - mikrodenetleyicinin güvenlik kuralları sade C++ ile yazıldığı için bilgisayarda 19 testle sınanır: vana kapalı açılış, 10 saniyelik bekçi, kilitli alarm, yalnızca Linux çalışırken sıfırlama, kendiliğinden asla açılmama, 49 gün sonra `millis()` sayacının başa dönmesi ve buton titreşimi. Her testi, koruduğu kuralı bilerek bozup testin hata verdiğini görerek doğruladık.
+  - 90 Python testi; görüntü işlemeyi doğru cevabı bilinen videolarla, dedektörü uzun temiz su gürültüsüyle sınar ve kart uygulamasının tamamını kamera, mikrodenetleyici, veritabanı ve Telegram yerine geçen taklitlerle çalıştırır. Bunlara panelden sıfırlama istenen ama vananın kapalı kaldığı, ancak cihazdaki düğmeyle açılan bir alarm, kameranın görüntü vermemesi ya da donması ve hayvanların görüş alanından kaybolması dahildir; son ikisinde vana kapanır.
+  - 56 veritabanı kontrolü: yukarıdaki güvenlik kuralları, sıfırlama komutları, cihaz susma uyarısı ve eski verilerin gece temizliği
+  - mikrodenetleyicinin güvenlik kuralları sade C++ ile yazıldığı için bilgisayarda 26 testle sınanır: vana kapalı açılış, 6 saniyelik bekçi, kapalı vanaya karşı pompanın çalışmaması, pompa aralıkları, kilitli alarm, yalnızca Linux çalışırken sıfırlama, kendiliğinden asla açılmama, 49 gün sonra `millis()` sayacının başa dönmesi ve buton titreşimi. Temel kuralları tek tek bilerek bozup testlerinin hata verdiğini görerek doğruladık.
   - panelin derlenmesi
   - UNO Q için firmware derlemesi
 
@@ -158,7 +158,7 @@ Uzun temiz su kayıtları için bir **referans raporu** aracı da geliştirdik. 
 - **Temiz su referansı:** [YAPILACAK: süre, hayvan sayısı, tipik hız ± sapma, sıcaklık aralığı, Q10, yanlış alarm]
 - **Kirletici testi (doz-yanıt):** [YAPILACAK: madde (ör. referans toksik madde olarak NaCl), derişimler, her birinde alarm süresi]
 - **OECD 202 karşılaştırması:** [YAPILACAK: standart testte 24/48 saatlik hareketsizlik ve AquaSentinel'in alarm süresi]
-- **Güvenli mod testleri:** [YAPILACAK: Linux kapatılınca ≤ 10 sn içinde vana kapanıyor mu, elektrik kesilince vana kapalı mı]
+- **Güvenli mod testleri:** [YAPILACAK: Linux kapatılınca ≤ 6 sn içinde vana kapanıyor mu, elektrik kesilince vana kapalı mı]
 - **Hayvan refahı:** [YAPILACAK: N gün sonra akış hücresinde hayatta kalma]
 
 [YAPILACAK: demo videosu: normal akış → kirletici eklenir → hız düşer → ALARM → vana kapanır → Telegram mesajı → sıfırlama]
