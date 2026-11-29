@@ -493,20 +493,20 @@ z
     <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #c0582a" x="639" y="325.098625" transform="rotate(-0 639 325.098625)">Water temperature (DS18B20)</text>
    </g>
    <g id="text_13">
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #d6342c" transform="translate(554.511656 386.151694)">Watchdog: no heartbeat for 10 s</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #d6342c" transform="translate(557.71225 386.151694)">Watchdog: no heartbeat for 6 s</text>
     <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #d6342c" transform="translate(563.452188 396.525556)">→ closes the valve on its own</text>
    </g>
    <g id="text_14">
     <g id="patch_39">
-     <path d="M 398.165453 229.583182 
-L 487.434547 229.583182 
-L 487.434547 209.616818 
-L 398.165453 209.616818 
+     <path d="M 399.210734 229.583182 
+L 486.389266 229.583182 
+L 486.389266 209.616818 
+L 399.210734 209.616818 
 z
 " style="fill: #ffffff; opacity: 0.9"/>
     </g>
     <text style="font-size: 8.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(401.897211 217.085521)">heartbeat every 2 s</text>
-    <text style="font-size: 8.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(399.327453 226.695041)">alarm · reset request</text>
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(400.372734 226.695041)">alarm · pump pulses</text>
    </g>
    <g id="text_15">
     <g id="patch_40">
@@ -590,7 +590,7 @@ z
    </g>
    <g id="text_31">
     <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(941.735281 359.334656)">public · Turkish / English</text>
-    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(936.543703 369.944973)">team login → remote reset</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(935.66825 369.944973)">team login → reset request</text>
    </g>
    <g id="text_32">
     <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="993.6" y="520.618359" transform="rotate(-0 993.6 520.618359)">Telegram team group</text>
@@ -613,15 +613,15 @@ z
    </g>
    <g id="text_35">
     <g id="patch_44">
-     <path d="M 790.004375 279.702344 
-L 865.995625 279.702344 
-L 865.995625 260.297656 
-L 790.004375 260.297656 
+     <path d="M 778.00375 279.702344 
+L 877.99625 279.702344 
+L 877.99625 260.297656 
+L 778.00375 260.297656 
 z
 " style="fill: #ffffff; opacity: 0.9"/>
     </g>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(801.396875 267.576406)">reset request</text>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(791.204375 276.838594)">(the MCU decides)</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(783.579375 267.576406)">reset request (logged;</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(779.20375 276.838594)">valve: button on device)</text>
    </g>
    <g id="text_36">
     <g id="patch_45">
@@ -646,7 +646,7 @@ z
     <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="1105.2" y="437.8075" transform="rotate(-0 1105.2 437.8075)">device silent</text>
    </g>
    <g id="text_38">
-    <text style="font-weight: 700; font-size: 9.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="576" y="659.6115" transform="rotate(-0 576 659.6115)">Fail-safe by design: boots with the valve closed · an alarm needs a human reset · no heartbeat, no camera image or no animals in view → the valve closes</text>
+    <text style="font-weight: 700; font-size: 9.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="576" y="659.6115" transform="rotate(-0 576 659.6115)">Fail-safe by design: boots with the valve closed · only the button on the device reopens it · no heartbeat, no camera image or no animals in view → the valve closes</text>
    </g>
   </g>
  </g>

@@ -493,7 +493,7 @@ z
     <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #c0582a" x="639" y="325.174813" transform="rotate(-0 639 325.174813)">Su sıcaklığı (DS18B20)</text>
    </g>
    <g id="text_13">
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #d6342c" transform="translate(536.987813 386.115756)">Bekçi: 10 sn "hayattayım" sinyali yoksa</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #d6342c" transform="translate(540.188406 386.115756)">Bekçi: 6 sn "hayattayım" sinyali yoksa</text>
     <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #d6342c" transform="translate(561.929156 396.489619)">→ vanayı kendi başına kapatır</text>
    </g>
    <g id="text_14">
@@ -506,7 +506,7 @@ z
 " style="fill: #ffffff; opacity: 0.9"/>
     </g>
     <text style="font-size: 8.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(392.14925 216.954213)">2 sn'de bir "hayattayım"</text>
-    <text style="font-size: 8.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(396.410133 226.82635)">alarm · sıfırlama isteği</text>
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(398.329508 226.82635)">alarm · pompa aralığı</text>
    </g>
    <g id="text_15">
     <g id="patch_40">
@@ -590,7 +590,7 @@ z
    </g>
    <g id="text_31">
     <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(926.661094 360.642125)">herkese açık · Türkçe / İngilizce</text>
-    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(929.431906 371.252442)">ekip girişi → uzaktan sıfırlama</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(934.89425 371.54632)">ekip girişi → sıfırlama isteği</text>
    </g>
    <g id="text_32">
     <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="993.6" y="520.618359" transform="rotate(-0 993.6 520.618359)">Telegram ekip grubu</text>
@@ -613,15 +613,15 @@ z
    </g>
    <g id="text_35">
     <g id="patch_44">
-     <path d="M 785.75625 279.803594 
-L 870.24375 279.803594 
-L 870.24375 260.196406 
-L 785.75625 260.196406 
+     <path d="M 778.75875 279.930156 
+L 877.24125 279.930156 
+L 877.24125 260.069844 
+L 778.75875 260.069844 
 z
 " style="fill: #ffffff; opacity: 0.9"/>
     </g>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(798.585 267.677656)">sıfırlama isteği</text>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(786.95625 276.939844)">(son karar MCU'nun)</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(784.66125 267.551094)">sıfırlama isteği (kayıt;</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(779.95875 277.066406)">vana: cihazdaki düğme)</text>
    </g>
    <g id="text_36">
     <g id="patch_45">
@@ -646,7 +646,7 @@ z
     <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="1105.2" y="437.8075" transform="rotate(-0 1105.2 437.8075)">cihaz sessiz</text>
    </g>
    <g id="text_38">
-    <text style="font-weight: 700; font-size: 9.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="576" y="659.679" transform="rotate(-0 576 659.679)">Güvenli tasarım: vana kapalı açılır · alarm bir insan sıfırlamadan kalkmaz · sinyal, kamera görüntüsü ya da görünen hayvan yoksa → vana kapanır</text>
+    <text style="font-weight: 700; font-size: 9.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="576" y="659.7285" transform="rotate(-0 576 659.7285)">Güvenli tasarım: vana kapalı açılır · vanayı yalnızca cihazdaki düğme yeniden açar · sinyal, kamera görüntüsü ya da görünen hayvan yoksa → vana kapanır</text>
    </g>
   </g>
  </g>
