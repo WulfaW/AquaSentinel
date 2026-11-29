@@ -48,7 +48,7 @@ The MCU exposes these functions; Python calls them with `Bridge.call(name)`:
 |---|---|
 | `heartbeat` | Feeds the watchdog. Must arrive at least every 6 s (Linux sends one every 2 s), or the MCU enters `FAILSAFE`. |
 | `raise_alarm` | `NORMAL` → `ALARM`: valve closes, buzzer on, **pump stops** (a peristaltic pump must never push against a closed valve) |
-| `request_reset` | Back to `NORMAL`, only if heartbeats are fresh. For the dashboard's reset button. |
+| `request_reset` | Back to `NORMAL`, only if heartbeats are fresh. Called when the physical button is pressed; `main.py` no longer calls it for a dashboard request. |
 | `set_pump(on_ms, period_ms)` | Pump pulses: on for `on_ms` out of every `period_ms`; `0, 0` = continuous (default). Settings that never run the pump, or run it less than once per 10 min, are refused. Sent with every heartbeat when `pump_on_s` is set. |
 | `get_state` | Returns `0` NORMAL, `1` ALARM, `2` FAILSAFE |
 | `get_pump_quiet_ms` | Milliseconds since the last pump pulse ended; `0` while pumping or when the pump runs continuously; `600000` when the pump is off for good (ALARM, FAILSAFE). `main.py` skips windows that end too soon after a pulse. |
@@ -125,11 +125,11 @@ Only fixed pictures are used. The library's scrolling text blocks `loop()` while
 
 ## Reset from the dashboard
 
-A signed-in team member can press **Reset alarm** on the dashboard ([setup](../dashboard/README.md#team-login-alarm-reset)). The board asks Supabase for such commands every 5 s with its device secret (`fetch_commands()`), logs a `REMOTE_RESET` event with the requester's e-mail and calls `request_reset` on the MCU. The MCU still decides: it only reopens the valve while heartbeats are fresh. If it stays in `ALARM` or `FAILSAFE`, the board logs `REMOTE_RESET_REFUSED`. A reset nobody picked up expires after 10 minutes, so an old click can't reopen the valve later.
+A signed-in team member can press **Reset alarm** on the dashboard ([setup](../dashboard/README.md#team-login-alarm-reset)). The board asks Supabase for such commands every 5 s with its device secret (`fetch_commands()`), logs a `REMOTE_RESET` event with the requester's e-mail and a `REMOTE_RESET_ACK` event, and **does not touch the valve**: nothing on the network can tell whether the water is safe again, so the valve reopens only when someone presses the reset button on the device (then the MCU goes `NORMAL` and the board clears the detector evidence). A dashboard request is therefore a recorded, acknowledged request, not a remote switch. A reset nobody picked up expires after 10 minutes, so an old click can't reopen the valve later.
 
 ## What main.py does
 
-Every frame: camera → detection and tracking. Every window (10 s): behaviour metrics → anomaly detector → on `ALARM`, `raise_alarm` to the MCU, once. Every 2 s: heartbeat, MCU state and water temperature. When a human resets the MCU (button or dashboard), the detector's evidence is cleared too. If configured, every window and every state change also goes to the dashboard.
+Every frame: camera → detection and tracking. Every window (10 s): behaviour metrics → anomaly detector → on `ALARM`, `raise_alarm` to the MCU, once. Every 2 s: heartbeat, MCU state and water temperature. When a human resets the MCU with the button on the device, the detector's evidence is cleared too. A dashboard reset request is only recorded and acknowledged. If configured, every window and every state change also goes to the dashboard.
 
 **Fail closed when the animals can't be watched.** A camera that delivers no new image for `blind_timeout_s` (default 10 s; a frozen stream that keeps repeating its last frame counts too), or too few visible animals for `no_animals_timeout_s` (default 30 s), means nobody is watching the water:
 - `main.py` logs `MONITOR_LOST` with the reason and alerts the team.

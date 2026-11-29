@@ -229,7 +229,7 @@ def test_camera_source_comes_from_the_environment_or_the_settings(tmp_path, monk
     assert FakeCamera.source == "rtsp://phone/stream"
 
 
-def test_dashboard_reset_reopens_the_valve(tmp_path, monkeypatch):
+def test_dashboard_reset_never_reopens_the_valve(tmp_path, monkeypatch):
     mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
     # A team member presses "Reset" on the dashboard once the alarm is on.
     supabase.pending_commands = [{"command_id": 1, "command_type": "RESET", "requested_by": "member@lab.org",
@@ -237,13 +237,35 @@ def test_dashboard_reset_reopens_the_valve(tmp_path, monkeypatch):
     supabase.release_commands = lambda: mcu.state == 1
     run_main(tmp_path, monkeypatch, mcu, supabase, telegram)
 
-    assert len(mcu.alarms) >= 1 and len(mcu.resets) == 1
-    assert mcu.resets[0] > mcu.alarms[0]
+    assert len(mcu.alarms) >= 1
+    assert mcu.resets == []  # the board never asks the MCU to reopen on a remote request
+    assert mcu.state == 1  # still ALARM: only the button on the device reopens the valve
     events = [(e["type"], e.get("detail")) for e in supabase.events()]
     event_types = [t for t, _ in events]
     assert ("REMOTE_RESET", "requested by member@lab.org") in events
-    assert "REMOTE_RESET_REFUSED" not in event_types
+    assert "REMOTE_RESET_ACK" in event_types
     after = event_types[event_types.index("REMOTE_RESET"):]
+    assert "MCU_NORMAL" not in after and "RESET" not in after  # evidence is kept until a human resets
+
+
+def test_button_after_a_dashboard_request_reopens_the_valve(tmp_path, monkeypatch):
+    mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
+    supabase.pending_commands = [{"command_id": 1, "command_type": "RESET", "requested_by": "member@lab.org",
+                                  "requested_at": "2026-10-24T10:00:00Z"}]
+    supabase.release_commands = lambda: mcu.state == 1
+    real_call = mcu.call
+
+    def call_with_button(name, *args, timeout=10):
+        out = real_call(name, *args, timeout=timeout)
+        # The operator walks to the device and presses the button after the acknowledgement.
+        if name == "heartbeat" and mcu.state == 1 and any(e["type"] == "REMOTE_RESET_ACK" for e in supabase.events()):
+            mcu.state = 0
+        return out
+
+    mcu.call = call_with_button
+    run_main(tmp_path, monkeypatch, mcu, supabase, telegram)
+    event_types = [e["type"] for e in supabase.events()]
+    after = event_types[event_types.index("REMOTE_RESET_ACK"):]
     assert "MCU_NORMAL" in after and "RESET" in after  # valve open again, detector evidence cleared
     assert any("Back to normal" in text for _, text, _ in telegram.calls)
 

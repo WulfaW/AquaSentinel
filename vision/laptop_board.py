@@ -113,7 +113,7 @@ class FakeMcu:
                 return True  # no pump on a laptop
             elif name == "request_reset":
                 if self.fresh():
-                    self._set(0, "reset from the dashboard")
+                    self._set(0, "reset accepted (button)")
             return None
 
 

@@ -188,8 +188,8 @@ grant execute on function public.upload_snapshot(text, text, text, timestamptz) 
 -- ---------------------------------------------------------------------------
 --
 -- A signed-in team member asks for a reset with request_reset(); the board picks it
--- up with fetch_commands() (device secret) and forwards it to the microcontroller,
--- which only reopens the valve if Linux is alive. Commands expire after 10 minutes.
+-- up with fetch_commands() (device secret), logs and acknowledges it. It does NOT open
+-- the valve: only the physical reset button on the device does. Commands expire after 10 minutes.
 
 -- Who may reset: e-mail addresses of team members' Supabase Auth accounts.
 -- Not visible through the API at all (no grants, no policies).

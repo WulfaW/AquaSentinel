@@ -16,8 +16,9 @@ type Phase =
   // Events with an id above `after` arrived after the request (ids only grow, so no clock skew).
   | { kind: "requested"; after: number; at: number };
 
-/** "Reset alarm" for signed-in team members while the valve is closed. The board forwards it
- * to the microcontroller, which only reopens the valve while the Linux side is alive. */
+/** "Request reset" for signed-in team members while the valve is closed. The board records and
+ * acknowledges the request (REMOTE_RESET, REMOTE_RESET_ACK); it never opens the valve. Only the
+ * physical button on the device does, then the MCU goes NORMAL ("done" below). */
 export function ResetControl({ deviceId, latest, events, online, now }: {
   deviceId: string | null;
   latest: Reading | null;

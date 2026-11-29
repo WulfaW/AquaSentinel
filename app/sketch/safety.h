@@ -39,8 +39,9 @@ class Safety {
     if (state_ == NORMAL) state_ = ALARM;
   }
 
-  // A human pressed the button or reset from the dashboard. Leaving ALARM or
-  // FAILSAFE always needs this, and only works while Linux is alive.
+  // A human pressed the button on the device. Leaving ALARM or FAILSAFE always
+  // needs this, and only works while Linux is alive. (The Bridge RPC `request_reset`
+  // still exists but main.py no longer calls it for a dashboard request.)
   bool requestReset(uint32_t now) {
     if (!heartbeatFresh(now)) return false;
     state_ = NORMAL;

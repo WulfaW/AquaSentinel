@@ -88,7 +88,7 @@ Open http://localhost:3000.
 
 ### 4. Team login (alarm reset)
 
-The **🔑 Team login** button lets team members reset an alarm from the dashboard, e.g. after changing the sample. Visitors don't need an account and never see the reset button.
+The **🔑 Team login** button lets team members leave a reset request on the dashboard, e.g. after changing the sample; the valve itself opens only with the reset button on the device. Visitors don't need an account and never see the reset button.
 
 1. **Authentication → Sign In / Providers**: keep **Email** on. Turn **off "Allow new users to sign up"**, so only accounts you create exist.
 2. **Authentication → Users → Add user → Create new user** for each team member: e-mail, a password, and tick **Auto Confirm User**.
@@ -102,7 +102,7 @@ How it's protected:
 - `request_reset()` checks the signed-in user's e-mail against `team_members` in the database. Hiding the button is only for clarity; a visitor or a signed-in stranger is refused by the database.
 - The team list itself can't be read through the API.
 - Repeated clicks don't queue more resets. A reset the board didn't pick up within 10 minutes expires.
-- The microcontroller has the last word: it only reopens the valve while the Linux side is alive. The board logs who asked (`REMOTE_RESET`) and whether the MCU refused (`REMOTE_RESET_REFUSED`).
+- A dashboard reset never opens the valve. The board logs who asked (`REMOTE_RESET`) and acknowledges it (`REMOTE_RESET_ACK`); the valve reopens only when someone presses the reset button on the device (the MCU then goes `NORMAL`).
 - Passwords are handled by Supabase Auth; the dashboard never sees more than the login session in the browser.
 
 ### 5. Offline alert (after the Telegram bot)

@@ -62,8 +62,8 @@ stateDiagram-v2
     [*] --> FAILSAFE: power on
     NORMAL --> ALARM: Linux reports ALARM
     NORMAL --> FAILSAFE: no heartbeat for 6 s
-    ALARM --> NORMAL: manual reset (button or dashboard)
-    FAILSAFE --> NORMAL: heartbeats resume + manual reset
+    ALARM --> NORMAL: manual reset (the button on the device)
+    FAILSAFE --> NORMAL: heartbeats resume + the button on the device
     ALARM --> FAILSAFE: no heartbeat for 6 s
 ```
 
@@ -75,9 +75,13 @@ stateDiagram-v2
 
 **Plumbing.** The valve goes on the inlet side, between the sample container and the pump. A peristaltic pump is positive-displacement: run against a closed valve it builds pressure (hoses come off, glass unsticks, animals are hurt), so ALARM and FAILSAFE stop the pump together with the valve. In ALARM the animals stay in the cell and are still watched, but no new water arrives.
 
-The MCU **boots into `FAILSAFE`** and sets its outputs to safe values before starting the Bridge, because `Bridge.begin()` can block while Linux is still booting. Leaving `ALARM` or `FAILSAFE` always needs a human (button or dashboard) and fresh heartbeats. The system never reopens the water supply on its own.
+The MCU **boots into `FAILSAFE`** and sets its outputs to safe values before starting the Bridge, because `Bridge.begin()` can block while Linux is still booting. Leaving `ALARM` or `FAILSAFE` always needs a human at the device (the reset button) and fresh heartbeats; a dashboard request is only recorded and acknowledged, it never opens the valve. The system never reopens the water supply on its own.
 
 The Bridge runs over an internal UART with a 256-byte message limit, so only heartbeats, states and short values cross it. Frames and bulk data stay on Linux. Function list: [app/README.md](../app/README.md#bridge-interface).
+
+### MCU lock-up: no hardware watchdog (researched 30 Nov)
+
+The heartbeat from Linux catches a dead or frozen **Linux side**. It cannot catch the **MCU itself** hanging. A hardware watchdog would, but the official sources say nothing about one on the UNO Q sketch side: the board variant (`ArduinoCore-zephyr/variants/arduino_uno_q_stm32u585xx`) has no watchdog option in its `.conf` or `.overlay`, `libraries/` has no Watchdog/IWDG library, and the core runs sketches as a loaded module (LLEXT) where a Zephyr function is callable only if it is exported in the loader's `llext_exports.c`. Using `wdt_*` therefore means rebuilding the loader firmware, which is not a sketch-only change and not something to attempt without the board in hand. **Not done on purpose.** What covers a hung MCU instead: the loop is small and never blocks (button, DS18B20 and LED matrix are all non-blocking), outputs are rewritten every loop, and the **main switch on the actuator branch** (and the fuse) cut the pump and valve by hand. To revisit with the board: read `loader/llext_exports.c` and `doc/` in the core, and test whether a deliberate infinite loop in a test sketch resets the board.
 
 ## Key decisions
 

@@ -249,14 +249,15 @@ class Monitor:
             # Fail-safe while running (not the normal one at power-on) means Linux went quiet.
             if mcu_state == "FAILSAFE" and self.mcu_state in ("NORMAL", "ALARM") and not self.monitor_lost:
                 self.alert("FAILSAFE")
-            # A human reset the MCU (button or dashboard): start collecting evidence afresh.
-            if mcu_state == "NORMAL" and self.detector.latched:
-                self.detector.reset()
-                self.alarm_sent = False
-                log("detector reset after MCU reset")
-                self.send_event("RESET", "detector evidence cleared after MCU reset")
-                self.alert("NORMAL")
             self.mcu_state = mcu_state
+        # A human pressed the button on the device: start collecting evidence afresh. Also when the
+        # alarm was raised and reset between two polls (the state never looked like ALARM to us).
+        if mcu_state == "NORMAL" and self.detector.latched and self.alarm_sent:
+            self.detector.reset()
+            self.alarm_sent = False
+            log("detector reset after MCU reset")
+            self.send_event("RESET", "detector evidence cleared after MCU reset")
+            self.alert("NORMAL")
         self.handle_commands()
 
     def send_pump(self):
@@ -273,24 +274,19 @@ class Monitor:
         self.pump_error = problem
 
     def handle_commands(self):
-        """Alarm reset requested by a team member on the dashboard. The MCU still decides:
-        it only reopens the valve while Linux is alive (fresh heartbeats)."""
+        """Alarm reset requested by a team member on the dashboard. A request is only recorded and
+        acknowledged: it never reopens the valve. Nothing on the network can tell whether the water
+        is safe again, so the valve opens only when someone presses the reset button on the device
+        (the MCU then goes NORMAL and the detector evidence is cleared above)."""
         if not self.telemetry or self.monitor_lost:  # blind: a reset waits (it expires after 10 min)
             return
         for command in self.telemetry.commands():
             if command.get("command_type") != "RESET":
                 continue
             who = command.get("requested_by") or "?"
-            log(f"remote reset requested by {who}")
+            log(f"remote reset requested by {who}: noted, the valve opens only with the button on the device")
             self.send_event("REMOTE_RESET", f"requested by {who}")
-            try:
-                Bridge.call("request_reset", timeout=2)
-                accepted = MCU_STATES.get(Bridge.call("get_state", timeout=2)) == "NORMAL"
-            except (TimeoutError, ValueError) as err:
-                log(f"MCU link error during remote reset: {err}")
-                accepted = False
-            if not accepted:
-                self.send_event("REMOTE_RESET_REFUSED", "valve controller did not accept the reset")
+            self.send_event("REMOTE_RESET_ACK", "the valve stays closed until someone presses the reset button on the device")
 
     def flow_disturbed(self, metrics):
         """True when the pulsed pump's flow moved the animals during this window or just before it.

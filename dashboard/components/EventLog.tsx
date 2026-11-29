@@ -6,7 +6,7 @@ import { translateReason, useLang } from "@/lib/i18n";
 import type { DeviceEvent } from "@/lib/types";
 
 function category(type: string): "biological" | "safety" | "connection" | "info" {
-  if (type.includes("FAILSAFE") || type.startsWith("MCU_") || ["ALARM_SENT", "RESET", "REMOTE_RESET", "REMOTE_RESET_REFUSED"].includes(type)) return "safety";
+  if (type.includes("FAILSAFE") || type.startsWith("MCU_") || ["ALARM_SENT", "RESET", "REMOTE_RESET", "REMOTE_RESET_ACK", "REMOTE_RESET_REFUSED"].includes(type)) return "safety";
   if (["ALARM", "WARNING", "NORMAL", "LEARNING", "NO_DATA"].includes(type)) return "biological";
   if (type.startsWith("MONITOR_") || type.startsWith("TEMP_SENSOR_") || type.includes("CONNECTION")) return "connection";
   return "info";
