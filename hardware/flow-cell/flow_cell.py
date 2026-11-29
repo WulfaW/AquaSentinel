@@ -308,6 +308,7 @@ def is_solid_at(m: Manifold, pt) -> bool:
 def check(p: Params, m: Manifold, mesh: trimesh.Trimesh):
     """Geometry sanity checks: closed solid, open channels, solid where it should be."""
     assert mesh.is_watertight and mesh.is_volume, "mesh is not a closed solid"
+    assert len(m.decompose()) == 1, "model falls apart into loose pieces"
     half_l = p.frame_l / 2
     open_points = [
         (-half_l - p.barb_len + 0.5, 0, p.inlet_z),  # inlet barb tip bore
@@ -433,7 +434,7 @@ def main():
         for name, m in build_coupons(p).items():
             mesh = to_trimesh(m)
             assert mesh.is_watertight and mesh.is_volume, f"{name} is not a closed solid"
-            assert len(mesh.split(only_watertight=False)) == 1, f"{name} falls apart into loose pieces"
+            assert len(m.decompose()) == 1, f"{name} falls apart into loose pieces"
             mesh.export(out / f"{name}.stl")
             print(f"{name}.stl  {np.ptp(mesh.bounds, axis=0).round(1).tolist()} mm")
 
