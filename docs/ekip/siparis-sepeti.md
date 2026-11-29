@@ -70,6 +70,9 @@ Robotistan'da bulunamayan: kablo rakoru, hortum kelepçesi, 3 A Schottky (SS34/1
 | Diyot ×2 (1N4001–1N4007, 1 A, ≥ 50 V) | Robotistan sayfası en az 50 adet seçili veriyor (≈ 46 TL): https://www.robotistan.com/1n4007-1000v-1a-aksiyel-tipli-diyot-paketi-10-adet. Evde yoksa 2–3 tane elektronik dükkânından |
 | PETG filament (1 kg, doğal/şeffaf, katkısız) | Yalnızca ekipte yoksa: 743,79 TL. Su ile temas eden hücre için doğal renk |
 | M3 vida (4 adet 6–8 mm, 4 adet 10 mm) ve somun | Önce Robotistan'da ara |
+| **Havya ve lehim teli** | Perfboard, klemens (KF2EDGV) ve DS18B20 kablosu lehim ister. Ekipte yoksa Kerem'e sor; yoksa perfboard/klemens alma, breadboard + vidalı terminalle ilerle |
+| M3 pul (10–20 adet) | Hücre ve kutu vidalarında yükü dağıtır; Robotistan'da ara |
+| Kauçuk titreşim pedi, mat siyah mukavva, kablo bağı, USB şarj adaptörü (LED pad için) | Çoğu evde bulunur |
 
 ## D. Robotistan'da ara, yoksa başka yerden (özellikler bom.md satır 19–27)
 
