@@ -34,6 +34,16 @@ Onaylı ara toplam: **≈ 662,07 TL**
 
 B ara toplamı: **≈ 273,67 TL**. **A + B = ≈ 935,78 TL** (1.500 TL altında, kargo ücretli olabilir).
 
+## B2. Robotistan'da bulundu, onay bekliyor (29 Kas)
+
+| # | Ürün | Adet | Birim TL | Link |
+|---|---|---|---|---|
+| 19 | M3 × 8 mm yıldız silindirik başlı vida (10'lu) | 2 paket | 0,75 | https://www.robotistan.com/m3-8mm-ysb-yildiz-silindirik-bas-metrik-vida-10-adet |
+| 20 | M3 × 10 mm yıldız silindirik başlı vida (10'lu) | 2 paket | 0,82 | https://www.robotistan.com/m3-10mm-ysb-yildiz-silindirik-bas-metrik-vida-10-adet |
+| 21 | M3 somun (50'li) | 1 paket | 0,96 | https://www.robotistan.com/m3-somun-50-adet |
+
+Not: bu satırlar arama sonucundan okundu, ürün sayfasında paket adedini ve stoğu kontrol edin. 12 V 2 A adaptör Robotistan'da var (GePro UM-0285, 213,64 TL, https://www.robotistan.com/gepro-um-75-12v-500ma-adaptor-6360), **3 A yok**; fiş ölçüsü ve gerçek akım sayfada doğrulanmalı.
+
 ## C. Önce evde bak
 
 | Ürün | Not |
