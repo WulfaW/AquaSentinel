@@ -62,7 +62,7 @@ Güncel: 30 Kas 2026. Kaynak: [`hardware/bom.md`](../../hardware/bom.md) v3. Sep
 | M3 somun (50'li) | 1 | 0,96 | ✅ https://www.robotistan.com/m3-somun-50-adet |
 | M3 pul (10–20 adet) | 1 | — | 🔎 |
 | 0,5–0,75 mm² kablo, kırmızı/siyah | 2 m'şer | — | 🛒 |
-| Havya ve lehim teli | — | — | 🏠 Kerem'e sor (perfboard, klemens, DS18B20 için gerekli) |
+| Havya ve lehim teli | — | — | ✅ Ekipte var (30 Kas) |
 
 ## 6. Su taşıma sistemi
 
@@ -99,7 +99,7 @@ Kamera kiti çekle alınacak ([#51](https://github.com/WulfaW/AquaSentinel/issue
 
 ## 9. Evde kontrol edilecekler
 
-PETG · multimetre (yoksa Marxlow DT-830D, 174,19 TL: https://www.robotistan.com/dt-830d-dijital-multimetre) · havya ve lehim teli · 1N400x diyotlar · USB şarj adaptörü · kablo bağları ve etiket · kauçuk titreşim pedi
+PETG · ~~multimetre~~ (ekipte var) · ~~havya ve lehim teli~~ (ekipte var) · 1N400x diyotlar · USB şarj adaptörü · kablo bağları ve etiket · kauçuk titreşim pedi
 
 ## Robotistan sepeti toplamı
 
@@ -112,4 +112,4 @@ PETG · multimetre (yoksa Marxlow DT-830D, 174,19 TL: https://www.robotistan.com
 | 5. Devre montajı (breadboard … somun, pulsuz) | 303,76 |
 | **Toplam** | **≈ 1.060,21 TL** |
 
-Multimetre eklenirse ≈ 1.234 TL. 1.500 TL altında olduğu için kargo ücretli olabilir. Diyot (50'li paket ≈46 TL) ve M3 pul eklenmedi.
+Multimetre ve havya ekipte olduğu için sepete eklenmiyor. 1.500 TL altında olduğu için kargo ücretli olabilir. Diyot (50'li paket ≈46 TL) ve M3 pul eklenmedi.
