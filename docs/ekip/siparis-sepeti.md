@@ -24,11 +24,11 @@ Onaylı ara toplam: **≈ 662,07 TL**
 | 9 | 16 mm basmalı buton, sarı (kutu deliği Ø16,2 mm) | 1 | 11,11 | 11,11 | https://www.robotistan.com/16mm-plastik-basmali-buton-sari-modeli |
 | 10 | BC337-40 transistör | 1 | 4,32 | 4,32 | https://www.robotistan.com/bc337-to92 |
 | 11 | 1000 µF 25 V kondansatör | 1 | 9,26 | 9,26 | https://www.robotistan.com/25v-1000uf-kondansator-paketi |
-| 12 | Orta boy breadboard (400 delik) | 1 | 57,71 | 57,71 | https://www.robotistan.com/orta-boy-breadboard |
-| 13 | 40 pin M-F jumper, 20 cm | 1 | 56,17 | 56,17 | https://www.robotistan.com/40-pin-ayrilabilen-disi-erkek-m-f-jumper-kablo-200-mm |
+| 12 | Orta boy breadboard (400 delik) ✓ | 1 | 57,73 | 57,73 | https://www.robotistan.com/orta-boy-breadboard |
+| 13 | 40 pin M-F jumper, 20 cm ✓ | 1 | 56,19 | 56,19 | https://www.robotistan.com/40-pin-ayrilabilen-disi-erkek-m-f-jumper-kablo-200-mm |
 | 14 | 5×20 mm 3 A cam sigorta | 3 | 1,48 | 4,44 | https://www.robotistan.com/5x20mm-16 |
 | 15 | KCD4 geniş ışıklı anahtar 10 A, sarı (ana şalter) | 1 | 18,52 | 18,52 | https://www.robotistan.com/kcd4-genis-isikli-anahtar-sari-10a |
-| 16 | KF2EDGV 5,08 mm 2'li klemens | 6 | 8,09 | 48,54 | https://www.robotistan.com/kf2edgv-508-2p |
+| 16 | KF2EDGV 5,08 mm 2'li klemens ✓ | 6 | 8,09 | 48,54 | https://www.robotistan.com/kf2edgv-508-2p |
 | 17 | Perfboard 4×6 cm | 1 | 27,17 | 27,17 | https://www.robotistan.com/4x6cm-cift-yuzlu-pertinaks-2 |
 | 18 | Perfboard 5×5 cm | 1 | 24,08 | 24,08 | https://www.robotistan.com/5x5cm-cift-yuzlu-pertinaks |
 
