@@ -59,7 +59,7 @@ class Params:
 
     # v2: removable top slide = seal bead in a groove + a printed clamp plate held by 4 M3 screws.
     removable_top: bool = True
-    groove_w: float = 1.2  # groove for a silicone bead (pre-cured) or a 1 mm silicone cord
+    groove_w: float = 1.6  # wide enough for a 1 mm silicone cord (0.79 mm2) or a bead: the groove is 0.8 mm2
     groove_depth: float = 0.5  # the bead stands ~0.3 mm proud; the slide bottoms on the pocket floor
     groove_gap: float = 1.0  # wall between the groove and the cavity / mesh-slot ends
     ear_d: float = 10.0  # screw ears outside the frame (hex nut trap needs a thick wall)

@@ -20,7 +20,7 @@ Print and assembly guide for the lab team (Turkish): [docs/ekip/04-akis-hucresi.
 
 The v1 cell above glues both slides, so the top slide can't come off to clean the cell, swap the mesh or move animals with a pipette. **v2** keeps everything else (same 40 × 15 chamber, mesh slots, barbs, flat glued bottom slide, no supports) and changes only the top:
 
-- A **seal groove** (1.2 × 0.5 mm) runs around the cavity and the mesh-slot ends in the pocket floor. Fill it with a bead of aquarium silicone and **let it cure fully before the glass touches it** (or press in 1 mm silicone cord): the glass then seals against it without bonding. The slide still bottoms on the pocket floor, so the water depth and the mesh height don't change.
+- A **seal groove** (1.6 × 0.5 mm, room for a 1 mm cord or a bead) runs around the cavity and the mesh-slot ends in the pocket floor. Fill it with a bead of aquarium silicone and **let it cure fully before the glass touches it** (or press in 1 mm silicone cord): the glass then seals against it without bonding. The slide still bottoms on the pocket floor, so the water depth and the mesh height don't change.
 - A printed **clamp plate** with a window presses the slide down. It is held by **4 × M3 × 8 mm screws** into hex nut traps in four **ears** beside the frame (the frame itself has only a 3 mm rim, no room for screw bosses). The clamp is 3 mm thick on the 4 mm cell and 2 mm on the 5 mm cell, so the same M3 × 8 screw tip ends just above the bed and the cell sits flat.
 - No screw ever touches the glass; the clamp rests on the frame's rim, so over-tightening can't crack the slide.
 - Because the groove sits above the bores, the outlet bore is lower than in v1: z = 2.1 mm vs the inlet's 2.0 mm on the 4 mm cell (almost level), 3.1 mm on the 5 mm cell. **Bubbles:** fill the cell with the outlet end held up, and prefer the 5 mm cell if bubbles linger.
@@ -37,7 +37,7 @@ The v1 cell above glues both slides, so the top slide can't come off to clean th
 
 Preview sections: [`preview_v2_d4.png`](preview_v2_d4.png), [`preview_v2_d5.png`](preview_v2_d5.png). Regenerate: `python hardware/flow-cell/flow_cell.py --preview` (add `--v1` for the old glued cell).
 
-**Not yet checked on a printer or with real glass:** the 0.4 mm slide clearance, the 0.5 mm groove depth vs the bead height, whether a 2 mm clamp is stiff enough over the 19 mm window (if it flexes, use the 3 mm clamp with an M3 × 10 screw and a 1 mm rubber foot under each ear), and whether the seal holds. The coupons exist to find that out cheaply.
+**Not yet checked on a printer or with real glass:** the 0.4 mm slide clearance, the 0.5 mm groove depth vs the bead height, whether a 2 mm clamp is stiff enough over the 19 mm window (if it flexes, use the 3 mm clamp with an M3 × 10 screw and a 1 mm rubber foot under each ear), and whether the seal holds. The coupons exist to find that out cheaply. Also unproven: the horizontal hose barbs print in mid-air above the bed (the outlet barb is 1.6 mm up on the 5 mm cell); `coupon_barb` is the worst case, and if it sags print it with a thin support under the barb or use ready-made hose connectors. Review notes from Codex (30 Nov): the 0.6 mm roof over the outlet bore is marginal for a watertight print, and a seated 1.2 mm slide stands 0.1 mm proud of the clamp plane (glass thicker than 1.1 mm loads the clamp first) — measure the slides you have.
 
 Regenerate (and re-run the geometry checks):
 
