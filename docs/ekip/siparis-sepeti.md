@@ -16,7 +16,7 @@ Kaynak: [`hardware/bom.md`](../../hardware/bom.md) v3 (fiyatlar KDV dahil, Robot
 
 Onaylı ara toplam: **≈ 662,07 TL**
 
-## B. Robotistan: sırada (link atılınca onaylanacak)
+## B. Robotistan: onaylandı (WulfaW fiyatları kontrol etti, 29 Kas)
 
 | # | Ürün | Adet | Birim TL | Tutar | Link |
 |---|---|---|---|---|---|
@@ -32,7 +32,7 @@ Onaylı ara toplam: **≈ 662,07 TL**
 | 17 | Perfboard 4×6 cm | 1 | 27,17 | 27,17 | https://www.robotistan.com/4x6cm-cift-yuzlu-pertinaks-2 |
 | 18 | Perfboard 5×5 cm | 1 | 24,08 | 24,08 | https://www.robotistan.com/5x5cm-cift-yuzlu-pertinaks |
 
-B ara toplamı: **≈ 273,67 TL**. **A + B = ≈ 935,74 TL** (1.500 TL altında, kargo ücretli olabilir).
+B ara toplamı: **≈ 273,67 TL**. **A + B = ≈ 935,78 TL** (1.500 TL altında, kargo ücretli olabilir).
 
 ## C. Önce evde bak
 
