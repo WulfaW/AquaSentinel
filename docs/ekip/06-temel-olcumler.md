@@ -47,11 +47,19 @@ Günlük ihtiyaç ≈ `ortalama akış (ml/dk) × 1440`. Örneğin 4 ml/dk için
 - **Sıcaklık:** 20 ± 2 °C. Güneş, kalorifer ve klima akımından uzak durun.
 - **Kayıt boyunca hücreye yem ya da alg vermeyin.** Kamera onları da hayvan sanabilir. OECD 202 testi de 48 saat boyunca beslemez.
 
+## Adım 2b · Işığı eşitleyin (phototaxis)
+
+28 Kasım'daki 2 saatlik kayıtta yan taraftan gelen ışık yüzünden hayvanlar ışığa doğru gidip kameranın görüş alanından çıktı; sayı, hız ve aktivite düştü ve baseline bozuldu. Bu yüzden:
+- [ ] Yan pencere ve lambaların ışığını kapatın (siyah mukavva/kartla çevreleyin); ışık yalnızca **alttan (tracing pad) ve eşit** gelsin.
+- [ ] Kamera pozlamasını ve odağı **sabitleyin** (otomatik pozlama kapalı), parlaklığı kayıt boyunca değiştirmeyin.
+- [ ] Hücrenin altına ve üstüne baktığınızda parlaklık farkı olmamalı; fotoğraf çekip ışığın yatayda eşit olduğunu kontrol edin.
+- [ ] Hayvanların hücrenin hangi yarısında toplandığını ilk 15 dakika not edin; hep aynı uca toplanıyorlarsa ışık hâlâ yönlü demektir.
+
 ## Adım 3 · Kaydı başlatın
 
 1. Hayvanları hücreye aktarın ve **30 dakika** alışmalarını bekleyin.
 2. Doruk'a haber verin. O, eski veriyi yedekleyip uygulamayı yeniden başlatır.
-3. Panelde **ÖĞRENİYOR** görünür. 5 dakika sonra **NORMAL** olmalı.
+3. Panelde **ÖĞRENİYOR** görünür. **30 dakika** sonra (180 pencere) **NORMAL** olmalı; kısa öğrenme yanlış alarm üretmişti (28 Kas ölçümü).
 4. Başlangıç saatini, hayvan sayısını ve sıcaklığı not edin (aşağıdaki tablo).
 5. **Sonra kuruluma dokunmayın.** Işığı, kamerayı ve odanın düzenini değiştirmeyin.
 
