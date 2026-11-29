@@ -51,7 +51,7 @@ flowchart LR
 - **Board:** 12 V into VIN. The datasheet says VIN goes through a 7–24 V buck converter, and its 5 V output is diode-OR'd with USB-C VBUS onto the 5 V system rail. So a PC USB cable can stay plugged in during development.
 - **Camera:** connects to the board's only USB-C port through a plain OTG adapter. No hub is needed if the port supplies 5 V in host mode. The datasheet says a protected MOSFET "can source USB VBUS from 5V_SYS when the board operates as a USB host/OTG". It doesn't explicitly confirm this when the board runs from VIN, so the team tests it on day one ([board setup guide, step 5](ekip/01-kart-kurulumu.md#5--güç-ve-kamera-testi)).
 - **Fallback:** an externally powered USB-C hub with PD input, plus the Raspberry Pi 27 W adapter ([BOM](../hardware/bom.md#fallback-only-if-vin-power--otg-camera-fails-the-board-test)).
-- **Pump and valve:** low-side switched by D4184 MOSFET modules from 3.3 V GPIO, each with a 1N5819 flyback diode. The 12 V ground and board GND are common.
+- **Pump and valve:** low-side switched by D4184 MOSFET modules from 3.3 V GPIO, each with a 1N4007 flyback diode (the pump is switched on/off, not PWM). The 12 V ground and board GND are common.
 - **Backlight:** an LED tracing pad on its own USB charger. Always use the same brightness setting (e.g. maximum), because the vision pipeline assumes constant illumination.
 - **Budget:** pump ≈ 0.42 A + valve < 0.5 A + board ≈ 1 A worst case at 12 V, about 2 A peak. A 3 A supply leaves margin.
 

@@ -28,8 +28,8 @@ Avoid **D0/D1** (UART). The MCU's GPIOs are 3.3 V logic, 20 mA per pin max.
 
 | # | From | To | Wire |
 |---|---|---|---|
-| 1 | DC jack + | UNO Q VIN | signal-gauge jumper is fine |
-| 2 | DC jack + | Module #1 power + **and** module #2 power + | ≥ 0.5 mm² (≈ 20 AWG) |
+| 1 | DC jack + | **3 A fuse**, then UNO Q VIN (always powered) | signal-gauge jumper is fine |
+| 2 | Fuse output | **Main switch** → Module #1 power + **and** module #2 power + | ≥ 0.5 mm² (≈ 20 AWG). The switch is on the actuator branch only: it cuts the pump and valve by hand, while Linux keeps running and is never power-cut (shut it down with `sudo poweroff` before unplugging) |
 | 3 | DC jack − | UNO Q GND, module #1 power −, module #2 power − | ≥ 0.5 mm² |
 | 4 | Module #1 load + / load − | Valve coil (either way round) | ≥ 0.5 mm² |
 | 5 | Module #1 load + / load − | 1N4007 (or 1N5819): **stripe (cathode) to load +**, other end to load − | |
@@ -41,7 +41,7 @@ Avoid **D0/D1** (UART). The MCU's GPIOs are 3.3 V logic, 20 mA per pin max.
 | 11 | UNO Q 5V | Buzzer + | |
 | 12 | Buzzer − | NPN collector | |
 | 13 | NPN emitter | GND | |
-| 14 | UNO Q D7 | 1 kΩ → NPN base | |
+| 14 | UNO Q D7 | 1 kΩ → NPN base; 10 kΩ from the base to GND | keeps the buzzer silent while the MCU boots |
 | 15 | UNO Q D4 | Button, other leg to GND | |
 | 16 | UNO Q 3.3V | DS18B20 VDD (red) | |
 | 17 | UNO Q D2 | DS18B20 DQ (yellow); 4.7 kΩ between DQ and 3.3V | |
@@ -56,7 +56,7 @@ Terminal names differ between D4184 boards (e.g. `DC+ DC−` / `VIN+ VIN−` for
 - **Flyback diodes.** The valve coil and pump motor produce a voltage spike when switched off. The diode across each load clamps it; reversed, it would short the supply when the MOSFET turns on.
 - **Buzzer via transistor.** The TMB12A05 needs 4–8 V and up to 30 mA, more than a 3.3 V GPIO can supply. The NPN switches it from the 5 V rail; with a 1 kΩ base resistor, base current is about 2.6 mA.
 - **DS18B20 on the UNO Q is a known risk.** Early 2026 reports on the [Arduino forum](https://forum.arduino.cc/t/ds18b20-onewire-not-detected-on-arduino-uno-q-zephyr-timing-gpio-rpc-issue/1422785) describe the sensor not being detected because of a microsecond-timing problem in the Zephyr core. Later posts report it working after updates. Compiling confirms part of the cause: OneWire 2.3.8 has no fast pin access for this board and warns that it falls back to the standard `digitalRead`/`digitalWrite` calls, with "operation not guaranteed". The [test app](test-app/) checks the sensor first. Fallback: a waterproof 10 kΩ NTC thermistor on an analog pin (no timing requirements).
-- **Supply dip.** A DC pump draws a short surge when it starts, which can pull the 12 V rail down far enough to reset the UNO Q. The 1000 µF capacitor across the rail (row 19) smooths it; ramp the pump's PWM up instead of switching it on at full speed.
+- **Supply dip.** A DC pump draws a short surge when it starts, which can pull the 12 V rail down far enough to reset the UNO Q. The 1000 µF capacitor across the rail (row 19) smooths it; the current sketch switches the pump fully on and off (no PWM soft start); if the UNO Q still resets at pump start, add a ramp in `sketch.ino` or a bigger capacitor.
 - **12 V wiring stays off the breadboard.** Pump and valve currents go through the screw terminals and heavier wire; the breadboard carries only 3.3 V and 5 V signals.
 
 ## Component test
