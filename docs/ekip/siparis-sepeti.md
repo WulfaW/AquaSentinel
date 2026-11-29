@@ -1,12 +1,53 @@
-# Sipariş sepeti (Kerem alacak) — çalışma listesi
+# Sipariş sepeti (Kerem alacak): çalışma listesi
 
-Kaynak: [`hardware/bom.md`](../../hardware/bom.md) v3. WulfaW linkleri tek tek onaylar, sepet Kerem'e atanır (#2).
+Kaynak: [`hardware/bom.md`](../../hardware/bom.md) v3 (fiyatlar KDV dahil, Robotistan sayfalarından). WulfaW linkleri tek tek onaylar, sepet Kerem'e atanır ([#2](https://github.com/WulfaW/AquaSentinel/issues/2)). Yarışma kuralı: Robotistan satıyorsa oradan alınır.
 
-| # | Ürün | Adet | Link | Durum |
-|---|---|---|---|---|
-| 1 | Peristaltik pompa NKP-DC-S10 (etikette 3 mm × 5 mm hortum, stokta, 426,67 TL KDV dahil) | 1 | https://www.robotistan.com/12v-peristaltik-sivi-pompasi-silikon-tup-nkp-dc-s10g | onaylandı |
-| 2 | D4184 MOSFET modülü (51,87 TL KDV dahil, stokta) | **3** | https://www.robotistan.com/d4184-mosfet-kontrol-modulu | sepette, adedi 3 olmalı |
-| 3 | 1N4007 diyot (0,93 TL KDV dahil; **sitede en az 50 adet**, ≈46,5 TL, 2 kullanılır) | 50 (minimum) | https://www.robotistan.com/1n4007-1000v-1a-aksiyel-tipli-diyot-paketi-10-adet | sepette |
-| 3 | 1N4007 diyot paketi (0,93 TL; sayfada **en az 50 adet** seçili geliyor) | 2 diyot gerekli | https://www.robotistan.com/1n4007-1000v-1a-aksiyel-tipli-diyot-paketi-10-adet | **önce evde bak** (1N4001–1N4007, 1 A ≥ 50 V olur); yoksa 50 adet ≈ 46 TL |
-| 4 | Klemens çıkışlı DC dişi barrel jack, ürün kodu 11911 (9,88 TL, stokta) | 1 | https://www.robotistan.com/klemens-cikisli-dc-female-barrel-jack-dc-female-barrel-to-wire-jack | onaylandı |
-| 5 | Su geçirmez DS18B20 sıcaklık sensörü, ürün kodu 13104 (69,16 TL, 3–5 V, −10…80 °C, stokta) | 1 | https://www.robotistan.com/su-gecirmez-ds18b20-dijital-isi-sensoru | onaylandı |
+## A. Robotistan: onaylandı (sayfası kontrol edildi, stokta)
+
+| # | Ürün | Adet | Birim TL | Tutar | Link |
+|---|---|---|---|---|---|
+| 1 | Peristaltik pompa NKP-DC-S10 (etikette 3×5 mm hortum) | 1 | 426,67 | 426,67 | https://www.robotistan.com/12v-peristaltik-sivi-pompasi-silikon-tup-nkp-dc-s10g |
+| 2 | D4184 MOSFET modülü (valf, pompa, yedek) | **3** | 51,87 | 155,61 | https://www.robotistan.com/d4184-mosfet-kontrol-modulu |
+| 3 | DC dişi barrel jack, klemensli (kod 11911) | 1 | 9,88 | 9,88 | https://www.robotistan.com/klemens-cikisli-dc-female-barrel-jack-dc-female-barrel-to-wire-jack |
+| 4 | Su geçirmez DS18B20 (kod 13104) | 1 | 69,16 | 69,16 | https://www.robotistan.com/su-gecirmez-ds18b20-dijital-isi-sensoru |
+| 5 | 4,7 kΩ direnç paketi (DS18B20 pull-up) | 1 | 0,25 | 0,25 | https://www.robotistan.com/14w-4k7-direnc-paketi-10-adet |
+| 6 | 1 kΩ direnç paketi (transistör tabanı) | 1 | 0,25 | 0,25 | https://www.robotistan.com/14w-1k-direnc-paketi-10-adet |
+| 7 | 10 kΩ direnç paketi (D5/D6 pull-down) | 1 | 0,25 | 0,25 | https://www.robotistan.com/14w-10k-direnc-paketi-10-adet |
+
+Onaylı ara toplam: **≈ 662,07 TL**
+
+## B. Robotistan: sırada (link atılınca onaylanacak)
+
+| # | Ürün | Adet | Birim TL | Tutar | Link |
+|---|---|---|---|---|---|
+| 8 | Aktif buzzer TMB12A05 (4–8 V) | 1 | 12,35 | 12,35 | https://www.robotistan.com/12mm-aktif-buzzer-devreli-buzzer |
+| 9 | 16 mm basmalı buton, sarı (kutu deliği Ø16,2 mm) | 1 | 11,11 | 11,11 | https://www.robotistan.com/16mm-plastik-basmali-buton-sari-modeli |
+| 10 | BC337-40 transistör | 1 | 4,32 | 4,32 | https://www.robotistan.com/bc337-to92 |
+| 11 | 1000 µF 25 V kondansatör | 1 | 9,26 | 9,26 | https://www.robotistan.com/25v-1000uf-kondansator-paketi |
+| 12 | Orta boy breadboard (400 delik) | 1 | 57,71 | 57,71 | https://www.robotistan.com/orta-boy-breadboard |
+| 13 | 40 pin M-F jumper, 20 cm | 1 | 56,17 | 56,17 | https://www.robotistan.com/40-pin-ayrilabilen-disi-erkek-m-f-jumper-kablo-200-mm |
+| 14 | 5×20 mm 3 A cam sigorta | 3 | 1,48 | 4,44 | https://www.robotistan.com/5x20mm-16 |
+| 15 | KCD4 geniş ışıklı anahtar 10 A, sarı (ana şalter) | 1 | 18,52 | 18,52 | https://www.robotistan.com/kcd4-genis-isikli-anahtar-sari-10a |
+| 16 | KF2EDGV 5,08 mm 2'li klemens | 6 | 8,09 | 48,54 | https://www.robotistan.com/kf2edgv-508-2p |
+| 17 | Perfboard 4×6 cm | 1 | 27,17 | 27,17 | https://www.robotistan.com/4x6cm-cift-yuzlu-pertinaks-2 |
+| 18 | Perfboard 5×5 cm | 1 | 24,08 | 24,08 | https://www.robotistan.com/5x5cm-cift-yuzlu-pertinaks |
+
+B ara toplamı: **≈ 273,67 TL**. **A + B = ≈ 935,74 TL** (1.500 TL altında, kargo ücretli olabilir).
+
+## C. Önce evde bak
+
+| Ürün | Not |
+|---|---|
+| Diyot ×2 (1N4001–1N4007, 1 A, ≥ 50 V) | Robotistan sayfası en az 50 adet seçili veriyor (≈ 46 TL): https://www.robotistan.com/1n4007-1000v-1a-aksiyel-tipli-diyot-paketi-10-adet. Evde yoksa 2–3 tane elektronik dükkânından |
+| PETG filament (1 kg, doğal/şeffaf, katkısız) | Yalnızca ekipte yoksa: 743,79 TL. Su ile temas eden hücre için doğal renk |
+| M3 vida (4 adet 6–8 mm, 4 adet 10 mm) ve somun | Önce Robotistan'da ara |
+
+## D. Robotistan'da ara, yoksa başka yerden (özellikler bom.md satır 19–27)
+
+12 V **3 A** adaptör (5,5×2,1 merkez artı) · A5 USB LED tracing pad (kendi USB şarjıyla) · silikon hortum 3×5 mm gıda tipi 1–2 m · 3 mm dikenli hortum bağlantıları · %100 akvaryum silikonu (küf önleyicisiz) · ~200 µm mesh · cam mikroskop lamı 75×25 mm (6 adet) · hat içi sigorta tutucusu · 0,5–0,75 mm² kablo · numune ve atık kapları (2) · damlama tepsisi.
+
+## E. Beklemede, şimdi alma
+
+- **Valf:** Royal Green yanıtı bekleniyor ([#50](https://github.com/WulfaW/AquaSentinel/issues/50), 3 Aralık).
+- **Kamera:** şimdilik tablet; karar 5 Aralık ([#51](https://github.com/WulfaW/AquaSentinel/issues/51)). Yedek: ESP32-CAM OV5640 + FTDI + ayrı 5 V adaptör.
+- **USB-C OTG adaptörü:** yalnızca USB kameraya geçilirse.
