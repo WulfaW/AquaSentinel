@@ -44,6 +44,25 @@ B ara toplamı: **≈ 273,67 TL**. **A + B = ≈ 935,78 TL (+ B2 ≈ 4,10 TL = *
 
 Not: 12 V 2 A adaptör Robotistan'da var (GePro UM-0285, 213,64 TL, https://www.robotistan.com/gepro-um-75-12v-500ma-adaptor-6360), **3 A yok**; fiş ölçüsü ve gerçek akım sayfada doğrulanmalı.
 
+## B3. ChatGPT denetiminden sonra eklenenler (30 Kas, onay bekliyor)
+
+| # | Ürün | Adet | Birim TL | Link / not |
+|---|---|---|---|---|
+| 22 | BC337-40 (yedek, toplam 3) | +2 | 4,32 | https://www.robotistan.com/bc337-to92 |
+| 23 | 5×20 mm 3 A cam sigorta (toplam 5) | +2 | 1,48 | https://www.robotistan.com/5x20mm-16 |
+| 24 | Aktif buzzer TMB12A05 (toplam 2) | +1 | 12,35 | https://www.robotistan.com/12mm-aktif-buzzer-devreli-buzzer |
+| 25 | 40 pin erkek-erkek (M-M) jumper, 20 cm | 1 | 61,13 | https://www.robotistan.com/40-pin-ayrilabilen-erkek-erkek-m-m-jumper-kablo-200-mm |
+| 26 | 100 nF seramik kondansatör paketi (10'lu, pompa ve valf uçlarına) | 1 | 1,17 | https://www.robotistan.com/100nf-seramik-kondansator-paketi-10-adet (voltajı sayfada kontrol et, ≥ 25 V olmalı) |
+| 27 | Isıyla daralan makaron 2,5 mm, 1 m | 1 | 9,82 | https://www.robotistan.com/25-mm-makaron-1-metre |
+| 28 | Isıyla daralan makaron 4,8 mm, 1 m | 1 | 15,00 | https://www.robotistan.com/4-mm-makaron-1-metre |
+| 29 | Multimetre Marxlow DT-830D (ekipte yoksa) | 1 | 174,19 | https://www.robotistan.com/dt-830d-dijital-multimetre (önce Kerem'e sor) |
+
+B3 ara toplamı (multimetre hariç): ≈ 111,07 TL. Yeni toplam ≈ **1.050,95 TL** (multimetre ile ≈ 1.225,14 TL).
+
+**Dikkat: 1000 µF 25 V kondansatör sayfasında TÜKENDİ görünüyor** (A listesindeki #11, 9,26 TL). Stoğu kontrol et; yoksa 470–2200 µF, ≥ 25 V herhangi bir elektrolitik kondansatör olur ("1000uf" diye aratın).
+
+Robotistan'da bulunamayan: kablo rakoru, hortum kelepçesi, 3 A Schottky (SS34/1N5822), suya dayanıklı NTC. Bunlar başka yerden veya atlanacak (bkz. ChatGPT denetim notları).
+
 ## C. Önce evde bak
 
 | Ürün | Not |
