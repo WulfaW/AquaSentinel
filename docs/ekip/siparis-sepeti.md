@@ -105,7 +105,7 @@ PETG · multimetre (yoksa Marxlow DT-830D, 174,19 TL: https://www.robotistan.com
 | 2. Elektrik besleme (jack, şalter, 5 sigorta, 2 kondansatör) | 54,32 |
 | 3. Kontrol devresi (3 MOSFET, 100 nF, dirençler, 3 BC337) | 170,49 |
 | 4. Kullanıcı kontrolü (2 buzzer, buton) | 35,81 |
-| 5. Devre montajı (breadboard … somun, pulsuz) | 304,80 |
-| **Toplam** | **≈ 1.061,25 TL** |
+| 5. Devre montajı (breadboard … somun, pulsuz) | 303,76 |
+| **Toplam** | **≈ 1.060,21 TL** |
 
-Multimetre eklenirse ≈ 1.235 TL. 1.500 TL altında olduğu için kargo ücretli olabilir. Diyot (50'li paket ≈46 TL) ve M3 pul eklenmedi.
+Multimetre eklenirse ≈ 1.234 TL. 1.500 TL altında olduğu için kargo ücretli olabilir. Diyot (50'li paket ≈46 TL) ve M3 pul eklenmedi.
