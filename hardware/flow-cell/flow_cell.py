@@ -57,6 +57,21 @@ class Params:
     min_land: float = 3.0  # glue margin around the cavity
     min_skin: float = 0.6  # plastic between a bore and the top slide pocket (3 layers at 0.2 mm)
 
+    # v2: removable top slide = seal bead in a groove + a printed clamp plate held by 4 M3 screws.
+    removable_top: bool = True
+    groove_w: float = 1.2  # groove for a silicone bead (pre-cured) or a 1 mm silicone cord
+    groove_depth: float = 0.5  # the bead stands ~0.3 mm proud; the slide bottoms on the pocket floor
+    groove_gap: float = 1.0  # wall between the groove and the cavity / mesh-slot ends
+    ear_d: float = 10.0  # screw ears outside the frame (hex nut trap needs a thick wall)
+    ear_x: float = 24.0
+    ear_y_out: float = 4.0  # ear centre this far beyond the frame's long edge
+    m3_clear: float = 3.4  # M3 clearance hole
+    nut_af: float = 5.7 + 0.2  # M3 nut across flats + print clearance
+    nut_depth: float = 2.4 + 0.2
+    screw_len: float = 8.0  # M3 x 8 for every depth: the clamp is thinner on deeper cells so the tip stays above the bed
+    clamp_window_x: float = 25.0  # half-length of the clamp window (< groove inner edge)
+    clamp_window_y: float = 9.6  # half-width of the clamp window
+
     @property
     def frame_l(self):
         return self.slide_l + self.slide_clearance + 2 * self.wall
@@ -79,9 +94,29 @@ class Params:
         return max(self.barb_ridge_d / 2 + 0.2, self.bore_d / 2 + 0.4)
 
     @property
+    def skin_top(self):
+        """Highest plastic-free level a bore may reach: the pocket floor, or the groove bottom in v2."""
+        return self.chamber_depth - (self.groove_depth if self.removable_top else 0.0)
+
+    @property
     def outlet_z(self):
-        # As high as the pocket skin allows, to carry bubbles out.
-        return max(self.inlet_z, self.chamber_depth - self.bore_d / 2 - self.min_skin)
+        # As high as the skin allows, to carry bubbles out.
+        return max(self.inlet_z, self.skin_top - self.bore_d / 2 - self.min_skin)
+
+    @property
+    def clamp_t(self):
+        # Screw tip ends 0.1 mm above the bed (inside the nut trap), not below it, so the cell sits flat.
+        return round(self.screw_len + 0.1 - self.thickness, 1)
+
+    @property
+    def ear_y(self):
+        return self.frame_w / 2 + self.ear_y_out
+
+    @property
+    def groove_half(self):
+        """(x, y) half-extents of the groove's centre line."""
+        return (self.cavity_l / 2 + self.groove_gap + self.groove_w / 2,
+                self.chamber_w / 2 + self.mesh_slot_ext + self.groove_gap + self.groove_w / 2)
 
     def validate(self):
         problems = []
@@ -96,10 +131,25 @@ class Params:
         if self.outlet_z + self.barb_ridge_d / 2 > self.thickness:
             problems.append("outlet barb sticks out above the frame: increase chamber_depth")
         for name, z in (("inlet", self.inlet_z), ("outlet", self.outlet_z)):
-            skin = self.chamber_depth - (z + self.bore_d / 2)
+            skin = self.skin_top - (z + self.bore_d / 2)
             if skin < self.min_skin - 1e-9:
-                problems.append(f"{name} bore leaves {skin:.2f} mm under the slide pocket "
+                problems.append(f"{name} bore leaves {skin:.2f} mm under the slide pocket / seal groove "
                                 f"(< {self.min_skin} mm): increase chamber_depth")
+        if self.removable_top:
+            if self.clamp_t < 2.0:
+                problems.append(f"clamp would be {self.clamp_t} mm thick (< 2): use a longer screw_len or a shallower chamber")
+            gx, gy = self.groove_half
+            if gy + self.groove_w / 2 >= (self.slide_w + self.slide_clearance) / 2 - 1.0:
+                problems.append("seal groove too close to the slide pocket wall")
+            if gx + self.groove_w / 2 >= (self.slide_l - 2 * self.min_land) / 2:
+                problems.append("seal groove too close to the slide's end")
+            if not (self.clamp_window_x <= gx - self.groove_w / 2 and self.clamp_window_y <= gy - self.groove_w / 2):
+                problems.append("clamp window must stay inside the groove so the clamp presses on the seal")
+            ear_inner = self.ear_y - self.ear_d / 2
+            if ear_inner > self.frame_w / 2 + 0.5:
+                problems.append("screw ear does not touch the frame")
+            if self.ear_y - self.nut_af / 0.866 / 2 < (self.slide_w + self.slide_clearance) / 2 + 1.0:
+                problems.append("nut trap would sit under the bottom slide's glue area")
         if problems:
             raise ValueError("; ".join(problems))
 
@@ -132,6 +182,8 @@ def build(p: Params) -> Manifold:
     cell = box(p.frame_l, p.frame_w, p.thickness)
     cell += barb(p, half_l - EPS, p.inlet_z, -1).translate([-2 * half_l + 2 * EPS, 0, 0])
     cell += barb(p, half_l - EPS, p.outlet_z, +1)
+    if p.removable_top:
+        cell += ears(p)
 
     cuts = [
         # Top slide pocket
@@ -149,10 +201,96 @@ def build(p: Params) -> Manifold:
     reach = half_l + p.barb_len + 1
     cuts.append(x_cylinder(reach, bore_r, bore_r, 0, p.inlet_z, -1))
     cuts.append(x_cylinder(reach, bore_r, bore_r, 0, p.outlet_z, +1))
+    if p.removable_top:
+        cuts += seal_groove(p) + ear_cuts(p)
 
     for c in cuts:
         cell -= c
     return cell
+
+
+def z_cylinder(d, h, x, y, z):
+    return Manifold.cylinder(h, d / 2, d / 2, circular_segments=SEGMENTS).translate([x, y, z])
+
+
+def ear_positions(p: Params):
+    return [(sx * p.ear_x, sy * p.ear_y) for sx in (-1, 1) for sy in (-1, 1)]
+
+
+def ears(p: Params) -> Manifold:
+    """Four full-height ears beside the frame's long edges, each joined to the frame by a web."""
+    out = None
+    for x, y in ear_positions(p):
+        sy = 1 if y > 0 else -1
+        web_y0 = sy * (p.frame_w / 2 - 1.0)
+        web = box(p.ear_d, abs(y - web_y0), p.thickness, x=x, y=(y + web_y0) / 2)
+        e = z_cylinder(p.ear_d, p.thickness, x, y, 0) + web
+        out = e if out is None else out + e
+    return out
+
+
+def ear_cuts(p: Params):
+    """M3 hole from the top and a hex nut trap in the bottom face (open towards the print bed)."""
+    cuts = []
+    hex_d = p.nut_af / 0.8660254  # across corners
+    for x, y in ear_positions(p):
+        cuts.append(z_cylinder(p.m3_clear, p.thickness + 2 * EPS, x, y, -EPS))
+        nut = Manifold.cylinder(p.nut_depth + EPS, hex_d / 2, hex_d / 2, circular_segments=6)
+        cuts.append(nut.translate([x, y, -EPS]))
+    return cuts
+
+
+def seal_groove(p: Params):
+    """Rectangular groove around the cavity and the mesh-slot ends, in the pocket floor."""
+    gx, gy = p.groove_half
+    z = p.chamber_depth - p.groove_depth
+    h = p.groove_depth + EPS
+    outer = box(2 * (gx + p.groove_w / 2), 2 * (gy + p.groove_w / 2), h, z=z)
+    inner = box(2 * (gx - p.groove_w / 2), 2 * (gy - p.groove_w / 2), h + 2 * EPS, z=z - EPS)
+    return [outer - inner]
+
+
+def build_clamp(p: Params) -> Manifold:
+    """Flat plate pressing the top slide onto the seal. Printed window-up on the bed."""
+    gx, _ = p.groove_half
+    length = 2 * (p.ear_x + p.ear_d / 2 + 3.0)
+    width = 2 * (p.ear_y + p.ear_d / 2)
+    plate = box(length, width, p.clamp_t)
+    plate -= box(2 * p.clamp_window_x, 2 * p.clamp_window_y, p.clamp_t + 2 * EPS, z=-EPS)
+    for x, y in ear_positions(p):
+        plate -= z_cylinder(p.m3_clear, p.clamp_t + 2 * EPS, x, y, -EPS)
+    return plate
+
+
+def build_coupons(p: Params):
+    """Small prints to test the printer before the full cell: fit of slide, groove, screws, mesh slot, barb."""
+    coupons = {}
+    # 1) the frame without cavity features that matter for fit: pocket + groove + ears, no bores/barbs
+    thick = p.slide_t + 1.0
+    q = Params(**{**p.__dict__, "chamber_depth": 1.0})
+    frame = box(q.frame_l, q.frame_w, thick) + ears(Params(**{**q.__dict__, "chamber_depth": 1.0}))
+    frame -= box(q.slide_l + q.slide_clearance, q.slide_w + q.slide_clearance, q.slide_t + EPS, z=1.0)
+    frame -= box(q.cavity_l, q.chamber_w, 1.0 + 2 * EPS, z=-EPS)
+    for c in seal_groove(q) + ear_cuts(Params(**{**q.__dict__, "chamber_depth": 1.0})):
+        frame -= c
+    coupons["coupon_frame_fit"] = frame
+    # 2) one screw ear alone (nut trap + M3 hole), 5 min print
+    e = z_cylinder(p.ear_d, p.thickness, 0, 0, 0)
+    e -= z_cylinder(p.m3_clear, p.thickness + 2 * EPS, 0, 0, -EPS)
+    hex_d = p.nut_af / 0.8660254
+    e -= Manifold.cylinder(p.nut_depth + EPS, hex_d / 2, hex_d / 2, circular_segments=6).translate([0, 0, -EPS])
+    coupons["coupon_ear"] = e
+    # 3) mesh slot: can the printer make a slot this narrow and as deep as the chamber?
+    slot = box(24.0, 12.0, p.chamber_depth)
+    slot -= box(p.mesh_slot_w, 14.0, p.chamber_depth + 2 * EPS, z=-EPS)
+    coupons["coupon_mesh_slot"] = slot
+    # 4) a hose barb on a small block, with its bore
+    block = box(10.0, 8.0, 6.0, x=0)
+    b = barb(p, 5.0 - EPS, 3.0, +1)
+    block += b
+    block -= x_cylinder(5.0 + p.barb_len + 1, p.bore_d / 2, p.bore_d / 2, 0, 3.0, +1)
+    coupons["coupon_barb"] = block
+    return coupons
 
 
 def to_trimesh(m: Manifold) -> trimesh.Trimesh:
@@ -184,6 +322,20 @@ def check(p: Params, m: Manifold, mesh: trimesh.Trimesh):
         (-half_l + 1.0, 0, min(p.inlet_z + p.bore_d / 2 + 0.5, p.thickness - 0.3)),  # frame end above the inlet bore
         (-half_l - 1.0, 0, p.inlet_z + p.bore_d / 2 + 0.4),  # inlet barb wall
     ]
+    if p.removable_top:
+        gx, _ = p.groove_half
+        ex, ey = p.ear_x, p.ear_y
+        open_points += [
+            (gx, 0, p.chamber_depth - p.groove_depth / 2),  # seal groove across the end
+            (0, p.groove_half[1], p.chamber_depth - p.groove_depth / 2),  # seal groove along the side
+            (ex, ey, p.thickness / 2),  # M3 hole
+            (ex, ey, p.nut_depth / 2),  # nut trap, open to the bed
+        ]
+        solid_points += [
+            (p.cavity_l / 2 + p.groove_gap / 2, 0, p.chamber_depth - 0.25),  # wall between cavity and groove
+            (ex + p.ear_d / 2 - 0.8, ey, p.thickness / 2),  # ear wall outside the nut trap
+            (ex, (p.frame_w / 2 + ey - p.ear_d / 2) / 2, p.thickness / 2),  # web joining ear and frame
+        ]
     for pt in open_points:
         assert not is_solid_at(m, pt), f"expected open space at {pt}"
     for pt in solid_points:
@@ -249,21 +401,38 @@ def main():
     ap.add_argument("--depth", type=float, action="append", help="chamber depth, mm (repeatable)")
     ap.add_argument("--out", type=Path, default=OUT / "stl")
     ap.add_argument("--preview", action="store_true", help="also write a preview PNG per depth (needs matplotlib)")
+    ap.add_argument("--v1", action="store_true", help="the old glued-glass cell (no clamp), depths 3.5/4/5")
     args = ap.parse_args()
 
-    args.out.mkdir(parents=True, exist_ok=True)
-    for depth in args.depth or [3.5, 4.0, 5.0]:
-        p = Params(chamber_depth=depth)
+    v2 = not args.v1
+    out = args.out / "v2" if v2 and args.out == OUT / "stl" else args.out
+    out.mkdir(parents=True, exist_ok=True)
+    for depth in args.depth or ([4.0, 5.0] if v2 else [3.5, 4.0, 5.0]):
+        p = Params(chamber_depth=depth, removable_top=v2)
         solid = build(p)
         mesh = to_trimesh(solid)
         check(p, solid, mesh)
-        path = args.out / f"flow_cell_d{depth:g}.stl"
+        name = f"flow_cell_v2_d{depth:g}.stl" if v2 else f"flow_cell_d{depth:g}.stl"
+        path = out / name
         mesh.export(path)
         print(f"{path.name}  (checks passed)\n{describe(p, mesh)}")
         if args.preview:
-            png = OUT / f"preview_d{depth:g}.png"
+            png = OUT / (f"preview_v2_d{depth:g}.png" if v2 else f"preview_d{depth:g}.png")
             preview(p, solid, png)
             print(f"  preview -> {png.name}")
+    if v2:
+        for depth in args.depth or [4.0, 5.0]:
+            p = Params(chamber_depth=depth)
+            clamp = to_trimesh(build_clamp(p))
+            assert clamp.is_watertight and clamp.is_volume, "clamp is not a closed solid"
+            clamp.export(out / f"clamp_d{depth:g}.stl")
+            print(f"clamp_d{depth:g}.stl  {np.ptp(clamp.bounds, axis=0).round(1).tolist()} mm, 4 x M3 x {p.screw_len:g} + 4 nuts")
+        p = Params(chamber_depth=4.0)
+        for name, m in build_coupons(p).items():
+            mesh = to_trimesh(m)
+            assert mesh.is_watertight and mesh.is_volume, f"{name} is not a closed solid"
+            mesh.export(out / f"{name}.stl")
+            print(f"{name}.stl  {np.ptp(mesh.bounds, axis=0).round(1).tolist()} mm")
 
 
 if __name__ == "__main__":

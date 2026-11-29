@@ -2,15 +2,18 @@
 
 **Amaç:** Akış hücresini basmak, cam lamları ve filtre ağını yapıştırmak, sızdırmazlığını ve Daphnia için güvenli olduğunu test etmek.
 
-**Süre:** Baskı ~1 saat + montaj 1 saat + silikonun kuruması **2–3 gün** + 48 saatlik güvenlik testi. Silikonun kuruma süresi yüzünden bu işe erken başlamak önemli.
+**Süre:** Numuneler ~45 dakika + hücre ve kelepçe baskısı ~2 saat + montaj 1 saat + silikonun kuruması **2–3 gün** + 48 saatlik güvenlik testi. Silikonun kuruma süresi yüzünden bu işe erken başlamak önemli.
 
 Teknik ayrıntılar: [`hardware/flow-cell/README.md`](../../hardware/flow-cell/README.md)
 
-![Akış hücresi kesitleri](../../hardware/flow-cell/preview_d4.png)
+![Akış hücresi v2 kesitleri](../../hardware/flow-cell/preview_v2_d4.png)
+
+**Bu rehber v2 içindir (üst cam sökülebilir).** Dosyalar: [`hardware/flow-cell/stl/v2/`](../../hardware/flow-cell/stl/v2/). Eski yapıştırmalı sürüm (v1) için README'ye bakın.
 
 ## Gerekenler
 
-- [ ] Basılmış hücre: önce [`flow_cell_d4.stl`](../../hardware/flow-cell/stl/flow_cell_d4.stl), mümkünse 3,5 ve 5 mm sürümleri de
+- [ ] Basılmış parçalar: **önce 4 küçük numune** (`coupon_frame_fit`, `coupon_ear`, `coupon_mesh_slot`, `coupon_barb`), sonra `flow_cell_v2_d4.stl` + `clamp_d4.stl`, mümkünse 5 mm (`flow_cell_v2_d5.stl` + `clamp_d5.stl`)
+- [ ] **4 adet M3 × 8 mm vida ve 4 adet M3 somun** (her hücre için)
 - [ ] 2 cam lam (75 × 25 mm) her hücre için
 - [ ] Akvaryum silikonu (%100 silikon, **küf önleyici katkısız**)
 - [ ] ~200 µm naylon veya paslanmaz çelik ağ
@@ -18,12 +21,26 @@ Teknik ayrıntılar: [`hardware/flow-cell/README.md`](../../hardware/flow-cell/R
 - [ ] İzopropil alkol, kürdan, maket bıçağı, makas
 - [ ] Lamların üzerine koymak için küçük bir ağırlık
 
+## 0 · Önce numuneleri basın (yaklaşık 45 dakika)
+
+Tam hücreyi basmadan önce yazıcının bu hassasiyeti tutturabildiğini görün:
+
+| Numune | Ne test eder |
+|---|---|
+| `coupon_frame_fit` | Gerçek bir cam lam cebe oturuyor mu, oluk açık mı, M3 vidalar ve kelepçe hizalanıyor mu |
+| `coupon_ear` | M3 somun altıgen yuvaya giriyor mu, vida somuna dişliyor mu |
+| `coupon_mesh_slot` | 0,8 mm'lik dar yarık basılabiliyor mu, ağ şeridi yarığa giriyor mu |
+| `coupon_barb` | 3 mm silikon hortum dikene sıkıca geçiyor mu, delik açık mı |
+
+Sonuçları (fotoğraf) Issue'ya yazın. Uymayan bir şey varsa bana söyleyin, ölçüyü düzeltirim.
+
 ## 1 · Baskı
 
 | Ayar | Değer |
 |---|---|
 | Malzeme | PETG |
-| Yönlendirme | Dosyadaki gibi: düz alt yüz tablada, cep yukarı bakıyor |
+| Yönlendirme | Dosyadaki gibi: düz alt yüz tablada, cep yukarı bakıyor. Kelepçe: pencere yukarı |
+| PETG | **Doğal renk, katkısız** (metal, karbon, parlayan veya özel efektli filament değil) |
 | Katman | 0,2 mm |
 | Duvar | 4 |
 | Doluluk | **%100** |
@@ -49,11 +66,17 @@ Baskıdan sonra:
 2. Şeritleri üstten, ince yuvalara (haznenin iki ucundaki dar yarıklar) dikkatle yerleştirin. Şerit yuvanın tabanına (alt cama) kadar inmeli.
 3. Yuvanın iki ucuna kürdanla çok az silikon sürün. Ağın gözeneklerini kapatmayın.
 
-## 4 · Üst camı yapıştırma
+## 4 · Üst cam: oluğa conta, kelepçeyle sıkma (v2)
 
-1. Üstteki cebin tabanına, haznenin çevresine ince bir silikon şeridi çekin.
-2. Camı cebe yerleştirip bastırın; cam ağ şeritlerinin üstünü de kapatır.
-3. Ağırlık koyup bekletin. **Silikonun sirke kokusu tamamen geçene kadar (genellikle 48 saat) hücreye canlı koymayın.**
+Üst cam **yapıştırılmaz**, sökülebilir.
+
+1. Üstteki cebin tabanındaki **oluğa** (haznenin çevresindeki ince kanal) akvaryum silikonunu şerit olarak doldurun, hafif taşıracak şekilde (≈0,3 mm yukarıda). Veya oluğa 1 mm silikon kordon yerleştirin.
+2. Silikon şerit **tamamen kürlenene kadar (48 saat) bekleyin, cam hiç değmesin.** Böylece cam şerite yapışmaz, sadece sıkışır ve sızdırmaz.
+3. Camı cebe oturtun (cam ağ şeritlerinin üstünü de kapatır).
+4. Kelepçe levhayı camın üzerine koyun, **4 adet M3 × 8 mm vidayı** köşelerdeki deliklerden geçirip alttaki somunlara sıkın (somunlar altıgen yuvaya alttan girer). Vidaları çaprazlama ve **hafifçe** sıkın: kelepçe zaten çerçevenin kenarına dayanır, camı ezemez.
+5. **Silikonun sirke kokusu tamamen geçene kadar (genellikle 48 saat) hücreye canlı koymayın.** Durulayın, sonra güvenlik testine geçin.
+
+Bakım: dört vidayı sökün, kelepçeyi ve camı kaldırın; hücreyi temizleyebilir, ağı değiştirebilir, hayvanları pipetle alabilirsiniz.
 
 ## 5 · Sızdırmazlık testi
 
