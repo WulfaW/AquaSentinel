@@ -57,7 +57,7 @@ Güncel: 30 Kas 2026. Kaynak: [`hardware/bom.md`](../../hardware/bom.md) v3. Sep
 | KF2EDGV 5,08 mm 2'li vidalı klemens | 6 | 8,09 | ✅ https://www.robotistan.com/kf2edgv-508-2p |
 | Isıyla daralan makaron 2,5 mm, 1 m | 1 | 9,82 | ✅ https://www.robotistan.com/25-mm-makaron-1-metre |
 | Isıyla daralan makaron 4,8 mm, 1 m | 1 | 15,00 | ✅ https://www.robotistan.com/4-mm-makaron-1-metre |
-| M3 × 8 mm vida (10'lu) | 2 paket | 0,75 | ✅ https://www.robotistan.com/m3-8mm-ysb-yildiz-silindirik-bas-metrik-vida-10-adet |
+| M3 × 8 mm vida (10'lu; her hücre için 4 + kelepçe) | 2 paket | 0,75 | ✅ https://www.robotistan.com/m3-8mm-ysb-yildiz-silindirik-bas-metrik-vida-10-adet |
 | M3 × 10 mm vida (10'lu) | 2 paket | 0,82 | ✅ https://www.robotistan.com/m3-10mm-ysb-yildiz-silindirik-bas-metrik-vida-10-adet |
 | M3 somun (50'li) | 1 | 0,96 | ✅ https://www.robotistan.com/m3-somun-50-adet |
 | M3 pul (10–20 adet) | 1 | — | 🔎 |
@@ -82,7 +82,7 @@ Güncel: 30 Kas 2026. Kaynak: [`hardware/bom.md`](../../hardware/bom.md) v3. Sep
 | Cam mikroskop lamı 75×25 mm | 6–10 | 🛒 "mikroskop lamı 75x25" |
 | ~200 µm naylon mesh (boyasız) | küçük parça | 🛒 "naylon filtre ağı 200 mikron" / "plankton ağı" |
 | %100 akvaryum silikonu (küf önleyicisiz) | 1 tüp | 🛒 |
-| Silikon conta levhası 0,5–1 mm | 1 | ⏸ Hücre v2 tasarımına (#55) göre |
+| ~~Silikon conta levhası~~ | — | **Gerekmez:** v2'de conta, oluğa konan ve önceden kürlenen akvaryum silikonu şeridi (veya 1 mm silikon kordon) |
 
 ## 8. Kamera ve aydınlatma
 
