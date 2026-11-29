@@ -82,7 +82,7 @@ Güncel: 30 Kas 2026. Kaynak: [`hardware/bom.md`](../../hardware/bom.md) v3. Sep
 | Cam mikroskop lamı 75×25 mm | 6–10 | 🛒 "mikroskop lamı 75x25" |
 | ~200 µm naylon mesh (boyasız) | küçük parça | 🛒 "naylon filtre ağı 200 mikron" / "plankton ağı" |
 | %100 akvaryum silikonu (küf önleyicisiz) | 1 tüp | 🛒 |
-| ~~Silikon conta levhası~~ | — | **Gerekmez:** v2'de conta, oluğa konan ve önceden kürlenen akvaryum silikonu şeridi (veya 1 mm silikon kordon) |
+| ~~Silikon conta levhası~~ | — | **Gerekmez:** v2'de conta, oluğa konan ve önceden kürlenen akvaryum silikonu şeridi (veya 0,8 mm silikon kordon) |
 
 ## 8. Kamera ve aydınlatma
 

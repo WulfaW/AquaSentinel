@@ -281,8 +281,10 @@ def build_coupons(p: Params):
     e -= Manifold.cylinder(p.nut_depth + EPS, hex_d / 2, hex_d / 2, circular_segments=6).translate([0, 0, -EPS])
     coupons["coupon_ear"] = e
     # 3) mesh slot: can the printer make a slot this narrow and as deep as the chamber?
-    slot = box(24.0, 12.0, p.chamber_depth)
-    slot -= box(p.mesh_slot_w, 14.0, p.chamber_depth + 2 * EPS, z=-EPS)
+    # 1 mm floor under the slot, otherwise the cut splits the block in two loose halves
+    floor = 1.0
+    slot = box(24.0, 12.0, p.chamber_depth + floor)
+    slot -= box(p.mesh_slot_w, 14.0, p.chamber_depth + EPS, z=floor)
     coupons["coupon_mesh_slot"] = slot
     # 4) a hose barb on a small block, with its bore
     block = box(10.0, 8.0, 6.0, x=0)
@@ -431,6 +433,7 @@ def main():
         for name, m in build_coupons(p).items():
             mesh = to_trimesh(m)
             assert mesh.is_watertight and mesh.is_volume, f"{name} is not a closed solid"
+            assert len(mesh.split(only_watertight=False)) == 1, f"{name} falls apart into loose pieces"
             mesh.export(out / f"{name}.stl")
             print(f"{name}.stl  {np.ptp(mesh.bounds, axis=0).round(1).tolist()} mm")
 

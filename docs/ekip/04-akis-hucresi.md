@@ -70,7 +70,7 @@ Baskıdan sonra:
 
 Üst cam **yapıştırılmaz**, sökülebilir.
 
-1. Üstteki cebin tabanındaki **oluğa** (haznenin çevresindeki ince kanal) akvaryum silikonunu şerit olarak doldurun, hafif taşıracak şekilde (≈0,3 mm yukarıda). Veya oluğa 1 mm silikon kordon yerleştirin.
+1. Üstteki cebin tabanındaki **oluğa** (haznenin çevresindeki ince kanal) akvaryum silikonunu şerit olarak doldurun, hafif taşıracak şekilde (≈0,3 mm yukarıda). Veya oluğa **0,8 mm** silikon kordon yerleştirin (1 mm kordon %50 ezilir, kullanmayın).
 2. Silikon şerit **tamamen kürlenene kadar (48 saat) bekleyin, cam hiç değmesin.** Böylece cam şerite yapışmaz, sadece sıkışır ve sızdırmaz.
 3. Camı cebe oturtun (cam ağ şeritlerinin üstünü de kapatır).
 4. Kelepçe levhayı camın üzerine koyun, **4 adet M3 × 8 mm vidayı** köşelerdeki deliklerden geçirip alttaki somunlara sıkın (somunlar altıgen yuvaya alttan girer). Vidaları çaprazlama ve **hafifçe** sıkın: kelepçe zaten çerçevenin kenarına dayanır, camı ezemez.
