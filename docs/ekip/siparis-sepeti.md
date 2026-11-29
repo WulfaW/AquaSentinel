@@ -91,7 +91,11 @@ Güncel: 30 Kas 2026. Kaynak: [`hardware/bom.md`](../../hardware/bom.md) v3. Sep
 | Tablet + DroidCam | 1 | Mevcut, şimdilik |
 | A5 USB LED tracing pad (kendi USB şarjıyla) | 1 | 🛒 "A5 LED ışık pedi USB" |
 | Mat siyah mukavva/köpük levha (ışık kabini) | 1 | 🏠 |
-| ESP32-CAM OV5640 + FTDI + 5 V adaptör | — | ⏸ Karar 5 Aralık ([#51](https://github.com/WulfaW/AquaSentinel/issues/51)) |
+| ESP32-CAM OV5640 (kod 25288) | 1 | ⏸ **Satın alma onayı bekliyor** (Robotistan'ın cevabı + çek koşulları), 1.012,03 TL: https://www.robotistan.com/esp32-cam-wifi-bluetooth-gelistirme-karti-ov5640-kamera-modul |
+| FTDI programlama kartı (3,3/5 V seçilebilir) | 1 | ⏸ 99,41 TL: https://www.robotistan.com/ftdi-programlama-karti-33v-5v-secilebilir |
+| 5 V / 2 A USB şarj adaptörü (kameranın beslemesi) | 1 | 🏠 Evdekiyle; LM2596 alınmayacak |
+
+Kamera kiti çekle alınacak ([#51](https://github.com/WulfaW/AquaSentinel/issues/51)); uygun çıkmazsa alınmaz, tablet devam eder. Kit dahil toplam ≈ 2.171,65 TL, çekten kalan ≈ 328 TL (çekin TL karşılığı doğrulanmadı).
 
 ## 9. Evde kontrol edilecekler
 
