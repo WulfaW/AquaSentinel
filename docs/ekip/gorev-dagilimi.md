@@ -10,7 +10,7 @@ Kaynaklar: [`docs/roadmap.md`](../roadmap.md), [#12 Ekip görev listesi](https:/
 |---|---|---|
 | **WulfaW** | Yazılım, test, web (dashboard, v0) | Kart kurulumu, kablolama testi, ölçümler, eşik ayarı |
 | **Kerem** (@krmozsy339) | 3B baskı | Akış hücresi, kutu, kamera tutucusu, test numuneleri |
-| **Dorukhan** (@Khan-Doruk) | **Rolü onaylanacak** | Aşağıdaki "sahipsiz" işlerden hangilerini alacağı netleşmeli |
+| **Dorukhan** (@Khan-Doruk) | **Rolü onaylanacak** | Şu an görev yok; istediği işleri WulfaW devredebilir |
 
 ## Kritik yol
 
@@ -34,15 +34,26 @@ Tarihler 30 Aralık'a geri sayımla kaba hesaptır. Donanım sipariş gecikirse 
 
 | # | Görev | Sorumlu | Bağımlılık |
 |---|---|---|---|
-| #2 | Parça siparişi | **?** | Valf kararı ve kamera kararı (5 Ara) |
-| #3 | Daphnia kültürü | **?** | Kültür var, canlı tutulmalı |
-| #4 | İlk test videoları | **?** | #3 |
+| #2 | Parça siparişi | WulfaW | Valf kararı ve kamera kararı (5 Ara) |
+| #3 | Daphnia kültürü | Kerem | Kültür var, canlı tutulmalı |
+| #4 | İlk test videoları | Kerem | #3 |
 | #5 | Kart kurulumu ve uzaktan erişim | WulfaW | Kart elde |
 | #10 | Akış hücresi baskı ve montaj | Kerem | v2 tasarım (Claude) |
 | #11 | Kablolama ve bileşen testi | WulfaW | #2, #5 |
 | #46 | Temiz suda temel ölçümler | WulfaW | #10, #11 |
 | #47 | Kirletici testleri, OECD 202 | WulfaW | #46, laboratuvar sorumlusunun onayı |
-| #43 | Demo videosu çekimi | **?** | #47 |
+| #43 | Demo videosu çekimi | WulfaW | #47 |
+| #50 | Valf: Royal Green soruları | WulfaW | 3 Ara |
+| #51 | Kamera kararı | WulfaW | 5 Ara |
+| #52 | Eşit ışıkta baseline | WulfaW | Tablet, ışık düzeni |
+| #53 | mm/px kalibrasyonu | WulfaW | Sabit kamera yüksekliği |
+| #54 | Reset davranışı | WulfaW (kodu Claude) | — |
+| #55 | Akış hücresi v2 + numuneler | Kerem (tasarım Claude) | — |
+| #56 | 48 saat sızıntı ve malzeme testi | Kerem | #55, silikon kürlenmesi |
+| #57 | Kamera tutucusu ve ışık kabini | Kerem | #51 |
+| #58 | Kutu revizyonu | Kerem | Parçaların gelmesi |
+| #59 | Telegram botu | WulfaW | — |
+| #60 | Fail-safe testi | WulfaW | #11 |
 
 ## Claude'un tarafı (yazılım ve tasarım yardımı)
 
@@ -55,7 +66,7 @@ Tarihler 30 Aralık'a geri sayımla kaba hesaptır. Donanım sipariş gecikirse 
 
 ## Açık kararlar
 
-1. **Dorukhan'ın rolü** ve #2, #3, #4, #43 için sorumlu.
+1. **Dorukhan'ın rolü** (şu an görev almadı).
 2. **Valf:** Royal Green'e mesaj gönderildi mi?
 3. **Kamera:** tablet mi, ESP32-CAM mi (5 Ara).
 4. **Reset:** dashboard reset yalnızca "hazır" yapsın, valfi fiziksel düğme mi açsın? (önerilen: evet)
