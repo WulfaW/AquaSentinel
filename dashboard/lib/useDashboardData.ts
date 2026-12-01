@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 
 import { demoHistory, DEMO_DEVICE, type DemoScenario } from "./demo";
-import { supabase } from "./supabase";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import { supabase as liveClient } from "./supabase";
 import type { Device, DeviceEvent, RangeKey, Reading, Snapshot } from "./types";
 import { RANGES } from "./types";
 
@@ -30,10 +32,10 @@ export interface DashboardData {
   live: boolean; // realtime subscription connected
 }
 
-async function fetchReadings(deviceId: string, sinceIso: string): Promise<Reading[]> {
+async function fetchReadings(supabase: SupabaseClient, deviceId: string, sinceIso: string): Promise<Reading[]> {
   const rows: Reading[] = [];
   for (let from = 0; ; from += PAGE) {
-    const { data, error } = await supabase!
+    const { data, error } = await supabase
       .from("readings")
       .select("*")
       .eq("device_id", deviceId)
@@ -46,24 +48,35 @@ async function fetchReadings(deviceId: string, sinceIso: string): Promise<Readin
   }
 }
 
-export function useDevices(): { devices: Device[]; error: string | null } {
+// Each hook takes the client to use; null means the simulated demo (no Supabase configured,
+// or presentation mode on the live site).
+export function useDevices(supabase: SupabaseClient | null = liveClient): { devices: Device[]; error: string | null } {
   const [devices, setDevices] = useState<Device[]>(supabase ? [] : [DEMO_DEVICE]);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase) {
+      setDevices([DEMO_DEVICE]);
+      setError(null);
+      return;
+    }
+    let cancelled = false;
     supabase
       .from("devices")
       .select("id, name, location, last_seen")
       .order("name")
       .then(({ data, error }) => {
+        if (cancelled) return;
         if (error) setError(error.message);
         else setDevices(data as Device[]);
       });
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [supabase]);
   return { devices, error };
 }
 
-export function useDashboardData(deviceId: string | null, range: RangeKey, demoScenario: DemoScenario = "alarm"): DashboardData {
+export function useDashboardData(deviceId: string | null, range: RangeKey, demoScenario: DemoScenario = "alarm", supabase: SupabaseClient | null = liveClient): DashboardData {
   const [readings, setReadings] = useState<Reading[]>([]);
   const [events, setEvents] = useState<DeviceEvent[]>([]);
   const [status, setStatus] = useState<DashboardData["status"]>("loading");
@@ -102,8 +115,8 @@ export function useDashboardData(deviceId: string | null, range: RangeKey, demoS
     const load = () => {
       const from = new Date(Date.now() - RANGES[range]).toISOString();
       return Promise.all([
-        fetchReadings(deviceId, from),
-        supabase!
+        fetchReadings(supabase, deviceId, from),
+        supabase
           .from("events")
           .select("*")
           .eq("device_id", deviceId)
@@ -167,9 +180,9 @@ export function useDashboardData(deviceId: string | null, range: RangeKey, demoS
 
     return () => {
       cancelled = true;
-      supabase!.removeChannel(channel);
+      supabase.removeChannel(channel);
     };
-  }, [deviceId, range, demoScenario]);
+  }, [deviceId, range, demoScenario, supabase]);
 
   return {
     mode: supabase ? "live" : "demo",
@@ -184,7 +197,7 @@ export function useDashboardData(deviceId: string | null, range: RangeKey, demoS
 const SNAPSHOT_POLL_MS = 5_000; // near-live; a hidden tab skips it, so a forgotten tab costs no data
 
 /** Latest annotated camera image. Polled: images are too big for realtime messages. */
-export function useSnapshot(deviceId: string | null, demoScenario: DemoScenario = "alarm"): Snapshot | null {
+export function useSnapshot(deviceId: string | null, demoScenario: DemoScenario = "alarm", supabase: SupabaseClient | null = liveClient): Snapshot | null {
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   useEffect(() => {
     if (!deviceId) return;
@@ -195,7 +208,7 @@ export function useSnapshot(deviceId: string | null, demoScenario: DemoScenario 
     let cancelled = false;
     const load = async () => {
       if (document.visibilityState !== "visible") return;
-      const { data } = await supabase!
+      const { data } = await supabase
         .from("snapshots")
         .select("ts, jpeg")
         .eq("device_id", deviceId)
@@ -208,6 +221,6 @@ export function useSnapshot(deviceId: string | null, demoScenario: DemoScenario 
       cancelled = true;
       clearInterval(timer);
     };
-  }, [deviceId, demoScenario]);
+  }, [deviceId, demoScenario, supabase]);
   return snapshot;
 }
