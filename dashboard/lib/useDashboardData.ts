@@ -11,6 +11,15 @@ import { RANGES } from "./types";
 
 const byTs = (a: Reading, b: Reading) => Date.parse(a.ts) - Date.parse(b.ts);
 
+/** Newest events first, each once (a reload and realtime can both deliver the same row). */
+function newestEvents(list: DeviceEvent[]): DeviceEvent[] {
+  const seen = new Set<number>();
+  return list
+    .filter((e) => !seen.has(e.id) && seen.add(e.id))
+    .sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts) || b.id - a.id)
+    .slice(0, MAX_EVENTS);
+}
+
 const PAGE = 1000; // Supabase returns at most 1000 rows per request
 const MAX_EVENTS = 100;
 
@@ -98,11 +107,10 @@ export function useDashboardData(deviceId: string | null, range: RangeKey, demoS
     }
 
     let cancelled = false;
-    let subscribedBefore = false;
     setStatus("loading");
     setError(null);
 
-    // Realtime only delivers rows inserted while connected, so after a reconnect the whole
+    // Realtime only delivers rows inserted while connected, so after each (re)subscribe the whole
     // range is loaded again: otherwise readings and alarm events from the gap would be missing.
     const load = () => {
       const from = new Date(Date.now() - RANGES[range]).toISOString();
@@ -119,11 +127,15 @@ export function useDashboardData(deviceId: string | null, range: RangeKey, demoS
           if (cancelled) return;
           if (ev.error) throw ev.error;
           const fetched = ev.data as DeviceEvent[];
-          // Keep what realtime delivered (for this device) while the request was running.
-          const lastReading = rows.reduce((max, r) => Math.max(max, r.id), 0);
-          const lastEvent = fetched.reduce((max, e) => Math.max(max, e.id), 0);
-          setReadings((prev) => [...rows, ...prev.filter((r) => r.device_id === deviceId && r.id > lastReading)].sort(byTs));
-          setEvents((prev) => [...prev.filter((e) => e.device_id === deviceId && e.id > lastEvent), ...fetched].slice(0, MAX_EVENTS));
+          // Keep what realtime delivered while the request was running (rows the query did not
+          // see yet), but only for this device and range; ids decide what is a duplicate.
+          const since = Date.parse(from);
+          setReadings((prev) => {
+            const ids = new Set(rows.map((r) => r.id));
+            const extra = prev.filter((r) => r.device_id === deviceId && !ids.has(r.id) && Date.parse(r.ts) >= since);
+            return extra.length ? [...rows, ...extra].sort(byTs) : rows;
+          });
+          setEvents((prev) => newestEvents([...fetched, ...prev.filter((e) => e.device_id === deviceId)]));
           setError(null);
           setStatus("ready");
         })
@@ -156,13 +168,14 @@ export function useDashboardData(deviceId: string | null, range: RangeKey, demoS
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "events", filter: `device_id=eq.${deviceId}` },
-        (payload) => setEvents((prev) => [payload.new as DeviceEvent, ...prev].slice(0, MAX_EVENTS)),
+        (payload) => setEvents((prev) => newestEvents([payload.new as DeviceEvent, ...prev])),
       )
       .subscribe((s) => {
         setLive(s === "SUBSCRIBED");
         if (s !== "SUBSCRIBED") return;
-        if (subscribedBefore) load();
-        subscribedBefore = true;
+        // Also on the first subscribe: rows inserted between the first query and the channel
+        // going live are in neither, and a failed first load gets a second try.
+        load();
       });
 
     return () => {

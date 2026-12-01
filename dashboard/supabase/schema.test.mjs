@@ -64,7 +64,7 @@ const resend = await db.query(`select public.ingest($1, $2, $3::jsonb, $4::jsonb
    JSON.stringify([{ ts: startTs, type: "START", detail: "test" }])]);
 const counts = (await db.query(`select (select count(*)::int from public.readings) r, (select count(*)::int from public.events) e`)).rows[0];
 ok(resend.rows[0].n === 0 && counts.r === 2 && counts.e === 1, "a re-sent batch stores nothing twice (readings and events)");
-const recv = await db.query(`select bool_and(received_at is not null and received_at <= now()) ok from public.readings`);
+const recv = await db.query(`select bool_and(received_at between now() - interval '1 minute' and now()) ok from public.readings`);
 ok(recv.rows[0].ok === true, "readings get the server's receive time (received_at)");
 
 const rows = await db.query(`select count(*)::int as n from public.readings`);
@@ -251,7 +251,9 @@ await db.exec(`insert into public.readings (device_id, ts, state)
 await db.exec(schema);
 const left = (await db.query(`select (select count(*)::int from (select 1 from public.readings group by device_id, ts having count(*) > 1) x) r,
                                      (select count(*)::int from (select 1 from public.events group by device_id, ts, type having count(*) > 1) x) e`)).rows[0];
-ok(left.r === 0 && left.e === 0, "re-running schema.sql removes old duplicates and restores the unique indexes");
+const idx = await db.query(`select indexname from pg_indexes where schemaname = 'public' and indexdef like 'CREATE UNIQUE INDEX%'
+                             and indexname in ('readings_device_ts_unique', 'events_device_ts_type_unique')`);
+ok(left.r === 0 && left.e === 0 && idx.rows.length === 2, "re-running schema.sql removes old duplicates and restores the unique indexes");
 
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);
