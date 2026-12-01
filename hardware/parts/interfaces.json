@@ -262,7 +262,7 @@
    "bbox_mm": [
     8.0,
     24.8,
-    10.81
+    10.62
    ],
    "seat": "taban levhasına / yükseltiye 2 × M3 (veya çift taraflı bant)",
    "mount_holes": [
@@ -296,7 +296,7 @@
    "bbox_mm": [
     8.0,
     45.4,
-    10.81
+    10.62
    ],
    "seat": "taban levhasına 2 × M3",
    "mount_holes": [
@@ -314,7 +314,7 @@
     }
    ],
    "hardware": "2 × M3 × 8 + somun",
-   "volume_cm3": 1.78,
+   "volume_cm3": 1.77,
    "solid_pla_g": 2.2
   },
   "tube_clip_edge": {
@@ -330,7 +330,7 @@
    ],
    "bbox_mm": [
     8.0,
-    14.06,
+    13.87,
     14.5
    ],
    "seat": "tepsi duvarının üst kenarına bastırılarak takılır (delik yok)",
@@ -399,7 +399,7 @@
    "seat": "kapakta Ø10 mm delik; flanş kapağın üstünde",
    "mount_holes": [],
    "hardware": "",
-   "volume_cm3": 0.88,
+   "volume_cm3": 0.87,
    "solid_pla_g": 1.1,
    "lid_hole": 10.0
   },
@@ -422,8 +422,8 @@
    "seat": "numune kabı kapağında Ø10 mm delik",
    "mount_holes": [],
    "hardware": "1 × M3 × 8 + 1 × somun (sıkma vidası)",
-   "volume_cm3": 1.98,
-   "solid_pla_g": 2.5
+   "volume_cm3": 1.97,
+   "solid_pla_g": 2.4
   },
   "probe_rim_clip": {
    "title": "DS18B20 prob tutucu (kapaksız kap kenarı klipsi)",
@@ -438,14 +438,14 @@
    ],
    "bbox_mm": [
     14.0,
-    17.6,
-    22.0
+    19.7,
+    17.0
    ],
    "seat": "kap ağzına geçer",
    "mount_holes": [],
    "hardware": "1 × M3 × 10 + 1 × somun",
-   "volume_cm3": 2.56,
-   "solid_pla_g": 3.2
+   "volume_cm3": 2.49,
+   "solid_pla_g": 3.1
   },
   "esp32cam_adapter": {
    "title": "ESP32-CAM OV5640 adaptörü (kamera tutucu plakasına)",
@@ -462,7 +462,7 @@
    "bbox_mm": [
     50.0,
     42.0,
-    14.2
+    14.4
    ],
    "seat": "camera-holder taşıyıcı plakasının ÜSTÜ; 2–4 × M3, oluklar ±5 mm",
    "mount_holes": [
@@ -492,8 +492,8 @@
     }
    ],
    "hardware": "2–4 × M3 × 10 + somun, 1 kablo bağı (kartı raylarda tutar)",
-   "volume_cm3": 8.06,
-   "solid_pla_g": 10.0
+   "volume_cm3": 7.54,
+   "solid_pla_g": 9.4
   },
   "tablet_leg_foot": {
    "title": "Tablet rafı ayağı: foot (20 mm)",
@@ -597,13 +597,13 @@
    "bbox_mm": [
     40.0,
     40.0,
-    18.0
+    35.0
    ],
    "seat": "üst üste geçmeli",
    "mount_holes": [],
    "hardware": "",
-   "volume_cm3": 10.05,
-   "solid_pla_g": 12.5
+   "volume_cm3": 24.98,
+   "solid_pla_g": 31.0
   },
   "tablet_stop": {
    "title": "Tablet konum durdurucu (L)",
@@ -657,8 +657,8 @@
     }
    ],
    "hardware": "2 × M3 × 8 + somun her biri",
-   "volume_cm3": 3.38,
-   "solid_pla_g": 4.2
+   "volume_cm3": 2.04,
+   "solid_pla_g": 2.5
   },
   "diffuser_frame": {
    "title": "Difüzör çerçevesi (aydınger/yağlı kâğıt)",
@@ -671,13 +671,13 @@
    "bbox_mm": [
     128.0,
     102.0,
-    2.0
+    1.2
    ],
    "seat": "LED panelin üstü, kamera tutucu tabanının altı; pencere optik eksende",
    "mount_holes": [],
    "hardware": "1–2 kat aydınger kâğıdı, bant",
-   "volume_cm3": 13.88,
-   "solid_pla_g": 17.2,
+   "volume_cm3": 12.81,
+   "solid_pla_g": 15.9,
    "optical_axis_y": -10.0,
    "note": "Hücreyi 1,2 mm yükseltir: mm/px kalibrasyonunu çerçeve takılıyken yapın"
   },
@@ -754,8 +754,8 @@
     }
    ],
    "hardware": "",
-   "volume_cm3": 2.8,
-   "solid_pla_g": 3.5
+   "volume_cm3": 1.67,
+   "solid_pla_g": 2.1
   },
   "cab_grommet": {
    "title": "Işık kabini hortum/kablo geçişi",
@@ -823,7 +823,7 @@
    ],
    "seat": "kamera tutucu tabanında v2 hücreyle aynı yer; v2 kelepçesi ve camları aynen",
    "mount_holes": [],
-   "hardware": "2 × M5 plastik hortum bağlantısı (3 mm hortum), PTFE bant veya silikon; v2 ile aynı 4 × M3 × 8",
+   "hardware": "2 × M5 plastik hortum bağlantısı (3 mm hortum) + her birine M5 O-ring/conta (M5 dişi tek başına sızdırmaz) ya da PTFE bant; v2 ile aynı 4 × M3 × 8",
    "volume_cm3": 13.01,
    "solid_pla_g": 16.1,
    "socket": "M5, Ø4.2 kılavuz deliği, 6 mm derin",
@@ -873,7 +873,7 @@
    ],
    "seat": "kamera tutucu tabanında v2 hücreyle aynı yer; v2 kelepçesi ve camları aynen",
    "mount_holes": [],
-   "hardware": "2 × M5 plastik hortum bağlantısı (3 mm hortum), PTFE bant veya silikon; v2 ile aynı 4 × M3 × 8",
+   "hardware": "2 × M5 plastik hortum bağlantısı (3 mm hortum) + her birine M5 O-ring/conta (M5 dişi tek başına sızdırmaz) ya da PTFE bant; v2 ile aynı 4 × M3 × 8",
    "volume_cm3": 15.06,
    "solid_pla_g": 18.7,
    "socket": "M5, Ø4.2 kılavuz deliği, 6 mm derin",

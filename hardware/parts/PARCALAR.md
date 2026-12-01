@@ -9,32 +9,32 @@
 | 3 | `valve_base.stl` (r1) | Modüler valf tabanı (M3 ızgara, 20 mm bacak) | 1 | PLA | numune-basilabilir | M05 | 27.0 | 64 × 44 × 25 |
 | 4 | `valve_v_adapter.stl` (r1) | Valf adaptörü: V-blok (yuvarlak gövde Ø10–32) | 1 | PLA | olcum-bekliyor | M06 | 13.9 | 40 × 40 × 18.5 |
 | 5 | `valve_strap_adapter.stl` (r1) | Valf adaptörü: düz plaka + kablo bağı (köşeli gövde) | 1 | PLA | olcum-bekliyor | M06 | 5.8 | 40 × 40 × 6 |
-| 6 | `tube_clip_1.stl` (r1) | Hortum klipsi, tekli (3 × 5 mm silikon) | 6 | PLA | numune-basilabilir | M07 | 1.0 | 8 × 24.8 × 10.8 |
-| 7 | `tube_clip_3.stl` (r1) | Hortum klipsi, üçlü tarak | 2 | PLA | numune-basilabilir | M07 | 2.2 | 8 × 45.4 × 10.8 |
-| 8 | `tube_clip_edge.stl` (r1) | Hortum klipsi, tepsi kenarına geçmeli | 4 | PLA | olcum-bekliyor | M07, M08 | 1.0 | 8 × 14.1 × 14.5 |
+| 6 | `tube_clip_1.stl` (r1) | Hortum klipsi, tekli (3 × 5 mm silikon) | 6 | PLA | numune-basilabilir | M07 | 1.0 | 8 × 24.8 × 10.6 |
+| 7 | `tube_clip_3.stl` (r1) | Hortum klipsi, üçlü tarak | 2 | PLA | numune-basilabilir | M07 | 2.2 | 8 × 45.4 × 10.6 |
+| 8 | `tube_clip_edge.stl` (r1) | Hortum klipsi, tepsi kenarına geçmeli | 4 | PLA | olcum-bekliyor | M07, M08 | 1.0 | 8 × 13.9 × 14.5 |
 | 9 | `container_collar.stl` (r1) | Numune / atık kabı yuvası (bilezik) | 2 | PLA | olcum-bekliyor | M09 | 13.1 | 103.1 × 106.8 × 14 |
 | 10 | `lid_tube_gland.stl` (r1) | Kapak hortum geçişi (havalandırma delikli) | 2 | PLA | olcum-bekliyor | M07, M10 | 1.1 | 20 × 20 × 6.1 |
-| 11 | `probe_lid_gland.stl` (r1) | DS18B20 prob tutucu (kapak geçişi, M3 sıkma vidalı) | 1 | PLA | olcum-bekliyor | M10, M12 | 2.5 | 20 × 20 × 10.7 |
-| 12 | `probe_rim_clip.stl` (r1) | DS18B20 prob tutucu (kapaksız kap kenarı klipsi) | 1 | PLA | olcum-bekliyor | M11, M12 | 3.2 | 14 × 17.6 × 22 |
-| 13 | `esp32cam_adapter.stl` (r1) | ESP32-CAM OV5640 adaptörü (kamera tutucu plakasına) | 1 | PLA | olcum-bekliyor | M13, M14, M15 | 10.0 | 50 × 42 × 14.2 |
+| 11 | `probe_lid_gland.stl` (r1) | DS18B20 prob tutucu (kapak geçişi, M3 sıkma vidalı) | 1 | PLA | olcum-bekliyor | M10, M12 | 2.4 | 20 × 20 × 10.7 |
+| 12 | `probe_rim_clip.stl` (r1) | DS18B20 prob tutucu (kapaksız kap kenarı klipsi) | 1 | PLA | olcum-bekliyor | M11, M12 | 3.1 | 14 × 19.7 × 17 |
+| 13 | `esp32cam_adapter.stl` (r1) | ESP32-CAM OV5640 adaptörü (kamera tutucu plakasına) | 1 | PLA | olcum-bekliyor | M13, M14, M15 | 9.4 | 50 × 42 × 14.4 |
 | 14 | `tablet_leg_foot.stl` (r1) | Tablet rafı ayağı: foot (20 mm) | 4 | PLA | numune-basilabilir | - | 12.5 | 34 × 34 × 26 |
 | 15 | `tablet_leg_spacer_40.stl` (r1) | Tablet rafı ayağı: spacer (40 mm) | 4 | PLA | numune-basilabilir | - | 16.0 | 18 × 18 × 46 |
 | 16 | `tablet_leg_spacer_20.stl` (r1) | Tablet rafı ayağı: spacer (20 mm) | 4 | PLA | numune-basilabilir | - | 8.0 | 18 × 18 × 26 |
 | 17 | `tablet_leg_spacer_10.stl` (r1) | Tablet rafı ayağı: spacer (10 mm) | 4 | PLA | numune-basilabilir | - | 3.9 | 18 × 18 × 16 |
-| 18 | `tablet_leg_top.stl` (r1) | Tablet rafı ayağı: top (10 mm) | 4 | PLA | olcum-bekliyor | M18 | 12.5 | 40 × 40 × 18 |
+| 18 | `tablet_leg_top.stl` (r1) | Tablet rafı ayağı: top (10 mm) | 4 | PLA | olcum-bekliyor | M18 | 31.0 | 40 × 40 × 35 |
 | 19 | `tablet_stop.stl` (r1) | Tablet konum durdurucu (L) | 2 | PLA | olcum-bekliyor | M16 | 5.7 | 50 × 50 × 9 |
-| 20 | `led_corner.stl` (r1) | LED panel köşe yuvası | 4 | PLA | numune-basilabilir | M19 | 4.2 | 45 × 45 × 7 |
-| 21 | `diffuser_frame.stl` (r1) | Difüzör çerçevesi (aydınger/yağlı kâğıt) | 1 | PLA | numune-basilabilir | - | 17.2 | 128 × 102 × 2 |
+| 20 | `led_corner.stl` (r1) | LED panel köşe yuvası | 4 | PLA | numune-basilabilir | M19 | 2.5 | 45 × 45 × 7 |
+| 21 | `diffuser_frame.stl` (r1) | Difüzör çerçevesi (aydınger/yağlı kâğıt) | 1 | PLA | numune-basilabilir | - | 15.9 | 128 × 102 × 1.2 |
 | 22 | `cab_corner_top.stl` (r1) | Işık kabini üst köşe açısı (3 yönlü, dıştan) | 4 | PLA | numune-basilabilir | M18 | 2.6 | 20 × 20 × 20 |
 | 23 | `cab_edge_clip.stl` (r1) | Işık kabini dikey kenar açısı (dıştan, 40 mm) | 8 | PLA | numune-basilabilir | M18 | 3.7 | 20 × 20 × 40 |
-| 24 | `cab_foot.stl` (r1) | Işık kabini konum ayağı (kabin üstten geçer) | 4 | PLA | numune-basilabilir | M19 | 3.5 | 40 × 40 × 6 |
+| 24 | `cab_foot.stl` (r1) | Işık kabini konum ayağı (kabin üstten geçer) | 4 | PLA | numune-basilabilir | M19 | 2.1 | 40 × 40 × 6 |
 | 25 | `cab_grommet.stl` (r1) | Işık kabini hortum/kablo geçişi | 1 | PLA | olcum-bekliyor | M07, M18 | 7.7 | 58 × 7 × 26 |
 | 26 | `scale_target_d4.stl` (r1) | Ölçek referansı (4 mm hücre yerine) | 1 | PLA | numune-basilabilir | M21 | 8.1 | 81.4 × 31.4 × 4 |
 | 27 | `flow_cell_alt_d4.stl` (r1) | Alternatif akış hücresi, hazır M5 bağlantılı (4 mm) | 1 | PETG (PLA yalnız deneme) | olcum-bekliyor | M20 | 16.1 | 109.4 × 49.4 × 12 |
 | 28 | `scale_target_d5.stl` (r1) | Ölçek referansı (5 mm hücre yerine) | 1 | PLA | numune-basilabilir | M21 | 9.1 | 81.4 × 31.4 × 4.6 |
 | 29 | `flow_cell_alt_d5.stl` (r1) | Alternatif akış hücresi, hazır M5 bağlantılı (5 mm) | 1 | PETG (PLA yalnız deneme) | olcum-bekliyor | M20 | 18.7 | 109.4 × 49.4 × 12 |
 
-**Toplam (tüm adetler, dolu üst sınır):** 572 g PLA.
+**Toplam (tüm adetler, dolu üst sınır):** 632 g PLA.
 
 ## Parça ayrıntıları
 
@@ -216,26 +216,26 @@
 ### 26. `scale_target_d4`: Ölçek referansı (4 mm hücre yerine)
 
 - **Oturduğu yer:** kamera tutucu tabanındaki hücre durdurucularının arasına (hücre çıkarılınca)
-- **Baskı:** Tablada, 0,12–0,16 mm katman, boyut doğruluğu için yavaş dış duvar
+- **Baskı:** Ters basılır: hedef (üst) yüz tablada, köprü yok; 0,12–0,16 mm katman, yavaş dış duvar
 - **Fiziksel kabul:** Delik merkezleri arası kumpasla 40,0 ± 0,1 mm ve 10,0 ± 0,1 mm; durdurucular arasında oynamadan durur
 
 ### 27. `flow_cell_alt_d4`: Alternatif akış hücresi, hazır M5 bağlantılı (4 mm)
 
 - **Oturduğu yer:** kamera tutucu tabanında v2 hücreyle aynı yer; v2 kelepçesi ve camları aynen
-- **Bağlantı malzemesi:** 2 × M5 plastik hortum bağlantısı (3 mm hortum), PTFE bant veya silikon; v2 ile aynı 4 × M3 × 8
+- **Bağlantı malzemesi:** 2 × M5 plastik hortum bağlantısı (3 mm hortum) + her birine M5 O-ring/conta (M5 dişi tek başına sızdırmaz) ya da PTFE bant; v2 ile aynı 4 × M3 × 8
 - **Baskı:** v2 gibi alt yüz tablada; dikey soketler destek istemez
 - **Fiziksel kabul:** v2 hücreyle aynı sızdırmazlık ve 48 sa testleri + bağlantı 5 dk 20 cm su sütununda sızdırmaz
 
 ### 28. `scale_target_d5`: Ölçek referansı (5 mm hücre yerine)
 
 - **Oturduğu yer:** kamera tutucu tabanındaki hücre durdurucularının arasına (hücre çıkarılınca)
-- **Baskı:** Tablada, 0,12–0,16 mm katman, boyut doğruluğu için yavaş dış duvar
+- **Baskı:** Ters basılır: hedef (üst) yüz tablada, köprü yok; 0,12–0,16 mm katman, yavaş dış duvar
 - **Fiziksel kabul:** Delik merkezleri arası kumpasla 40,0 ± 0,1 mm ve 10,0 ± 0,1 mm; durdurucular arasında oynamadan durur
 
 ### 29. `flow_cell_alt_d5`: Alternatif akış hücresi, hazır M5 bağlantılı (5 mm)
 
 - **Oturduğu yer:** kamera tutucu tabanında v2 hücreyle aynı yer; v2 kelepçesi ve camları aynen
-- **Bağlantı malzemesi:** 2 × M5 plastik hortum bağlantısı (3 mm hortum), PTFE bant veya silikon; v2 ile aynı 4 × M3 × 8
+- **Bağlantı malzemesi:** 2 × M5 plastik hortum bağlantısı (3 mm hortum) + her birine M5 O-ring/conta (M5 dişi tek başına sızdırmaz) ya da PTFE bant; v2 ile aynı 4 × M3 × 8
 - **Baskı:** v2 gibi alt yüz tablada; dikey soketler destek istemez
 - **Fiziksel kabul:** v2 hücreyle aynı sızdırmazlık ve 48 sa testleri + bağlantı 5 dk 20 cm su sütununda sızdırmaz
 
