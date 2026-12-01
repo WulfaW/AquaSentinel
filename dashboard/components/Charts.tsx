@@ -594,7 +594,7 @@ export function Charts({ readings, range = "6h" }: { readings: Reading[]; range?
 export function downloadCsv(readings: Reading[], filename: string) {
   const columns: (keyof Reading)[] = [
     "ts", "state", "score", "reason", "speed", "unit", "speed_baseline", "speed_sigma", "active_fraction",
-    "n_tracks", "n_detected", "mean_y", "temp_c", "fps", "window_s", "mcu_state", "h_warning", "h_alarm",
+    "n_tracks", "n_detected", "mean_y", "temp_c", "fps", "window_s", "mcu_state", "h_warning", "h_alarm", "received_at",
   ];
   const cell = (v: unknown) => {
     if (v === null || v === undefined) return "";

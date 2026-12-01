@@ -10,6 +10,9 @@ import type { DeviceEvent } from "./types";
 
 const ALERT_TYPES = new Set(["ALARM", "WARNING", "MCU_FAILSAFE", "MONITOR_LOST"]);
 const STORAGE_KEY = "aquasentinel-alerts";
+// Events recovered after a lost connection are still announced if recent; an alert from long ago
+// (laptop asleep for hours) would read as a new one.
+const MAX_AGE_MS = 10 * 60_000;
 
 export type AlertStatus = "unsupported" | "off" | "on" | "blocked";
 
@@ -43,7 +46,7 @@ export function useAlerts(events: DeviceEvent[], loaded: boolean, t: Dict) {
     fresh.forEach((e) => seen.current!.add(e.id));
     if (status !== "on") return;
     for (const e of fresh) {
-      if (!ALERT_TYPES.has(e.type)) continue;
+      if (!ALERT_TYPES.has(e.type) || Date.now() - Date.parse(e.ts) > MAX_AGE_MS) continue;
       new Notification(t.alerts.titles[e.type] ?? e.type, {
         body: e.detail ? translateReason(e.detail, t) : undefined,
         icon: "/icon.svg",
