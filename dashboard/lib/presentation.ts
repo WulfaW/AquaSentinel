@@ -19,13 +19,13 @@ export function pumpDisplayState(mcuState: string | null | undefined, fresh: boo
 
 export function eventSeverity(type: string): "critical" | "warning" | "info" {
   if (type.includes("ALARM") || type.includes("FAILSAFE") || type.includes("MONITOR_LOST") || type.includes("REFUSED")) return "critical";
-  if (type.includes("WARNING") || type.includes("LOST") || type.includes("NO_DATA")) return "warning";
+  if (type.includes("WARNING") || type.includes("LOST") || type.includes("NO_DATA") || type === "STREAM_UNUSABLE") return "warning";
   return "info";
 }
 
 export function eventSource(type: string): "mcu" | "linux" | "camera" | "telemetry" | "other" {
   if (type.startsWith("MCU_") || type.startsWith("REMOTE_RESET")) return "mcu";
-  if (type.includes("CAMERA")) return "camera";
+  if (type.includes("CAMERA") || type.startsWith("STREAM_")) return "camera";
   if (type === "START" || type === "RESET" || type === "LEARNING" || type === "NORMAL" || type === "WARNING" || type === "ALARM" || type === "NO_DATA" || type === "MONITOR_LOST" || type === "MONITOR_OK") return "linux";
   if (type.includes("SENSOR")) return "telemetry";
   return "other";
