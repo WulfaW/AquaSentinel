@@ -41,7 +41,7 @@ jobs:
           pip install opencv-python-headless numpy matplotlib pytest pyflakes manifold3d trimesh python-docx openpyxl
 
       - name: Lint
-        run: python -m pyflakes app/python vision scripts hardware/flow-cell hardware/camera-holder hardware/parts hardware/wiring hardware/enclosure hardware/assembly hardware/audit docs/images
+        run: python -m pyflakes app/python vision scripts hardware/flow-cell hardware/camera-holder hardware/parts hardware/wiring hardware/enclosure hardware/assembly hardware/audit hardware/production docs/images
 
       - name: Tests
         run: python -m pytest vision/tests -q
@@ -73,6 +73,9 @@ jobs:
 
       - name: Device assembly builds and passes its integration checks
         run: python hardware/assembly/assembly.py --out "$RUNNER_TEMP/assembly" --no-glb
+
+      - name: Production package lists every part and its tables are up to date
+        run: python hardware/production/build_package.py --check
 
   dashboard:
     name: Dashboard

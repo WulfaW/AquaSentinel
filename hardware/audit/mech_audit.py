@@ -102,7 +102,7 @@ RULES = [
 ]
 DEFAULT_RULE = PartRule("unclassified", "PETG", "no rule yet: wet-zone parts PETG, dry stiff parts PLA")
 
-SKIP_DIRS = {"v1-legacy"}
+SKIP_DIRS = {"v1-legacy", "FINAL_PRINT_PACKAGE"}
 LEGACY = {"flow-cell/stl/flow_cell_d3.5.stl", "flow-cell/stl/flow_cell_d4.stl", "flow-cell/stl/flow_cell_d5.stl"}
 
 
@@ -876,6 +876,7 @@ def main():
     if args.out:
         args.out.write_text(text, encoding="utf-8")
     else:
+        sys.stdout.reconfigure(encoding="utf-8")  # Windows cp1254 cannot print the report's symbols
         print(text)
     if args.json:
         args.json.write_text(json.dumps({"parts": results, "assemblies": asm_results}, indent=1, default=str),

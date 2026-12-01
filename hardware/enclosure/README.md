@@ -46,7 +46,7 @@ Splash-resistant, **not waterproof**: the box stands outside the spill tray, bes
 
 ≈ 167 g PETG for the box (≈ 125 TL at the BOM's 744 TL/kg). The gram figures are from volume and surface area with 3 walls / 20 %, not from a slicer: check in the slicer.
 
-Hardware: 4 × M3 × 6–8 (UNO Q), 4 × M3 × 10 (lid), 2 × M3 × 8 + nuts (brand plate), 4 × M3 × 20 + nuts + washers (ears → feet → base plate), 4 zip ties ≤ 4 mm wide, double-sided foam tape (modules, perfboards).
+Hardware: 4 × M3 × 6–8 (UNO Q), 4 × M3 × 10 (lid), 2 × M3 × 8 + nuts (brand plate), 4 × M3 × 25 + nuts + washers (ears → feet → base plate), 4 zip ties ≤ 4 mm wide, double-sided foam tape (modules, perfboards).
 
 ## Measure before printing (the build lists these too)
 

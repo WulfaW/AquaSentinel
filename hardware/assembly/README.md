@@ -74,7 +74,7 @@ Açık konu: BOM satır 35 "atık kabı hücre çıkışından aşağıda" diyor
 
 1. Levhayı kes, tepsiyi ortala, 4 köşe tutucusunun ve 4 kutu ayağının deliklerini levhaya işaretle (genel montaj resmi), Ø3,4 del.
 2. Köşe tutucularını M3 × 10 + somunla vidala; tepsiyi oturt.
-3. Elektronik kutusunu kur ([enclosure README](../enclosure/README.md)), ayaklarla levhaya M3 × 20 + somunla bağla.
+3. Elektronik kutusunu kur ([enclosure README](../enclosure/README.md)), ayaklarla levhaya M3 × 25 + somunla bağla.
 4. Tepside: LED panel → kamera tutucu → hücre; pompa ped yuvası, valf braketi, kaplar.
 5. Hortumlar: numune → valf → pompa → hücre girişi → hücre çıkışı → atık. Kablolar: kutudan aşağı sarkıt (damla döngüsü), tepsi kenarından içeri.
 6. Işık kabinini en son tak.

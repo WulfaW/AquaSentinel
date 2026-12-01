@@ -79,7 +79,7 @@
 
 - **Oturduğu yer:** taban levhasına / yükseltiye 2 × M3 (veya çift taraflı bant)
 - **Bağlantı malzemesi:** 2 × M3 × 8 + somun (ya da çift taraflı köpük bant)
-- **Baskı:** Hortum ekseni dik basılır (halka katman katman değil, katman içinde: kırılmaz)
+- **Baskı:** Hortum ekseni dik basılır (halka katman katman değil, katman içinde; kırılma riski düşük, denenmedi)
 - **Fiziksel kabul:** 5 mm hortum parmakla takılır, kendi ağırlığıyla düşmez, hortum ezilmez (akış darbesi değişmez)
 - **Montaj delikleri (kurulu koordinat, mm):** (0, -7.9) Ø3.4 M3; (0, 7.9) Ø3.4 M3
 

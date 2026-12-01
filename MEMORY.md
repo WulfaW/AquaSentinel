@@ -100,3 +100,5 @@ Bulut (Claude Projects) oturumu bitti, local Claude Code'a geçildi. **Ayrıntı
 - **Çalışma tercihleri:** token tasarrufu (paralel çok ajan açma), Ponytail kullan, Codex ile bağımsız denetim, mevcut tasarımları yeniden üretme, doğrulanmamışı kesin gibi sunma.
 - **Supabase:** 1 Ara şema güncellemesi canlıda (doğrulandı). Kullanıcı: yeni kullanıcı kaydını kapatmayı doğrulamalı.
 - **CUSUM:** mevcut eşiklerle tahmini ~1 yanlış alarm/gün [SİM]; eşik ≥ 48 sa temiz su kaydıyla belirlenecek. 28 Kas düşüşünün nedeni belirsiz (yalnız phototaxis değil); açık soru: 11:45–11:57 arası ne değişti.
+- **#72 tamamlandı (1 Ara akşam, local):** `hardware/production/FINAL_PRINT_PACKAGE/` (+ zip) Kerem için hazır, her şey PLA (~570 g, 740 g payla). Codex denetimi: kutu vidası M3×20 → **M3×25**, tepsi köşe vidası M3×10 → **M3×12** (BOM #21 güncellendi, sepete eklenmeli). Ayrıntı: `PROJECT_HANDOFF.md` §16.
+
