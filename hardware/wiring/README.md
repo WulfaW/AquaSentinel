@@ -8,7 +8,7 @@ Step-by-step instructions for the lab team (Turkish): breadboard component test 
 
 [PDF](kicad/aquasentinel.pdf) · [KiCad project](kicad/aquasentinel.kicad_pro)
 
-> **Schematic v2 (1 Dec)** adds the 3 A fuse (F1), the main switch on the actuator branch (SW2, net `+12V_SW`), the 1000 µF capacitor (C1), the two 100 nF capacitors (C2, C3), the buzzer base pull-down (R5) and draws 1N4007 instead of 1N5819. The drawing is checked against this table by the tests and by KiCad's ERC in CI. Everything here is **designed, not yet built or measured**: see [what still needs a physical test](#physical-checks-still-open).
+> **Schematic v2 (1 Dec)** adds the 3 A fuse (F1), the main switch on the actuator branch (SW2, net `+12V_SW`), the 1000 µF capacitor (C1), the two 100 nF capacitors (C2, C3), the buzzer base pull-down (R5) and draws 1N4007 instead of 1N5819. The drawing is checked against this table by the tests and by KiCad's ERC in CI (0 errors, 0 warnings on PR #65). **The PNG and PDF below are still the v1 export:** the v2 PDF is the `schematic` artifact of the CI run; refresh the files in the repo with `python hardware/wiring/kicad/generate.py --export` on a computer with KiCad. Everything here is **designed, not yet built or measured**: see [what still needs a physical test](#physical-checks-still-open).
 
 ## Pin map
 
