@@ -7,6 +7,17 @@ import { supabase } from "./supabase";
 import type { Device, DeviceEvent, RangeKey, Reading, Snapshot } from "./types";
 import { RANGES } from "./types";
 
+const byTs = (a: Reading, b: Reading) => Date.parse(a.ts) - Date.parse(b.ts);
+
+/** Newest events first, each once (a reload and realtime can both deliver the same row). */
+function newestEvents(list: DeviceEvent[]): DeviceEvent[] {
+  const seen = new Set<number>();
+  return list
+    .filter((e) => !seen.has(e.id) && seen.add(e.id))
+    .sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts) || b.id - a.id)
+    .slice(0, MAX_EVENTS);
+}
+
 const PAGE = 1000; // Supabase returns at most 1000 rows per request
 const MAX_EVENTS = 100;
 
@@ -86,27 +97,42 @@ export function useDashboardData(deviceId: string | null, range: RangeKey, demoS
     setStatus("loading");
     setError(null);
 
-    Promise.all([
-      fetchReadings(deviceId, new Date(since).toISOString()),
-      supabase
-        .from("events")
-        .select("*")
-        .eq("device_id", deviceId)
-        .order("ts", { ascending: false })
-        .limit(MAX_EVENTS),
-    ])
-      .then(([rows, ev]) => {
-        if (cancelled) return;
-        if (ev.error) throw ev.error;
-        setReadings(rows);
-        setEvents(ev.data as DeviceEvent[]);
-        setStatus("ready");
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setError(err.message ?? String(err));
-        setStatus("error");
-      });
+    // Realtime only delivers rows inserted while connected, so after each (re)subscribe the whole
+    // range is loaded again: otherwise readings and alarm events from the gap would be missing.
+    const load = () => {
+      const from = new Date(Date.now() - RANGES[range]).toISOString();
+      return Promise.all([
+        fetchReadings(deviceId, from),
+        supabase!
+          .from("events")
+          .select("*")
+          .eq("device_id", deviceId)
+          .order("ts", { ascending: false })
+          .limit(MAX_EVENTS),
+      ])
+        .then(([rows, ev]) => {
+          if (cancelled) return;
+          if (ev.error) throw ev.error;
+          const fetched = ev.data as DeviceEvent[];
+          // Keep what realtime delivered while the request was running (rows the query did not
+          // see yet), but only for this device and range; ids decide what is a duplicate.
+          const since = Date.parse(from);
+          setReadings((prev) => {
+            const ids = new Set(rows.map((r) => r.id));
+            const extra = prev.filter((r) => r.device_id === deviceId && !ids.has(r.id) && Date.parse(r.ts) >= since);
+            return extra.length ? [...rows, ...extra].sort(byTs) : rows;
+          });
+          setEvents((prev) => newestEvents([...fetched, ...prev.filter((e) => e.device_id === deviceId)]));
+          setError(null);
+          setStatus("ready");
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          setError(err.message ?? String(err));
+          setStatus("error");
+        });
+    };
+    load();
 
     const channel = supabase
       .channel(`device-${deviceId}`)
@@ -116,15 +142,28 @@ export function useDashboardData(deviceId: string | null, range: RangeKey, demoS
         (payload) => {
           const row = payload.new as Reading;
           const cutoff = Date.now() - RANGES[range];
-          setReadings((prev) => [...prev.filter((r) => Date.parse(r.ts) >= cutoff), row]);
+          // Readings buffered on the board during an outage can arrive after newer ones:
+          // keep the list in time order so the last one is really the latest.
+          setReadings((prev) => {
+            const kept = prev.filter((r) => Date.parse(r.ts) >= cutoff && r.id !== row.id);
+            if (Date.parse(row.ts) < cutoff) return kept;
+            const last = kept[kept.length - 1];
+            return !last || byTs(last, row) <= 0 ? [...kept, row] : [...kept, row].sort(byTs);
+          });
         },
       )
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "events", filter: `device_id=eq.${deviceId}` },
-        (payload) => setEvents((prev) => [payload.new as DeviceEvent, ...prev].slice(0, MAX_EVENTS)),
+        (payload) => setEvents((prev) => newestEvents([payload.new as DeviceEvent, ...prev])),
       )
-      .subscribe((s) => setLive(s === "SUBSCRIBED"));
+      .subscribe((s) => {
+        setLive(s === "SUBSCRIBED");
+        if (s !== "SUBSCRIBED") return;
+        // Also on the first subscribe: rows inserted between the first query and the channel
+        // going live are in neither, and a failed first load gets a second try.
+        load();
+      });
 
     return () => {
       cancelled = true;
