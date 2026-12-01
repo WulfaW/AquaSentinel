@@ -116,7 +116,7 @@ void heartbeat() {
 }
 
 void raiseAlarm() {
-  safety.raiseAlarm();
+  safety.raiseAlarm(millis());
   applyOutputs();
 }
 
@@ -127,12 +127,9 @@ bool setPump(int on_ms, int period_ms) {
   return safety.setPump((uint32_t)on_ms, (uint32_t)period_ms);
 }
 
-// From the dashboard, through main.py. main.py reads get_state afterwards to see
-// whether it was accepted.
-void requestReset() {
-  safety.requestReset(millis());
-  applyOutputs();
-}
+// No request_reset RPC on purpose: the valve reopens only with the button on the
+// device (buttonReset in loop()). A dashboard reset is recorded on Linux and never
+// reaches the MCU (#54).
 
 // --- Water temperature (DS18B20) ------------------------------------------------
 // Non-blocking: start a conversion, come back 800 ms later to read it, so loop()
@@ -198,29 +195,31 @@ void setup() {
   pinMode(PIN_RESET_BTN, INPUT_PULLUP);
   applyOutputs();
 
+  Bridge.begin();
+  Bridge.provide_safe("heartbeat", heartbeat);
+  Bridge.provide_safe("raise_alarm", raiseAlarm);
+  Bridge.provide_safe("set_pump", setPump);
+  Bridge.provide_safe("get_state", getState);
+  Bridge.provide_safe("get_pump_quiet_ms", getPumpQuietMs);
+  Bridge.provide_safe("get_temperature", getTemperature);
+
+  // LED matrix after the Bridge: the UNO Q datasheet says Linux shows its boot logo on
+  // the matrix for ~20-30 s and touching it before the boot ends may affect the MCU.
+  // The outputs are already safe (FAILSAFE) above, so the picture can wait.
   matrix.begin();
   matrix.setGrayscaleBits(3);
   toFrame(ART_OK, frameOk);
   toFrame(ART_ALARM, frameAlarm);
   toFrame(ART_FAIL, frameFail);
   memset(frameBlank, 0, sizeof(frameBlank));
-  show(frameFail);  // visible while Linux boots and Bridge.begin() waits
-
-  Bridge.begin();
-  Bridge.provide_safe("heartbeat", heartbeat);
-  Bridge.provide_safe("raise_alarm", raiseAlarm);
-  Bridge.provide_safe("request_reset", requestReset);
-  Bridge.provide_safe("set_pump", setPump);
-  Bridge.provide_safe("get_state", getState);
-  Bridge.provide_safe("get_pump_quiet_ms", getPumpQuietMs);
-  Bridge.provide_safe("get_temperature", getTemperature);
+  show(frameFail);
 }
 
 void loop() {
   unsigned long now = millis();
   safety.tick(now);  // no fresh heartbeat -> FAILSAFE
   if (resetButton.pressed(digitalRead(PIN_RESET_BTN) == LOW, now)) {
-    safety.requestReset(now);
+    safety.buttonReset(now);
   }
   applyOutputs();
   updateMatrix();

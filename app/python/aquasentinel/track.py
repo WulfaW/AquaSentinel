@@ -30,8 +30,16 @@ class Track:
 
 
 class Tracker:
-    def __init__(self, max_speed_px_s: float, max_missed: int = 5, max_points: int = 300):
+    def __init__(self, max_speed_px_s: float, max_missed: int = 5, max_points: int = 300,
+                 speed_interval_s: float = 0.0):
         self.max_speed_px_s = max_speed_px_s  # fastest plausible swimming, links beyond this are rejected
+        # 0: speed from one frame to the next (the original method). > 0: speed over a chord of at
+        # least this many seconds of the track, which makes centroid jitter count far less and the
+        # result depend less on the frame rate, at the cost of cutting corners on curved paths.
+        # Off until it has been compared on real recordings (docs/bilim/algoritma-denetimi.md).
+        if not 0 <= speed_interval_s <= 5:
+            raise ValueError(f"speed_interval_s must be between 0 and 5 s, got {speed_interval_s}")
+        self.speed_interval_s = speed_interval_s
         self.max_missed = max_missed  # frames a track may go undetected before it's dropped
         self.max_points = max_points  # history kept per track (for drawing trails)
         self.tracks: list[Track] = []
@@ -63,6 +71,10 @@ class Tracker:
             track.points.append((t_s, d.x, d.y))
             del track.points[: -self.max_points]
             track.missed = 0
+            if self.speed_interval_s > 0:
+                speed = self._chord_speed(track)
+                if speed is None:  # track still shorter than the interval
+                    continue
             speeds.append((track, speed))
 
         survivors = []
@@ -77,3 +89,15 @@ class Tracker:
                 self._next_id += 1
         self.tracks = survivors
         return speeds
+
+    def _chord_speed(self, track: Track) -> float | None:
+        """Straight-line speed from the latest point at least speed_interval_s old to the newest."""
+        t, x, y = track.points[-1]
+        for t0, x0, y0 in reversed(track.points[:-1]):
+            if t - t0 >= self.speed_interval_s:
+                return float(np.hypot(x - x0, y - y0)) / (t - t0)
+        return None
+
+    def clear(self) -> None:
+        """Forget every track (after a gap in the frames, old positions can't be linked safely)."""
+        self.tracks = []

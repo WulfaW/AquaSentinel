@@ -35,21 +35,25 @@ class Clock:
 
 
 class FakeMcu:
-    """Mirrors the sketch: boots in FAILSAFE, a human reset makes it NORMAL, and no heartbeat
-    for 6 s means FAILSAFE (app/sketch/safety.h)."""
+    """Mirrors the sketch: boots in FAILSAFE, a human reset makes it NORMAL, no heartbeat
+    for 6 s means FAILSAFE, and an alarm stays latched through a fail-safe (app/sketch/safety.h)."""
 
     def __init__(self):
         self.state = 2
         self.heartbeats = 0
         self.heartbeat_times = []
         self.alarms, self.resets, self.failsafes = [], [], []
+        self.latched = False
         self.pump = None
         self.clock = None
 
     def call(self, name, *args, timeout=10):
-        if self.state != 2 and self.heartbeat_times and self.clock.t - self.heartbeat_times[-1] >= 6:
+        fresh = bool(self.heartbeat_times) and self.clock.t - self.heartbeat_times[-1] < 6
+        if self.state != 2 and self.heartbeat_times and not fresh:
             self.state = 2
             self.failsafes.append(self.clock.t)
+        elif self.state == 2 and fresh and self.latched:
+            self.state = 1
         if name == "heartbeat":
             self.heartbeats += 1
             self.heartbeat_times.append(self.clock.t)
@@ -71,7 +75,8 @@ class FakeMcu:
             return 20.5
         elif name == "raise_alarm":
             self.alarms.append(self.clock.t)
-            if self.state == 0:
+            self.latched = True
+            if self.heartbeat_times and self.clock.t - self.heartbeat_times[-1] < 6:
                 self.state = 1
         elif name == "set_pump":
             on_ms, period_ms = args
@@ -79,10 +84,20 @@ class FakeMcu:
             if ok:
                 self.pump = (on_ms, period_ms)
             return ok
-        elif name == "request_reset":  # remote reset; heartbeats are fresh in this test
+        elif name == "request_reset":  # removed from the sketch: recorded only to prove it is never called
             self.resets.append(self.clock.t)
-            self.state = 0
+            raise ValueError("method not found: request_reset")
         return None
+
+    def press_button(self):
+        if self.heartbeat_times and self.clock.t - self.heartbeat_times[-1] < 6:
+            self.state = 0
+            self.latched = False
+
+    def restart(self):
+        """The MCU restarts (power glitch, flash): RAM cleared, boots in FAILSAFE."""
+        self.state = 2
+        self.latched = False
 
 
 class FakeCamera:
@@ -259,7 +274,7 @@ def test_button_after_a_dashboard_request_reopens_the_valve(tmp_path, monkeypatc
         out = real_call(name, *args, timeout=timeout)
         # The operator walks to the device and presses the button after the acknowledgement.
         if name == "heartbeat" and mcu.state == 1 and any(e["type"] == "REMOTE_RESET_ACK" for e in supabase.events()):
-            mcu.state = 0
+            mcu.press_button()
         return out
 
     mcu.call = call_with_button
@@ -268,6 +283,32 @@ def test_button_after_a_dashboard_request_reopens_the_valve(tmp_path, monkeypatc
     after = event_types[event_types.index("REMOTE_RESET_ACK"):]
     assert "MCU_NORMAL" in after and "RESET" in after  # valve open again, detector evidence cleared
     assert any("Back to normal" in text for _, text, _ in telegram.calls)
+
+
+def test_alarm_is_repeated_after_an_mcu_restart(tmp_path, monkeypatch):
+    """The MCU restarts during an alarm (power glitch): it boots in FAILSAFE without the alarm.
+    main.py repeats the alarm, so the board shows ALARM again and a press of the button is a
+    decision about an alarm, not about a plain fail-safe."""
+    mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
+    real_call = mcu.call
+    restarted = []
+
+    def call_with_restart(name, *args, timeout=10):
+        if name == "heartbeat" and mcu.state == 1 and not restarted:
+            restarted.append(mcu.clock.t)
+            mcu.restart()
+        return real_call(name, *args, timeout=timeout)
+
+    mcu.call = call_with_restart
+    run_main(tmp_path, monkeypatch, mcu, supabase, telegram)
+    assert restarted
+    assert len(mcu.alarms) >= 2 and mcu.alarms[-1] >= restarted[0]  # sent again after the restart
+    assert mcu.latched and mcu.state == 1  # ALARM again, valve closed
+    assert mcu.resets == []
+    event_types = [e["type"] for e in supabase.events()]
+    after = event_types[event_types.index("ALARM_SENT"):]
+    assert "MCU_FAILSAFE" in after and "MCU_ALARM" in after[after.index("MCU_FAILSAFE"):]
+    assert "RESET" not in after  # detector evidence kept: nobody pressed the button
 
 
 def test_lost_camera_closes_the_valve(tmp_path, monkeypatch):
@@ -286,7 +327,7 @@ def test_lost_camera_closes_the_valve(tmp_path, monkeypatch):
     assert len(mcu.failsafes) == 1 and 60 + 10 < mcu.failsafes[0] - start <= 60 + 10 + 6
     silent = [t - start for t in mcu.heartbeat_times if 72 <= t - start <= 104]
     assert silent == []
-    assert mcu.state == 2  # images came back, but the valve stays closed until a human resets
+    assert mcu.state == (1 if mcu.latched else 2)  # images came back, but the valve stays closed until a human resets (ALARM if one was latched)
     texts = [text for _, text, _ in telegram.calls]
     assert sum("Monitoring lost" in t for t in texts) == 1 and any("Monitoring is back" in t for t in texts)
     assert not any("Fail-safe" in t for t in texts)  # the monitoring message already explains it
@@ -305,7 +346,7 @@ def test_no_animals_visible_closes_the_valve(tmp_path, monkeypatch):
     assert "NO_DATA" in types_[:lost]
     assert len(mcu.failsafes) == 1 and 60 + 30 <= mcu.failsafes[0] - start <= 60 + 30 + 20
     assert "MONITOR_OK" in types_[lost:]  # animals visible again after 150 s
-    assert mcu.state == 2
+    assert mcu.state == (1 if mcu.latched else 2)  # closed; ALARM if one was latched
 
 
 def test_thresholds_and_pump_pulses_from_config(tmp_path, monkeypatch):
@@ -339,7 +380,7 @@ def test_frozen_camera_closes_the_valve(tmp_path, monkeypatch):
     lost = types_.index("MONITOR_LOST")
     assert "camera image frozen" in events[lost][1]
     assert len(mcu.failsafes) == 1 and 60 + 10 < mcu.failsafes[0] - start <= 60 + 10 + 6
-    assert mcu.state == 2  # the picture moves again, but the valve stays closed until a human resets it
+    assert mcu.state == (1 if mcu.latched else 2)  # the picture moves again, but the valve stays closed until a human resets it (ALARM if one was latched)
 
 
 def test_windows_after_a_pump_pulse_are_not_judged(tmp_path, monkeypatch):
@@ -364,3 +405,54 @@ def test_pump_pulses_too_close_for_a_clean_window_stop_the_app(tmp_path, monkeyp
                  extra={"pump_on_s": 3, "pump_period_s": 10, "pump_settle_s": 8})
     supabase.close()
     telegram.close()
+
+
+def test_a_sparse_stream_is_not_judged_and_then_closes_the_valve(tmp_path, monkeypatch):
+    """Frames keep coming (no blind timeout), but only 3 per second: too few to measure speeds."""
+    real_capture = FakeCamera.capture
+
+    def sparse(self):
+        out = real_capture(self)
+        if 60.0 <= self.t < 150.0 and round(self.t * FPS) % 5:
+            return None
+        return out
+
+    monkeypatch.setattr(FakeCamera, "capture", sparse)
+    mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
+    run_main(tmp_path, monkeypatch, mcu, supabase, telegram)
+    start = 1000.0
+
+    events = [(e["type"], e.get("detail") or "") for e in supabase.events()]
+    types_ = [t for t, _ in events]
+    bad = types_.index("STREAM_UNUSABLE")
+    assert "FPS" in events[bad][1]
+    lost = types_.index("MONITOR_LOST")
+    assert lost > bad and "camera stream unusable" in events[lost][1]
+    assert len(mcu.failsafes) == 1 and 60 + 30 <= mcu.failsafes[0] - start <= 60 + 5 + 30 + 20
+    assert "STREAM_OK" in types_[lost:] and "MONITOR_OK" in types_[lost:]
+    assert mcu.state == (1 if mcu.latched else 2)  # the stream recovered, but the valve stays closed until a human resets it (ALARM if one was latched)
+    with open(tmp_path / "metrics.csv") as f:
+        ends = [float(r["t_end_s"]) for r in csv.DictReader(f)]
+    assert not [e for e in ends if 66 <= e <= 149]  # none of the sparse windows reached the detector
+
+
+def test_frames_are_measured_at_their_arrival_time(tmp_path, monkeypatch):
+    """A stream camera stamps each frame when it arrived; the pipeline must use that time."""
+    from aquasentinel import pipeline
+
+    seen = []
+    real_process = pipeline.Pipeline.process
+    monkeypatch.setattr(pipeline.Pipeline, "process",
+                        lambda self, t_s, frame: seen.append(t_s) or real_process(self, t_s, frame))
+    real_capture = FakeCamera.capture
+
+    def stamped(self):
+        out = real_capture(self)
+        self.frame_time = FakeCamera.clock.t - 0.25  # arrived a quarter second before the app took it
+        return out
+
+    monkeypatch.setattr(FakeCamera, "capture", stamped)
+    run_main(tmp_path, monkeypatch, FakeMcu(), FakeSupabase(), FakeTelegram())
+    assert len(seen) > 100
+    steps = np.diff(seen)
+    assert np.allclose(steps, 1 / FPS) and abs(seen[0] - (1 / FPS - 0.25)) < 1e-6

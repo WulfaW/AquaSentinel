@@ -47,14 +47,13 @@ The MCU exposes these functions; Python calls them with `Bridge.call(name)`:
 | Function | Effect |
 |---|---|
 | `heartbeat` | Feeds the watchdog. Must arrive at least every 6 s (Linux sends one every 2 s), or the MCU enters `FAILSAFE`. |
-| `raise_alarm` | `NORMAL` → `ALARM`: valve closes, buzzer on, **pump stops** (a peristaltic pump must never push against a closed valve) |
-| `request_reset` | Back to `NORMAL`, only if heartbeats are fresh. Called when the physical button is pressed; `main.py` no longer calls it for a dashboard request. |
+| `raise_alarm` | → `ALARM`: valve closes, buzzer on, **pump stops** (a peristaltic pump must never push against a closed valve). The alarm is **latched through a fail-safe**: if Linux goes quiet the board shows `FAILSAFE`, and `ALARM` again once heartbeats return. An MCU restart clears it, so `main.py` repeats `raise_alarm` while the MCU reports `FAILSAFE` and its detector still holds the alarm. |
 | `set_pump(on_ms, period_ms)` | Pump pulses: on for `on_ms` out of every `period_ms`; `0, 0` = continuous (default). Settings that never run the pump, or run it less than once per 10 min, are refused. Sent with every heartbeat when `pump_on_s` is set. |
 | `get_state` | Returns `0` NORMAL, `1` ALARM, `2` FAILSAFE |
 | `get_pump_quiet_ms` | Milliseconds since the last pump pulse ended; `0` while pumping or when the pump runs continuously; `600000` when the pump is off for good (ALARM, FAILSAFE). `main.py` skips windows that end too soon after a pulse. |
 | `get_temperature` | Latest water temperature from the DS18B20 in °C, or NaN when there's no valid reading. The MCU measures every 5 s without blocking `loop()`. |
 
-The MCU boots into `FAILSAFE` and only opens the valve after Linux is alive **and** someone resets it.
+The MCU boots into `FAILSAFE` and only opens the valve after Linux is alive **and** someone presses the reset button on the device. There is **no reset RPC**: `request_reset` was removed (Dec 2026), so no code on Linux and nothing on the network can reopen the valve. The button also clears the alarm latch. Fault-injection plan for the board: [`docs/mcu-fault-injection-plan.md`](../docs/mcu-fault-injection-plan.md).
 
 ## Front-lit setup (phone camera, no backlight)
 
@@ -135,7 +134,7 @@ Every frame: camera → detection and tracking. Every window (10 s): behaviour m
 - `main.py` logs `MONITOR_LOST` with the reason and alerts the team.
 - It **stops sending heartbeats**, so the MCU's watchdog closes the valve within 6 s. No firmware change is involved: it is the same path as a crashed Linux side.
 - Without this, the board would keep the valve open while blind, because no window completes and no alarm can fire.
-- When images and animals are back, it logs `MONITOR_OK` and resumes heartbeats. **The valve stays closed until a person resets it** (button or dashboard), as after any fail-safe.
+- When images and animals are back, it logs `MONITOR_OK` and resumes heartbeats. **The valve stays closed until a person presses the button on the device**, as after any fail-safe (`ALARM` again if an alarm was latched).
 - A camera error never stops the app: it counts as "no image".
 
 **Pulsed pump.** With `pump_on_s` set, the pump stirs the water, and animals carried along are not swimming. Before each window is judged, `main.py` asks the MCU `get_pump_quiet_ms`; a window that ends less than `window_s + pump_settle_s` (default 8 s) after a pulse is skipped, not logged and not sent to the detector. The app refuses a pump setting that leaves no clean window between pulses. An MCU without `get_pump_quiet_ms` (older sketch) is judged as before.
@@ -154,7 +153,7 @@ Files in the app's `data/` folder on the board (git-ignored):
 
 - **Sketch:** watchdog, state machine, Bridge wiring, LED matrix status and DS18B20 temperature. **Compiles and links** for `arduino:zephyr:unoq` (board package 1.0.0, Arduino_RouterBridge 0.4.4, OneWire 2.3.8): 99 KB flash (12%), 40 KB RAM (15%), no warnings from our code. Check with `scripts/compile-sketches.sh`. Not yet run on a board.
 - **Safety rules:** the state machine, watchdog and reset button logic live in [`sketch/safety.h`](sketch/safety.h), plain C++ without Arduino headers.
-  - [`tests/test_safety.cpp`](tests/test_safety.cpp) runs them on a laptop: 26 tests, 784 checks, one per rule (boots closed, 6 s watchdog, no pump against a closed valve, alarm latched, reset only with Linux alive, no reopening by itself, `millis()` wrap after 49 days, button debounce).
+  - [`tests/test_safety.cpp`](tests/test_safety.cpp) runs them on a laptop: 32 tests, 2641 checks, one per rule (boots closed, 6 s watchdog, no pump against a closed valve, alarm latched (also through a fail-safe), no reset RPC, reset only with Linux alive, no reopening by itself, `millis()` wrap after 49 days, button debounce).
   - Each test was checked by deliberately breaking the rule it guards.
   - Run them with `scripts/test-firmware.sh` (any C++ compiler). CI runs them on every PR.
 - **`main.py`:** full pipeline. Tested on a laptop by `vision/tests/test_app_main.py`, which runs it with stand-ins for the camera, Bridge and MCU against a synthetic pollutant. **Not yet run on a board**, and the `Camera` API (constructor arguments, `capture()` return type) is taken from Arduino's examples, not verified.

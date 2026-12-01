@@ -1,7 +1,7 @@
 """Run the real board app (app/python/main.py) on this laptop, before the UNO Q exists.
 
 Stand-ins replace the three things only the board has:
-  - the microcontroller: same rules as app/sketch/safety.h (boots in fail-safe, 10 s
+  - the microcontroller: same rules as app/sketch/safety.h (boots in fail-safe, 6 s
     heartbeat watchdog, alarm latched, reset only while Linux is alive),
   - the camera: a synthetic video with a pollutant, a recorded video, or the webcam,
     played in real time,
@@ -47,7 +47,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAIN = ROOT / "app" / "python" / "main.py"
 ENV_LOCAL = ROOT / "dashboard" / ".env.local"
 HOME = Path.home() / ".aquasentinel"
-HEARTBEAT_TIMEOUT_S = 10.0  # app/sketch/safety.h: HEARTBEAT_TIMEOUT_MS
+HEARTBEAT_TIMEOUT_S = 6.0  # app/sketch/safety.h: HEARTBEAT_TIMEOUT_MS
 STATE_NAMES = {0: "NORMAL (valve open)", 1: "ALARM (valve closed)", 2: "FAILSAFE (valve closed)"}
 
 
@@ -63,6 +63,7 @@ class FakeMcu:
         self.temp_c = temp_c
         self.auto_reset = auto_reset  # the operator presses reset once Linux is up
         self.state = 2
+        self.latched = False  # alarm kept through a fail-safe, like safety.h
         self.last_heartbeat = None
         self.silent_until = -math.inf
         self.lock = threading.Lock()
@@ -76,13 +77,17 @@ class FakeMcu:
             say(f"MCU -> {STATE_NAMES[state]}: {why}")
 
     def _tick(self):
-        if self.state != 2 and not self.fresh():
-            self._set(2, "no heartbeat for 10 s")
+        if not self.fresh():
+            if self.state != 2:
+                self._set(2, "no heartbeat for 6 s")
+        elif self.state == 2 and self.latched:
+            self._set(1, "Linux back, alarm still latched")
 
     def press_button(self):
         with self.lock:
             self._tick()
             if self.fresh():
+                self.latched = False
                 self._set(0, "reset accepted")
             else:
                 say("reset refused: no fresh heartbeat from Linux")
@@ -107,13 +112,13 @@ class FakeMcu:
             elif name == "get_temperature":
                 return self.temp_c + random.gauss(0, 0.02) if self.temp_c is not None else float("nan")
             elif name == "raise_alarm":
-                if self.state == 0:
+                self.latched = True
+                if self.fresh():
                     self._set(1, "alarm from the detector")
             elif name == "set_pump":
                 return True  # no pump on a laptop
-            elif name == "request_reset":
-                if self.fresh():
-                    self._set(0, "reset accepted (button)")
+            else:  # e.g. request_reset, removed from the sketch: only the button reopens (#54)
+                raise ValueError(f"method not found: {name}")
             return None
 
 

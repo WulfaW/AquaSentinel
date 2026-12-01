@@ -271,7 +271,10 @@ def build_coupons(p: Params):
     frame = box(q.frame_l, q.frame_w, thick) + ears(Params(**{**q.__dict__, "chamber_depth": 1.0}))
     frame -= box(q.slide_l + q.slide_clearance, q.slide_w + q.slide_clearance, q.slide_t + EPS, z=1.0)
     frame -= box(q.cavity_l, q.chamber_w, 1.0 + 2 * EPS, z=-EPS)
-    for c in seal_groove(q) + ear_cuts(Params(**{**q.__dict__, "chamber_depth": 1.0})):
+    # The coupon is thinner than a nut, so keep 1 mm of plastic above the trap: the 3.4 mm holes must
+    # survive to show that the clamp holes line up (a through-hex hole would hide a misalignment).
+    shallow = Params(**{**q.__dict__, "nut_depth": round(thick - 1.0, 2)})
+    for c in seal_groove(q) + ear_cuts(shallow):
         frame -= c
     coupons["coupon_frame_fit"] = frame
     # 2) one screw ear alone (nut trap + M3 hole), 5 min print
@@ -405,13 +408,20 @@ def main():
     ap.add_argument("--out", type=Path, default=OUT / "stl")
     ap.add_argument("--preview", action="store_true", help="also write a preview PNG per depth (needs matplotlib)")
     ap.add_argument("--v1", action="store_true", help="the old glued-glass cell (no clamp), depths 3.5/4/5")
+    ap.add_argument("--slide", default="75x25",
+                    help="measured slide length x width in mm, e.g. 76x26 (many slides sold in Turkey are 26 x 76)")
     args = ap.parse_args()
+    slide_l, slide_w = (float(v) for v in args.slide.lower().split("x"))
+    sized = {"slide_l": slide_l, "slide_w": slide_w}
 
     v2 = not args.v1
     out = args.out / "v2" if v2 and args.out == OUT / "stl" else args.out
+    if args.slide != "75x25":
+        out = out / f"slide_{args.slide}"
+        args.preview = False  # the README previews stay the 75 x 25 cell
     out.mkdir(parents=True, exist_ok=True)
     for depth in args.depth or ([4.0, 5.0] if v2 else [3.5, 4.0, 5.0]):
-        p = Params(chamber_depth=depth, removable_top=v2)
+        p = Params(chamber_depth=depth, removable_top=v2, **sized)
         solid = build(p)
         mesh = to_trimesh(solid)
         check(p, solid, mesh)
@@ -425,13 +435,15 @@ def main():
             print(f"  preview -> {png.name}")
     if v2:
         for depth in args.depth or [4.0, 5.0]:
-            p = Params(chamber_depth=depth)
+            p = Params(chamber_depth=depth, **sized)
             clamp = to_trimesh(build_clamp(p))
             assert clamp.is_watertight and clamp.is_volume, "clamp is not a closed solid"
             clamp.export(out / f"clamp_d{depth:g}.stl")
             print(f"clamp_d{depth:g}.stl  {np.ptp(clamp.bounds, axis=0).round(1).tolist()} mm, 4 x M3 x {p.screw_len:g} + 4 nuts")
-        p = Params(chamber_depth=4.0)
+        p = Params(chamber_depth=4.0, **sized)
         for name, m in build_coupons(p).items():
+            if args.slide != "75x25" and name != "coupon_frame_fit":
+                continue  # the other coupons don't depend on the slide size
             mesh = to_trimesh(m)
             assert mesh.is_watertight and mesh.is_volume, f"{name} is not a closed solid"
             assert len(m.decompose()) == 1, f"{name} falls apart into loose pieces"

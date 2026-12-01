@@ -28,6 +28,7 @@ export interface Reading {
   score: number | null;
   reason: string | null;
   mcu_state: string | null;
+  received_at?: string | null; // server receive time; null on rows from before it was recorded
 }
 
 export interface DeviceEvent {

@@ -50,6 +50,11 @@ alter table public.readings add column if not exists speed_sigma real;
 -- Detector thresholds in use (config.json on the board), so the dashboard draws the right lines.
 alter table public.readings add column if not exists h_warning real;
 alter table public.readings add column if not exists h_alarm real;
+-- When the server received the row. `ts` is the board's clock; readings buffered during an
+-- outage arrive late, and this tells them apart from live ones (and shows board clock errors).
+-- Older rows stay null (unknown): adding the column with a default would stamp them all with today.
+alter table public.readings add column if not exists received_at timestamptz;
+alter table public.readings alter column received_at set default now();
 
 -- State changes and actions: detector state, MCU state, alarm sent, app start, ...
 create table if not exists public.events (
@@ -60,6 +65,16 @@ create table if not exists public.events (
   detail     text
 );
 create index if not exists events_device_ts on public.events (device_id, ts desc);
+
+-- No duplicates when the board re-sends a batch: if the server stored it but the reply was lost
+-- (timeout), the board keeps the batch and sends it again. ingest() skips rows it already has.
+-- Exact copies already stored are removed first (keeping the oldest), so the index can be built.
+delete from public.readings a using public.readings b
+where a.device_id = b.device_id and a.ts = b.ts and a.id > b.id;
+delete from public.events a using public.events b
+where a.device_id = b.device_id and a.ts = b.ts and a.type = b.type and a.id > b.id;
+create unique index if not exists readings_device_ts_unique on public.readings (device_id, ts);
+create unique index if not exists events_device_ts_type_unique on public.events (device_id, ts, type);
 
 -- ---------------------------------------------------------------------------
 -- Access: public read, no direct writes
@@ -121,12 +136,14 @@ begin
     ts timestamptz, window_s real, fps real, n_detected real, n_tracks integer, speed real, unit text,
     active_fraction real, mean_y real, temp_c real, speed_baseline real, speed_sigma real,
     h_warning real, h_alarm real, state text, score real, reason text, mcu_state text
-  );
+  )
+  on conflict (device_id, ts) do nothing;  -- a re-sent batch
   get diagnostics n = row_count;
 
   insert into public.events (device_id, ts, type, detail)
   select dev, e.ts, e.type, e.detail
-  from jsonb_to_recordset(events) as e (ts timestamptz, type text, detail text);
+  from jsonb_to_recordset(events) as e (ts timestamptz, type text, detail text)
+  on conflict (device_id, ts, type) do nothing;
 
   update public.devices set last_seen = now() where id = dev;
   return n;

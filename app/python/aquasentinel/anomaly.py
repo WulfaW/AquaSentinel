@@ -37,8 +37,11 @@ class AnomalyConfig:
     learn_windows: int = 30  # clean-water windows before judging (5 min at 10 s windows)
     baseline_windows: int = 360  # rolling baseline length (1 h at 10 s windows)
     # CUSUM tuned to catch a sustained 2-sigma shift (k = half of it) within about
-    # 7 windows, with a false-alarm rate on clean, independent noise of far less
-    # than once a year. Real data is noisier and correlated: calibrate on baseline runs.
+    # 7 windows. On clean, independent noise with an exactly known baseline, h_alarm 7
+    # gives about one to a few false alarms a year over the four one-sided sums, h_warning 4
+    # about 2 warnings a day. Window-to-window correlation raises that steeply (about one
+    # alarm a day at lag-1 correlation 0.3): vision/cusum_study.py. Real thresholds must
+    # come from clean-water baseline runs (vision/baseline_report.py).
     k: float = 1.0  # slack, in baseline standard deviations
     h_warning: float = 4.0
     h_alarm: float = 7.0

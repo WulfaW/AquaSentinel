@@ -35,7 +35,7 @@ static bool waterOff(const Safety &s) { return !s.valveOpen(); }
 static Safety running(uint32_t now) {
   Safety s;
   s.heartbeat(now);
-  s.requestReset(now);
+  s.buttonReset(now);
   return s;
 }
 
@@ -48,7 +48,7 @@ TEST(boots_with_water_off) {
 
 TEST(reset_before_any_heartbeat_is_refused) {
   Safety s;
-  CHECK(!s.requestReset(100));
+  CHECK(!s.buttonReset(100));
   CHECK(s.state() == FAILSAFE && waterOff(s));
 }
 
@@ -64,7 +64,7 @@ TEST(heartbeats_alone_never_open_the_valve) {
 TEST(heartbeat_plus_human_reset_opens_the_valve) {
   Safety s;
   s.heartbeat(1000);
-  CHECK(s.requestReset(1500));
+  CHECK(s.buttonReset(1500));
   CHECK(s.state() == NORMAL);
   CHECK(s.valveOpen() && s.pumpOn(0) && !s.buzzerOn(1500));
 }
@@ -89,7 +89,7 @@ TEST(regular_heartbeats_keep_it_running) {
 
 TEST(alarm_closes_the_valve_and_sounds) {
   Safety s = running(0);
-  s.raiseAlarm();
+  s.raiseAlarm(0);
   CHECK(s.state() == ALARM);
   CHECK(waterOff(s));
   CHECK(!s.pumpOn(0));  // never pump against the closed valve
@@ -98,7 +98,7 @@ TEST(alarm_closes_the_valve_and_sounds) {
 
 TEST(alarm_is_latched_while_linux_runs) {
   Safety s = running(0);
-  s.raiseAlarm();
+  s.raiseAlarm(0);
   for (uint32_t t = 0; t < 600000; t += 2000) {
     s.heartbeat(t);
     s.tick(t);
@@ -108,31 +108,105 @@ TEST(alarm_is_latched_while_linux_runs) {
 
 TEST(alarm_needs_a_reset_with_linux_alive) {
   Safety s = running(0);
-  s.raiseAlarm();
+  s.raiseAlarm(0);
   s.heartbeat(5000);
-  CHECK(s.requestReset(6000));
+  CHECK(s.buttonReset(6000));
   CHECK(s.state() == NORMAL && s.valveOpen());
 }
 
 TEST(reset_with_stale_heartbeat_is_refused) {
   Safety s = running(0);
-  s.raiseAlarm();
-  CHECK(!s.requestReset(HEARTBEAT_TIMEOUT_MS + 1));
+  s.raiseAlarm(0);
+  CHECK(!s.buttonReset(HEARTBEAT_TIMEOUT_MS + 1));
   CHECK(s.state() == ALARM && waterOff(s));
 }
 
 TEST(alarm_then_linux_lost_becomes_failsafe) {
   Safety s = running(0);
-  s.raiseAlarm();
+  s.raiseAlarm(0);
   s.tick(HEARTBEAT_TIMEOUT_MS);
   CHECK(s.state() == FAILSAFE && waterOff(s) && !s.pumpOn(0));
 }
 
-TEST(alarm_request_during_failsafe_is_ignored) {
+// The boot fail-safe with Linux alive: an alarm shows as ALARM (valve still closed),
+// so the person at the button sees an alarm, not a fail-safe.
+TEST(alarm_during_boot_failsafe_shows_as_alarm) {
   Safety s;
   s.heartbeat(0);
-  s.raiseAlarm();
+  s.raiseAlarm(0);
+  CHECK(s.state() == ALARM && waterOff(s) && !s.pumpOn(0));
+  CHECK(s.buzzerOn(0) && s.buzzerOn(BUZZER_PULSE_MS));
+}
+
+// An alarm request with Linux silent (a late, queued call) is remembered but the board
+// stays in FAILSAFE until heartbeats are fresh again; then ALARM.
+TEST(alarm_with_stale_heartbeat_is_latched_and_shown_when_linux_returns) {
+  Safety s = running(0);
+  s.tick(HEARTBEAT_TIMEOUT_MS);
   CHECK(s.state() == FAILSAFE);
+  s.raiseAlarm(HEARTBEAT_TIMEOUT_MS + 100);
+  CHECK(s.state() == FAILSAFE && s.alarmLatched());
+  s.heartbeat(20000);
+  s.tick(20000);
+  CHECK(s.state() == ALARM && waterOff(s));
+}
+
+// Linux freezes during an alarm and comes back: ALARM again, not a fail-safe that one
+// press would clear without anyone knowing an alarm happened.
+TEST(alarm_survives_a_linux_freeze) {
+  Safety s = running(0);
+  s.raiseAlarm(0);
+  s.tick(HEARTBEAT_TIMEOUT_MS);
+  CHECK(s.state() == FAILSAFE && waterOff(s));
+  for (uint32_t t = 30000; t < 120000; t += 2000) {
+    s.heartbeat(t);
+    s.tick(t);
+    CHECK(s.state() == ALARM && waterOff(s) && !s.pumpOn(t));
+  }
+  CHECK(s.buttonReset(120000));
+  CHECK(s.state() == NORMAL && !s.alarmLatched());
+}
+
+// While Linux is still silent the button can't clear the latch either.
+TEST(button_during_failsafe_keeps_the_alarm_latch) {
+  Safety s = running(0);
+  s.raiseAlarm(0);
+  s.tick(HEARTBEAT_TIMEOUT_MS);
+  CHECK(!s.buttonReset(HEARTBEAT_TIMEOUT_MS + 10));
+  CHECK(s.alarmLatched());
+}
+
+// A fail-safe without any alarm stays a fail-safe when Linux returns (no false ALARM).
+TEST(failsafe_without_alarm_does_not_become_alarm) {
+  Safety s = running(0);
+  s.tick(HEARTBEAT_TIMEOUT_MS);
+  s.heartbeat(30000);
+  s.tick(30000);
+  CHECK(s.state() == FAILSAFE && !s.alarmLatched());
+}
+
+// After a button reset a new alarm latches again from scratch.
+TEST(alarm_after_reset_latches_again) {
+  Safety s = running(0);
+  s.raiseAlarm(0);
+  s.heartbeat(2000);
+  CHECK(s.buttonReset(2000));
+  s.raiseAlarm(3000);
+  CHECK(s.state() == ALARM && s.alarmLatched());
+}
+
+// Nothing but heartbeats, alarms, pump settings and the button touches the state:
+// a long run of every Bridge call except the button never reopens the valve.
+TEST(no_bridge_call_reopens_after_an_alarm) {
+  Safety s = running(0);
+  s.raiseAlarm(0);
+  for (uint32_t t = 0; t < 3600000; t += 2000) {
+    s.heartbeat(t);
+    s.setPump(3000, 60000);
+    s.raiseAlarm(t);
+    s.tick(t);
+    CHECK(waterOff(s) && !s.pumpOn(t));
+  }
 }
 
 TEST(linux_coming_back_does_not_reopen_by_itself) {
@@ -144,7 +218,7 @@ TEST(linux_coming_back_does_not_reopen_by_itself) {
     s.tick(t);
   }
   CHECK(s.state() == FAILSAFE && waterOff(s));
-  CHECK(s.requestReset(120000));  // only a human reopens it
+  CHECK(s.buttonReset(120000));  // only a human reopens it
   CHECK(s.state() == NORMAL);
 }
 
@@ -163,7 +237,7 @@ TEST(millis_wraparound_after_49_days) {
   s.tick(nearEnd + HEARTBEAT_TIMEOUT_MS);  // wrapped, 10 s since the heartbeat
   CHECK(s.state() == FAILSAFE);
   s.heartbeat(nearEnd + 12000);
-  CHECK(s.requestReset(nearEnd + 13000));
+  CHECK(s.buttonReset(nearEnd + 13000));
 }
 
 TEST(button_bounce_is_ignored) {
@@ -224,11 +298,11 @@ TEST(pump_stops_in_an_alarm) {
   Safety s = running(0);
   s.setPump(3000, 60000);
   CHECK(s.pumpOn(1000));  // mid-pulse, valve open
-  s.raiseAlarm();
+  s.raiseAlarm(0);
   CHECK(!s.pumpOn(1000));  // same instant, alarm: stopped at once
   CHECK(!s.pumpOn(60000 + 1000));  // and no pulse comes later
   s.heartbeat(5000);
-  CHECK(s.requestReset(5000));
+  CHECK(s.buttonReset(5000));
   CHECK(s.pumpOn(60000 + 1000));  // a human reset brings the pulses back
 }
 
@@ -240,7 +314,7 @@ TEST(pump_quiet_time_counts_from_the_end_of_a_pulse) {
   CHECK(s.pumpQuietMs(8000) == 5000);
   CHECK(s.pumpQuietMs(59999) == 56999);
   CHECK(s.pumpQuietMs(60000) == 0);  // next pulse
-  s.raiseAlarm();
+  s.raiseAlarm(0);
   CHECK(s.pumpQuietMs(0) == PUMP_PERIOD_MAX_MS);  // off for good: water is still
 }
 
@@ -273,7 +347,13 @@ int main() {
   RUN(alarm_needs_a_reset_with_linux_alive);
   RUN(reset_with_stale_heartbeat_is_refused);
   RUN(alarm_then_linux_lost_becomes_failsafe);
-  RUN(alarm_request_during_failsafe_is_ignored);
+  RUN(alarm_during_boot_failsafe_shows_as_alarm);
+  RUN(alarm_with_stale_heartbeat_is_latched_and_shown_when_linux_returns);
+  RUN(alarm_survives_a_linux_freeze);
+  RUN(button_during_failsafe_keeps_the_alarm_latch);
+  RUN(failsafe_without_alarm_does_not_become_alarm);
+  RUN(alarm_after_reset_latches_again);
+  RUN(no_bridge_call_reopens_after_an_alarm);
   RUN(linux_coming_back_does_not_reopen_by_itself);
   RUN(failsafe_buzzer_pulses);
   RUN(millis_wraparound_after_49_days);

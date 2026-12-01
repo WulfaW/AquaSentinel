@@ -113,6 +113,10 @@ def main(argv=None):
     p.add_argument("--width", type=int, help="resize frames to this width before processing")
     p.add_argument("--fps", type=float, help="override the frame rate stored in the video")
     p.add_argument("--max-frames", type=int, help="stop after this many frames")
+    p.add_argument("--speed-interval", type=float, default=0.0,
+                   help="measure speed over chords of this many seconds instead of frame to frame (0 = off)")
+    p.add_argument("--every", type=int, default=1,
+                   help="process only every Nth frame, to see how the frame rate changes the speeds")
     p.add_argument("--annotate", action="store_true", help="write an annotated video")
     p.add_argument("--show", action="store_true", help="show the annotated video live (q to quit)")
     args = p.parse_args(argv)
@@ -151,6 +155,7 @@ def main(argv=None):
         max_speed_mm_s=args.max_speed,
         active_threshold=args.active_threshold,
         max_missed=max(2, round(fps / 6)),
+        speed_interval_s=args.speed_interval,
     ))
     detector = AnomalyDetector(AnomalyConfig(learn_windows=args.learn))
 
@@ -177,7 +182,7 @@ def main(argv=None):
     started = time.perf_counter()
     while True:
         t_s = frame_idx / fps
-        result = pipeline.process(t_s, frame)
+        result = pipeline.process(t_s, frame) if frame_idx % max(1, args.every) == 0 else None
         if result:
             record(result)
         if writer or args.show:

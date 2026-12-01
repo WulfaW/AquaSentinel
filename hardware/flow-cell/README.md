@@ -30,10 +30,14 @@ The v1 cell above glues both slides, so the top slide can't come off to clean th
 |---|---|
 | `flow_cell_v2_d4.stl`, `flow_cell_v2_d5.stl` | The cell, 4 mm and 5 mm water depth |
 | `clamp_d4.stl`, `clamp_d5.stl` | Clamp plate for the matching cell (print window-up, 4 perimeters, 100% infill) |
-| `coupon_frame_fit.stl` | **Print first (20 min):** frame with pocket, groove and ears only, no bores. Check that a real slide drops in, the groove is open, and the clamp and M3 screws line up |
+| `coupon_frame_fit.stl` | **Print first (20 min):** frame with pocket, groove and ears only, no bores. Check that a real slide drops in, the groove is open, and the clamp and M3 screws line up. Its ears have only a shallow nut recess (the coupon is thinner than a nut), so they check hole alignment only; the nut is tested on `coupon_ear`. (Fixed 1 Dec: the trap went through the ear and left no screw hole.) |
 | `coupon_ear.stl` | One ear (5 min): does an M3 nut fit the hex trap, does the screw thread in? |
 | `coupon_mesh_slot.stl` | Can the printer make the 0.8 mm slot, as deep as the chamber? Does a strip of mesh fit? (Fixed 30 Nov: the first version had no floor and printed as two loose halves.) |
 | `coupon_barb.stl` | A hose barb with bore: does 3 mm silicone tube push on and grip? |
+
+**Measure your slides first.** The pocket is 75.4 × 25.4 mm for 75 × 25 slides; many slides sold in Turkey are **76 × 26 mm** and won't go in. For those, print the set in [`stl/v2/slide_76x26/`](stl/v2/slide_76x26/) (cell, clamp and `coupon_frame_fit`; the other coupons don't change). Any other size: `python hardware/flow-cell/flow_cell.py --slide 76x26` (length x width, mm).
+
+**Independent audit:** [`audit_v2.py`](audit_v2.py) re-reads the exported STLs layer by layer and reports floating islands, plastic thickness over the bores, slide fit and seal squeeze; findings and fallbacks for failed coupons are in [`docs/mekanik-denetim.md`](../../docs/mekanik-denetim.md) (Turkish). The camera holder that carries this cell is in [`../camera-holder/`](../camera-holder/).
 
 Preview sections: [`preview_v2_d4.png`](preview_v2_d4.png), [`preview_v2_d5.png`](preview_v2_d5.png). Regenerate: `python hardware/flow-cell/flow_cell.py --preview` (add `--v1` for the old glued cell).
 
@@ -63,7 +67,7 @@ Every build checks that the mesh is a closed solid, that the bores, plenums, cha
 | Mesh strips | 2 × (17.7 × 4.0 mm), ~200 µm opening |
 | Hose barbs | 3.0 mm stem with 3.6 mm ridges, for 3 mm ID silicone tubing; 1.6 mm bore |
 | Inlet / outlet height | 2.0 mm / 2.6 mm above the bottom glass (outlet higher to carry bubbles out) |
-| Plastic | ≈ 10 g PETG |
+| Plastic | ≈ 10 g PETG / 11 g PLA |
 
 ## Design choices
 
@@ -72,7 +76,9 @@ Every build checks that the mesh is a closed solid, that the bores, plenums, cha
 - **Plenums before the mesh** spread the inlet jet across the chamber's full width, so the animals don't get a strong current at one point.
 - **Shallow chamber.** At 4 mm the animals stay close to the camera's focal plane and can't stack on top of each other; the 3.5 and 5 mm versions let the team check that trade-off in practice. Below 3.5 mm the barbs no longer fit within the frame thickness.
 
-## Print settings (PETG)
+## Print settings
+
+The samples and the first cell are printed in **natural / plain PLA** (no PETG on hand); PETG remains the target material. Same settings for both, except: PLA at the upper end of its temperature range (e.g. 210–215 °C) with the fan off for the first 3 layers, bed 60 °C; never clean a PLA cell in hot water (it softens at ~55–60 °C); PLA can creep under the clamp, so re-check the screws after the 48 h test. Scuff glue surfaces with 400 grit and wipe with isopropanol (silicone grips smooth plastic poorly).
 
 | Setting | Value |
 |---|---|
@@ -89,5 +95,5 @@ After printing, push a 1.5 mm drill bit or needle through both bores by hand to 
 ## Open questions
 
 - **Flow rate.** The pump gives up to ~80 ml/min, which would replace the whole cell volume in about 2 seconds and is far too strong for the animals. So the pump runs in short pulses, set in the board's `config.json` (`"pump_on_s": 1, "pump_period_s": 60` = 1 s every minute; 3 s would push about 4 mL, more than the whole cell). The microcontroller enforces them and never runs the pump in fail-safe. The right values are measured in the first wet tests ([guide 06](../../docs/ekip/06-temel-olcumler.md)).
-- **Holder.** A stand that fixes the cell between the backlight and the camera at a repeatable distance comes next, once the camera is chosen.
+- **Holder.** Designed (not printed): [`../camera-holder/`](../camera-holder/) fixes the cell over the backlight and the camera at 22–155 mm; the camera-specific adapter waits for the camera choice (#51).
 - **Material safety.** Printed PETG and cured silicone must pass the 48 h Daphnia soak test before real measurements (see the [hardware notes](../README.md#flow-cell-design-notes)).

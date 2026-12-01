@@ -11,6 +11,7 @@ Türkiye'deki ekip için adım adım uygulama rehberleri. Yazılım ve dokümant
 | [05 · Demo videosu: senaryo ve çekim planı](05-demo-videosu.md) | Cihaz çalışınca, **en geç 20 Aralık** (yapım fotoğraflarını şimdiden çekin) | Evet |
 | [06 · Temiz suda temel ölçümler](06-temel-olcumler.md) | Cihaz kurulunca (#10, #11): akış ayarı ve en az 2 × 24 saat kayıt | Evet |
 | [07 · Kirletici testleri ve OECD 202 karşılaştırması](07-kirletici-testleri.md) | Rehber 06'dan sonra; laboratuvar sorumlusunun onayıyla | Bölüm B için evet |
+| [09 · Elektronik montaj (kalıcı kurulum, resimli)](09-elektronik-montaj.md) | Rehber 03'teki parça testleri geçince | Evet |
 
 ## Çalışma düzeni
 
