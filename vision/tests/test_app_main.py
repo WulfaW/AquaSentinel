@@ -430,7 +430,7 @@ def test_a_sparse_stream_is_not_judged_and_then_closes_the_valve(tmp_path, monke
     assert lost > bad and "camera stream unusable" in events[lost][1]
     assert len(mcu.failsafes) == 1 and 60 + 30 <= mcu.failsafes[0] - start <= 60 + 5 + 30 + 20
     assert "STREAM_OK" in types_[lost:] and "MONITOR_OK" in types_[lost:]
-    assert mcu.state == 2  # the stream recovered, but the valve stays closed until a human resets it
+    assert mcu.state == (1 if mcu.latched else 2)  # the stream recovered, but the valve stays closed until a human resets it (ALARM if one was latched)
     with open(tmp_path / "metrics.csv") as f:
         ends = [float(r["t_end_s"]) for r in csv.DictReader(f)]
     assert not [e for e in ends if 66 <= e <= 149]  # none of the sparse windows reached the detector
