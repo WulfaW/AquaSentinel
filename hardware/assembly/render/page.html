@@ -1,0 +1,126 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: #f3f4f6; font-family: "DejaVu Sans", Arial, sans-serif; overflow: hidden; }
+  #labels { position: absolute; inset: 0; pointer-events: none; }
+  .tag { position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 13px;
+         background: #0b4a80; color: #fff; font-size: 13px; font-weight: bold; display: flex; align-items: center;
+         justify-content: center; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  #title { position: absolute; left: 24px; top: 18px; font-size: 22px; color: #1d2733; font-weight: bold; }
+  #sub { position: absolute; left: 24px; top: 48px; font-size: 14px; color: #4b5563; }
+</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+</head><body>
+<div id="title"></div><div id="sub"></div>
+<svg id="labels"></svg>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const v = JSON.parse(new URLSearchParams(location.search).get('v'));
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H);
+renderer.setPixelRatio(1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf3f4f6);
+// world z-up -> three y-up
+const world = new THREE.Group();
+world.rotation.x = -Math.PI / 2;
+scene.add(world);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa3ad, 1.4));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.6);
+scene.add(fill);
+
+const gltf = await new GLTFLoader().loadAsync('/' + v.glb);
+const root = gltf.scene;
+world.add(root);
+const nodes = [];
+root.traverse(o => {
+  if (!o.isMesh) return;
+  const m = /^(\d+)_(.+)$/.exec(o.name) || /^(\d+)_(.+)$/.exec(o.parent?.name || '');
+  const key = m ? m[2] : o.name, no = m ? +m[1] : 0;
+  const hidden = v.hide.includes(key) || (v.only && !v.focus.includes(key));
+  o.visible = !hidden;
+  o.castShadow = o.receiveShadow = !o.material.transparent;
+  o.material.side = THREE.DoubleSide;
+  if (o.material.transparent) o.material.depthWrite = false;
+  if (!hidden) {
+    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 35),
+      new THREE.LineBasicMaterial({ color: 0x1f2937, transparent: true, opacity: o.material.transparent ? 0.25 : 0.55 }));
+    o.add(edges);
+  }
+  nodes.push({ o, key, no, hidden });
+});
+world.updateMatrixWorld(true);
+
+// frame the camera on the visible (or focused) parts
+const box = new THREE.Box3();
+for (const n of nodes) if (!n.hidden && (!v.focus || v.focus.includes(n.key))) box.expandByObject(n.o);
+const center = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+const d = new THREE.Vector3(v.cam[0], v.cam[2], -v.cam[1]).normalize(); // world -> three axes
+const radius = size.length() / 2;
+let camera;
+if (v.ortho) {
+  const aspect = W / H;
+  camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 10000);
+  camera.position.copy(center).addScaledVector(d, radius * 4);
+  camera.up.set(0, Math.abs(d.y) > 0.99 ? 0 : 1, Math.abs(d.y) > 0.99 ? -1 : 0);
+  camera.lookAt(center);
+  camera.updateMatrixWorld();
+  // fit: project box corners into camera space
+  const inv = camera.matrixWorldInverse; let xs = [], ys = [];
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+    const p = new THREE.Vector3(x, y, z).applyMatrix4(inv); xs.push(p.x); ys.push(p.y);
+  }
+  let hw = (Math.max(...xs) - Math.min(...xs)) / 2 * 1.12, hh = (Math.max(...ys) - Math.min(...ys)) / 2 * 1.12;
+  const cx = (Math.max(...xs) + Math.min(...xs)) / 2, cy = (Math.max(...ys) + Math.min(...ys)) / 2;
+  if (hw / hh > aspect) hh = hw / aspect; else hw = hh * aspect;
+  camera.left = cx - hw; camera.right = cx + hw; camera.top = cy + hh; camera.bottom = cy - hh;
+  camera.updateProjectionMatrix();
+} else {
+  camera = new THREE.PerspectiveCamera(30, W / H, 1, 20000);
+  const dist = radius / Math.sin(THREE.MathUtils.degToRad(15)) * (v.zoom || 0.92);
+  camera.position.copy(center).addScaledVector(d, dist);
+  camera.lookAt(center);
+}
+sun.position.copy(center).add(new THREE.Vector3(-400, 900, 500));
+sun.target.position.copy(center); scene.add(sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+const sc = sun.shadow.camera; sc.left = -700; sc.right = 700; sc.top = 700; sc.bottom = -700; sc.far = 3000;
+sun.shadow.bias = -0.0005;
+fill.position.copy(center).add(new THREE.Vector3(600, 300, -500));
+// ground
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(6000, 6000), new THREE.ShadowMaterial({ opacity: 0.18 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = box.min.y - 0.5; ground.receiveShadow = true;
+if (!v.only) scene.add(ground);
+
+renderer.render(scene, camera);
+
+if (v.labels) {
+  const svg = document.getElementById('labels');
+  const div = document.getElementById('labels').parentNode;
+  const seen = new Set();
+  for (const n of nodes) {
+    if (n.hidden || !n.no || seen.has(n.no) || (v.focus && !v.focus.includes(n.key))) continue;
+    seen.add(n.no);
+    const b = new THREE.Box3().setFromObject(n.o); const c = b.getCenter(new THREE.Vector3());
+    if (v.ortho) c.y = b.max.y; // top view: label the top surface
+    const p = c.clone().project(camera);
+    const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H;
+    const t = document.createElement('div'); t.className = 'tag'; t.textContent = n.no;
+    t.style.left = x + 'px'; t.style.top = y + 'px'; div.appendChild(t);
+  }
+}
+window.__done = true;
+</script>
+</body></html>

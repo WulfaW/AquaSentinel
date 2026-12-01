@@ -1,0 +1,602 @@
+[
+ {
+  "no": 1,
+  "key": "base_plate",
+  "name": "Taban levhası (hazır, kesim)",
+  "qty": 1,
+  "source": "cut",
+  "status": "design",
+  "file": "",
+  "size_mm": [
+   650.0,
+   330.0,
+   5.0
+  ],
+  "centre_mm": [
+   325.0,
+   165.0,
+   -2.5
+  ],
+  "explode_mm": [
+   0,
+   0,
+   -60
+  ]
+ },
+ {
+  "no": 2,
+  "key": "tray",
+  "name": "Sızıntı tepsisi (hazır)",
+  "qty": 1,
+  "source": "buy",
+  "status": "MEASURE",
+  "file": "",
+  "size_mm": [
+   385.0,
+   285.0,
+   45.0
+  ],
+  "centre_mm": [
+   212.5,
+   167.5,
+   22.5
+  ],
+  "explode_mm": [
+   0,
+   0,
+   -25
+  ]
+ },
+ {
+  "no": 3,
+  "key": "tray_corners",
+  "name": "Tepsi köşe tutucusu",
+  "qty": 4,
+  "source": "print",
+  "status": "design",
+  "file": "hardware/assembly/stl/tray_corner.stl",
+  "size_mm": [
+   418.0,
+   318.0,
+   12.0
+  ],
+  "centre_mm": [
+   212.5,
+   167.5,
+   6.0
+  ],
+  "explode_mm": [
+   0,
+   0,
+   -40
+  ]
+ },
+ {
+  "no": 4,
+  "key": "enclosure_base",
+  "name": "Elektronik kutusu tabanı",
+  "qty": 1,
+  "source": "print",
+  "status": "design",
+  "file": "hardware/enclosure/stl/enclosure_base.stl",
+  "size_mm": [
+   204.8,
+   138.8,
+   42.4
+  ],
+  "centre_mm": [
+   532.4,
+   101.0,
+   33.2
+  ],
+  "explode_mm": [
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "no": 5,
+  "key": "enclosure_lid",
+  "name": "Elektronik kutusu kapağı (şeffaf PETG)",
+  "qty": 1,
+  "source": "print",
+  "status": "design",
+  "file": "hardware/enclosure/stl/enclosure_lid.stl",
+  "size_mm": [
+   210.4,
+   122.4,
+   14.4
+  ],
+  "centre_mm": [
+   532.4,
+   101.0,
+   49.6
+  ],
+  "explode_mm": [
+   0,
+   0,
+   120
+  ]
+ },
+ {
+  "no": 6,
+  "key": "brand_plate",
+  "name": "AquaSentinel marka plakası",
+  "qty": 1,
+  "source": "print",
+  "status": "design",
+  "file": "hardware/enclosure/stl/enclosure_brand_plate.stl",
+  "size_mm": [
+   128.0,
+   4.0,
+   24.0
+  ],
+  "centre_mm": [
+   508.4,
+   40.6,
+   29.4
+  ],
+  "explode_mm": [
+   0,
+   -90,
+   0
+  ]
+ },
+ {
+  "no": 7,
+  "key": "enclosure_feet",
+  "name": "Kutu ayağı (12 mm)",
+  "qty": 4,
+  "source": "print",
+  "status": "design",
+  "file": "hardware/enclosure/stl/enclosure_foot.stl",
+  "size_mm": [
+   170.0,
+   137.8,
+   12.0
+  ],
+  "centre_mm": [
+   532.4,
+   101.0,
+   6.0
+  ],
+  "explode_mm": [
+   0,
+   0,
+   -30
+  ]
+ },
+ {
+  "no": 8,
+  "key": "electronics",
+  "name": "UNO Q, 3× MOSFET, 2 pertinaks (zarf)",
+  "qty": 1,
+  "source": "existing",
+  "status": "placeholder",
+  "file": "",
+  "size_mm": [
+   191.0,
+   96.0,
+   21.1
+  ],
+  "centre_mm": [
+   528.9,
+   99.0,
+   25.4
+  ],
+  "explode_mm": [
+   0,
+   0,
+   45
+  ]
+ },
+ {
+  "no": 9,
+  "key": "led_pad",
+  "name": "A5 LED arka ışık paneli",
+  "qty": 1,
+  "source": "buy",
+  "status": "MEASURE",
+  "file": "",
+  "size_mm": [
+   240.0,
+   175.0,
+   8.0
+  ],
+  "centre_mm": [
+   150.5,
+   213.0,
+   6.0
+  ],
+  "explode_mm": [
+   0,
+   0,
+   30
+  ]
+ },
+ {
+  "no": 10,
+  "key": "holder_base",
+  "name": "Kamera tutucu gövdesi",
+  "qty": 1,
+  "source": "existing",
+  "status": "design",
+  "file": "hardware/camera-holder/stl/holder_base.stl",
+  "size_mm": [
+   130.0,
+   105.0,
+   192.0
+  ],
+  "centre_mm": [
+   150.5,
+   220.0,
+   106.0
+  ],
+  "explode_mm": [
+   0,
+   0,
+   60
+  ]
+ },
+ {
+  "no": 11,
+  "key": "holder_carriage",
+  "name": "Kamera kızağı + plaka",
+  "qty": 1,
+  "source": "existing",
+  "status": "design",
+  "file": "hardware/camera-holder/stl/holder_carriage.stl",
+  "size_mm": [
+   54.0,
+   77.8,
+   30.0
+  ],
+  "centre_mm": [
+   150.5,
+   226.4,
+   112.1
+  ],
+  "explode_mm": [
+   0,
+   0,
+   150
+  ]
+ },
+ {
+  "no": 12,
+  "key": "camera",
+  "name": "Kamera (ESP32-CAM OV5640 ya da tablet, zarf)",
+  "qty": 1,
+  "source": "konu1",
+  "status": "placeholder",
+  "file": "",
+  "size_mm": [
+   27.0,
+   40.0,
+   24.0
+  ],
+  "centre_mm": [
+   150.5,
+   209.5,
+   103.1
+  ],
+  "explode_mm": [
+   0,
+   0,
+   190
+  ]
+ },
+ {
+  "no": 13,
+  "key": "flow_cell",
+  "name": "Akış hücresi v2 (d4)",
+  "qty": 1,
+  "source": "existing",
+  "status": "design",
+  "file": "hardware/flow-cell/stl/v2/flow_cell_v2_d4.stl",
+  "size_mm": [
+   101.4,
+   49.4,
+   5.1
+  ],
+  "centre_mm": [
+   150.5,
+   209.5,
+   17.6
+  ],
+  "explode_mm": [
+   0,
+   0,
+   85
+  ]
+ },
+ {
+  "no": 14,
+  "key": "slides",
+  "name": "Lam (alt yapıştırılı, üst sökülebilir)",
+  "qty": 2,
+  "source": "buy",
+  "status": "bought",
+  "file": "",
+  "size_mm": [
+   75.0,
+   25.0,
+   6.1
+  ],
+  "centre_mm": [
+   150.5,
+   209.5,
+   17.0
+  ],
+  "explode_mm": [
+   0,
+   0,
+   100
+  ]
+ },
+ {
+  "no": 15,
+  "key": "clamp",
+  "name": "Hücre kelepçesi",
+  "qty": 1,
+  "source": "existing",
+  "status": "design",
+  "file": "hardware/flow-cell/stl/v2/clamp_d4.stl",
+  "size_mm": [
+   64.0,
+   49.4,
+   3.0
+  ],
+  "centre_mm": [
+   150.5,
+   209.5,
+   21.7
+  ],
+  "explode_mm": [
+   0,
+   0,
+   115
+  ]
+ },
+ {
+  "no": 16,
+  "key": "cabinet",
+  "name": "Işık izolasyon kabini (karton/köpük levha)",
+  "qty": 1,
+  "source": "konu1",
+  "status": "placeholder",
+  "file": "",
+  "size_mm": [
+   250.0,
+   185.0,
+   245.0
+  ],
+  "centre_mm": [
+   150.5,
+   213.0,
+   124.5
+  ],
+  "explode_mm": [
+   -120,
+   0,
+   360
+  ]
+ },
+ {
+  "no": 17,
+  "key": "pump_holder",
+  "name": "Pompa ped yuvası + beşik (Konu 1)",
+  "qty": 1,
+  "source": "konu1",
+  "status": "placeholder",
+  "file": "",
+  "size_mm": [
+   108.0,
+   90.0,
+   25.0
+  ],
+  "centre_mm": [
+   338.5,
+   252.5,
+   14.5
+  ],
+  "explode_mm": [
+   0,
+   0,
+   25
+  ]
+ },
+ {
+  "no": 18,
+  "key": "pump",
+  "name": "Kamoer NKP-DC-S10 pompa (zarf)",
+  "qty": 1,
+  "source": "buy",
+  "status": "MEASURE",
+  "file": "",
+  "size_mm": [
+   80.0,
+   40.0,
+   38.0
+  ],
+  "centre_mm": [
+   344.5,
+   252.5,
+   48.0
+  ],
+  "explode_mm": [
+   0,
+   40,
+   90
+  ]
+ },
+ {
+  "no": 19,
+  "key": "valve",
+  "name": "NC valf + modüler braket (zarf, #50 bekliyor)",
+  "qty": 1,
+  "source": "konu1",
+  "status": "placeholder",
+  "file": "",
+  "size_mm": [
+   60.0,
+   50.0,
+   45.0
+  ],
+  "centre_mm": [
+   327.5,
+   157.5,
+   24.5
+  ],
+  "explode_mm": [
+   40,
+   -30,
+   60
+  ]
+ },
+ {
+  "no": 20,
+  "key": "sample",
+  "name": "Numune kabı (hazır)",
+  "qty": 1,
+  "source": "buy",
+  "status": "MEASURE",
+  "file": "",
+  "size_mm": [
+   122.0,
+   87.0,
+   78.0
+  ],
+  "centre_mm": [
+   92.5,
+   76.0,
+   41.0
+  ],
+  "explode_mm": [
+   0,
+   -150,
+   0
+  ]
+ },
+ {
+  "no": 21,
+  "key": "waste",
+  "name": "Atık kabı (hazır)",
+  "qty": 1,
+  "source": "buy",
+  "status": "MEASURE",
+  "file": "",
+  "size_mm": [
+   122.0,
+   87.0,
+   78.0
+  ],
+  "centre_mm": [
+   332.5,
+   76.0,
+   41.0
+  ],
+  "explode_mm": [
+   0,
+   -150,
+   0
+  ]
+ },
+ {
+  "no": 22,
+  "key": "water",
+  "name": "Numune suyu",
+  "qty": 1,
+  "source": "buy",
+  "status": "bought",
+  "file": "",
+  "size_mm": [
+   115.0,
+   80.0,
+   47.5
+  ],
+  "centre_mm": [
+   92.5,
+   76.0,
+   28.2
+  ],
+  "explode_mm": [
+   0,
+   -90,
+   0
+  ]
+ },
+ {
+  "no": 23,
+  "key": "probe",
+  "name": "DS18B20 prob + tutucu (Konu 1)",
+  "qty": 1,
+  "source": "konu1",
+  "status": "placeholder",
+  "file": "",
+  "size_mm": [
+   6.0,
+   6.0,
+   70.0
+  ],
+  "centre_mm": [
+   62.5,
+   58.5,
+   52.0
+  ],
+  "explode_mm": [
+   0,
+   -150,
+   80
+  ]
+ },
+ {
+  "no": 24,
+  "key": "tubing",
+  "name": "Silikon hortum 3×5 mm",
+  "qty": 1,
+  "source": "buy",
+  "status": "bought",
+  "file": "",
+  "size_mm": [
+   344.7,
+   213.5,
+   87.9
+  ],
+  "centre_mm": [
+   229.6,
+   180.2,
+   58.6
+  ],
+  "explode_mm": [
+   0,
+   0,
+   0
+  ]
+ },
+ {
+  "no": 25,
+  "key": "cables",
+  "name": "Kablolar (pompa, valf, prob, 12 V)",
+  "qty": 1,
+  "source": "buy",
+  "status": "bought",
+  "file": "",
+  "size_mm": [
+   504.4,
+   303.5,
+   113.5
+  ],
+  "centre_mm": [
+   312.7,
+   208.2,
+   57.2
+  ],
+  "explode_mm": [
+   0,
+   0,
+   0
+  ]
+ }
+]
