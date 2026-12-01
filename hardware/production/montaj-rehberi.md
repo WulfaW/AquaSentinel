@@ -42,7 +42,7 @@ Sonra: kuru delik testi, 10 dk sızdırmazlık, kabarcık, 48 sa statik sızınt
 
 Kamera mesafesi lensin odak mesafesine bağlıdır; seçim tablosu [tutucu README'sinde](../camera-holder/README.md#choosing-the-distance-optics). Pompa titreşimi kameraya geçmesin: pompa aynı masada ise yumuşak ped üstünde olmalı ve videoda hazne kenarları pompa darbesinde kımıldamamalı.
 
-**Işık kabini:** bütün istasyonu iç yüzü mat siyah bir kutuyla (karton olur) örtün; hortum ve kamera kablosu için yarık bırakın. Bütünleşik cihazın kabin parçaları pakete eklenince bu adım güncellenecek.
+**Işık kabini:** bütün istasyonu iç yüzü mat siyah bir kutuyla (karton olur) örtün; köşe parçaları P37–P40 ile (D bölümü, adım 18).
 
 ## C. Elektronik kutusu (P11, P12)
 
@@ -58,6 +58,25 @@ Kamera mesafesi lensin odak mesafesine bağlıdır; seçim tablosu [tutucu READM
 
 Kutu sıçramaya dayanıklıdır, su geçirmez değildir: ıslak bölgenin dışında, sızıntı tepsisinden yüksekte durur ([mekanik entegrasyon planı](../../docs/mekanik-entegrasyon.md)).
 
-## D. Tezgâh yerleşimi
+## D. Bütün cihaz (tezgâh montajı)
 
-Islak/kuru bölge ayrımı, hortum yolu (sifon kırıcı tepe dahil), kablo damla halkaları ve gecikme hesabı [`docs/mekanik-entegrasyon.md`](../../docs/mekanik-entegrasyon.md)'de. Bütünleşik cihaz modeli birleştirilince bu bölüm onun montaj sırasıyla güncellenecek.
+![Cihaz montajlı](gorunumler/cihaz-montajli.png)
+
+![Cihaz patlatılmış](gorunumler/cihaz-patlatilmis.png)
+
+Görseller [bütünleşik cihaz modelinden](../assembly/README.md) çizildi; etiketler bu paketin P/H numaralarıdır. Tepsi, LED panel, kaplar, pompa ve valf **gerçek ölçüleri alınmadan yer tutucudur**; "Ölçüm bekliyor" parçaları bu ölçüler gelmeden basmayın.
+
+Ön koşul: A, B ve C bölümleri tamam; tepsi, levha ve LED panel ölçüldü (M01–M21 listesi `hardware/parts/interfaces.json`).
+
+| Adım | Yapılacak | Malzeme | Kontrol |
+|---|---|---|---|
+| 11 | Taban levhasını kesin, tepsiyi ortalayın; 4 köşe tutucusunun (P15) ve 4 kutu ayağının (P14) deliklerini levhaya işaretleyip Ø3,4 delin | P15 ×4, P14 ×4 | Delikler tutucu ve ayak delikleriyle üst üste geliyor |
+| 12 | Köşe tutucularını levhaya vidalayın, tepsiyi oturtun | 12 × M3 × 10 + somun | Tepsi dört köşede tutuluyor, oynamıyor |
+| 13 | Elektronik kutusunu (C) ayaklarla levhaya bağlayın | 4 × M3 × 20 + pul + somun | Kutu tepsinin dışında ve tepsi kenarından yüksekte |
+| 14 | Tepsiye LED panel köşe yuvalarını (P35) ve difüzör çerçevesini (P36) bantlayın, LED paneli oturtun; üstüne istasyon (B) | P35 ×4, P36, bant | Panel kaymıyor; ışık penceresi aydınlık bölgede |
+| 15 | Pompa ped yuvası (P16) + beşik (P17), valf tabanı (P18) + adaptör (P19 ya da P20), kap bilezikleri (P24) ve kapak geçişleri (P25), prob tutucu (P26) | M3 × 10 (valf adaptörü 2), M3 × 8 (prob 1), bant | Pompa yumuşak ped üstünde, valf giriş tarafında |
+| 16 | Hortumlar: numune → valf → pompa → hücre girişi → hücre çıkışı → atık. Klipsler (P21–P23) tepsiye bantlanır, delinmez | P21 ×6, P22 ×2, P23 ×4 | Hortum kıvrılmıyor; [sifon kırıcı tepe](../../docs/mekanik-entegrasyon.md) atık hattında |
+| 17 | Kabloları kutudan aşağı sarkıtıp (damla halkası) tepsi kenarından içeri alın | kablo bağı | Kablo tepsi tabanına değmiyor |
+| 18 | Işık kabinini en son kurun: 4 üst köşe (P37), 8 dikey kenar (P38), 4 konum ayağı (P39), hortum/kablo geçişi (P40) | karton + P37–P40 | Kabin içinde ışık sızmıyor, hortum/kablo geçişten çıkıyor |
+
+Islak/kuru bölge ayrımı, hortum yolu, kablo damla halkaları ve gecikme hesabı [`docs/mekanik-entegrasyon.md`](../../docs/mekanik-entegrasyon.md)'de. İlk tam montajda her adımın fotoğrafını #55'e ekleyin.

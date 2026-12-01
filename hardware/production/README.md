@@ -4,12 +4,12 @@ Bu klasör, AquaSentinel'in basılacak parçalarını tek yerde toplar: hangi do
 
 | Dosya | Ne işe yarar |
 |---|---|
-| [`baski-tablosu.md`](baski-tablosu.md) | **Ana tablo.** Numaralı parça listesi (P01–P12), her parçanın dosyası, revizyonu, görevi, adedi, malzemesi, baskı yönü, katman/duvar/dolgu, destek, tahmini filament, montaj malzemesi, kabul kriterleri ve durumu. Ayrıca vida/somun toplamı (H01–H11) ve filament/maliyet hesabı |
+| [`baski-tablosu.md`](baski-tablosu.md) | **Ana tablo.** Numaralı parça listesi (P01–P44, X01), her parçanın dosyası, revizyonu, görevi, adedi, malzemesi, baskı yönü, katman/duvar/dolgu, destek, tahmini filament, montaj malzemesi, kabul kriterleri ve durumu. Ayrıca vida/somun toplamı (H01–H18) ve filament/maliyet hesabı |
 | [`parts.csv`](parts.csv) | Aynı tablo, Excel/Sheets için (her dosya varyantı ayrı satır) |
 | [`teknik-cizimler.pdf`](teknik-cizimler.pdf), [`cizimler/`](cizimler/) | Her parça için bir A4 sayfa: üstten, önden, yandan görünüş, A-A kesiti, dış ölçüler, delik ve somun yuvası konumları (parçanın köşesinden, kumpasla ölçülebilir) |
-| [`montaj-rehberi.md`](montaj-rehberi.md) | Adım adım, görselli montaj: akış hücresi, görüntüleme istasyonu, elektronik kutusu |
+| [`montaj-rehberi.md`](montaj-rehberi.md) | Adım adım, görselli montaj: akış hücresi, görüntüleme istasyonu, elektronik kutusu, bütün cihazın tezgâh montajı |
 | [`numune-duzeltme.md`](numune-duzeltme.md) | Numune başarısız olursa: belirti, ölçüm, önce bedava çözüm, sonra parametre değişikliği |
-| [`gorunumler/`](gorunumler/) | Montajlı (üst, ön, yan, izometrik) ve patlatılmış görünümler, montaj adımı görselleri |
+| [`gorunumler/`](gorunumler/) | Bütün cihaz (`cihaz-montajli.png`, `cihaz-patlatilmis.png`), hücre ve istasyon için montajlı (üst, ön, yan, izometrik) ve patlatılmış görünümler, montaj adımı görselleri |
 | [`parts.py`](parts.py) | Paketin tek kaynağı: parça ve malzeme kaydı. Yeni STL eklenince buraya eklenir |
 | [`build_package.py`](build_package.py), [`render3d.py`](render3d.py) | Tabloları, çizimleri ve görselleri STL'lerden yeniden üretir |
 
@@ -28,9 +28,10 @@ Bu klasör, AquaSentinel'in basılacak parçalarını tek yerde toplar: hangi do
 2. **Numuneler P01–P04** (toplam ~7 g, ~45 dk). Her birinin kabul kriterlerini [`baski-tablosu.md`](baski-tablosu.md)'den işaretleyin. Başarısız olanı [`numune-duzeltme.md`](numune-duzeltme.md)'ye göre düzeltin, **geçmeden hücreye geçmeyin**.
 3. **Akış hücresi P05 (4 mm) + kelepçe P06 (3 mm).** Önce bu ikili: Konu 3 doğrulamasının tahminine göre 3 mm kelepçe 2 mm'den yaklaşık %40 daha az esner. 5 mm hücre (P07/P08) yalnızca 4 mm hücrede kabarcık kalırsa.
 4. Hücre sızdırmazlık ve 48 saat testlerinden geçince **basılmış hücreyi ölçün**, ±0,3 mm içindeyse **kamera tutucusu P09 + P10**.
-5. **Elektronik kutusu P11 + P12** en son: UNO Q'yu kâğıt çıktıya tutup USB-C ve LED matris konumunu, MOSFET modüllerinin ölçüsünü kontrol ettikten sonra.
+5. **Elektronik kutusu P11 + P12** (+ P13 plaka, P14 ayaklar): UNO Q'yu kâğıt çıktıya tutup USB-C ve LED matris konumunu, MOSFET modüllerinin ölçüsünü kontrol ettikten sonra.
+6. **Tezgâh parçaları P15–P41**: "Baskıya hazır (deneme)" olanlar (LED köşe yuvası, difüzör çerçevesi, kabin açıları) her an basılabilir. "Ölçüm bekliyor" olanlar ancak tablodaki ölçü (tepsi, pompa, valf, kaplar, kamera; `hardware/parts/interfaces.json` M01–M21) alınınca. Alternatifler (adedi 0) yalnızca gerekirse.
 
-Toplam (bir tam cihaz): yaklaşık 125 g PLA + 135 g kutu malzemesi, %30 yeniden baskı payıyla bile 1 kg'ın altında. Ekipteki PLA yeterli; **filament satın almaya gerek yok**. Ayrıntı [`baski-tablosu.md` §4](baski-tablosu.md#4-filament-ve-maliyet).
+Toplam (bir tam cihaz, varsayılan seçenekler): yaklaşık 371 g PLA + 204 g PETG-ya-da-PLA ≈ 575 g, %30 yeniden baskı payıyla ≈ 747 g, yani tek 1 kg makaranın altında. Ekipteki PLA yeterli; **filament satın almaya gerek yok**. Ayrıntı [`baski-tablosu.md` §4](baski-tablosu.md#4-filament-ve-maliyet).
 
 ## Genel baskı kuralları (suyla temas eden parçalar)
 
@@ -51,6 +52,9 @@ python hardware/production/build_package.py --check    # CI: dosyalar var mı, k
 
 Bir STL değişince veya eklenince `parts.py`'yi güncelleyip `--tables` çalıştırın; CI eskimiş tabloyu reddeder. Kayıtta olmayan STL dosyaları betik çıktısında listelenir.
 
-## Henüz pakette olmayanlar
+## Diğer mekanik çalışmalarla bağlantı
 
-Mekanik çalışmanın diğer konuları (yeni montaj parçaları, bütünleşik cihaz ve kutu güncellemesi, bağımsız doğrulama) ayrı dallarda sürüyor. Onlar birleştirilince parçaları bu kayda eklenir, bütün cihazın görünümleri ve doğrulama sonuçları bu pakete bağlanır. O zamana kadar "bütün cihaz" görünümü, görüntüleme istasyonudur (LED panel + tutucu + hücre + kamera kızağı).
+- Montaj parçaları (P15–P44) [`hardware/parts/`](../parts/) kaynağından otomatik okunur (ayarlar `PARCALAR.md`, ölçüler `interfaces.json`); orada değişince `--tables` yeterli.
+- Bütün cihaz görünümleri [`hardware/assembly/assembly.py`](../assembly/assembly.py) modelinden çizilir; etiketler bu paketin P numaralarıdır.
+- Tablodaki "Konu 3 denetimi" sütunu [`hardware/audit/REPORT.md`](../audit/REPORT.md)'den gelir; bloklayıcı bulgusu olan parça "deneme" dışında hiçbir duruma çıkamaz. Ayrıntı: [`docs/mekanik-dogrulama.md`](../../docs/mekanik-dogrulama.md).
+- Tepsi içindeki parçaların (P35 LED köşe yuvası, P39 kabin konum ayağı, P21–P23 hortum klipsleri) M3 delikleri var ama tepsi delinmez: bunlar çift taraflı bantla sabitlenir, vida sayımına girmez.

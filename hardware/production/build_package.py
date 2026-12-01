@@ -123,6 +123,30 @@ def holes(m: Manifold, axis: str):
     return [(k[0], k[1], k[2], k[3], v[0], v[1]) for k, v in found.items()]
 
 
+def audit_report() -> dict:
+    """Konu 3's generated audit (hardware/audit/REPORT.md): per STL path -> (material, blocking, warnings)."""
+    path = ROOT / "hardware" / "audit" / "REPORT.md"
+    out = {}
+    if not path.exists():
+        return out
+    for block in path.read_text(encoding="utf-8").split("\n### `")[1:]:
+        name = "hardware/" + block.split("`", 1)[0]
+        mat = block.split("Material: **", 1)[1].split("**", 1)[0] if "Material: **" in block else ""
+        lines = block.splitlines()
+        out[name] = (mat, [ln[2:].replace("❌ **BLOCKING:** ", "") for ln in lines if ln.startswith("- ❌")],
+                     [ln[4:].strip() for ln in lines if ln.startswith("- ⚠️")])
+    return out
+
+
+def audit_cell(part, audit) -> str:
+    rows = [audit.get(v) for v in part.files.values()]
+    if not rows or any(r is None for r in rows):
+        return "denetimde yok"
+    b = sum(len(r[1]) for r in rows)
+    w = max(len(r[2]) for r in rows)
+    return (f"**{b} bloklayıcı**" if b else "0 bloklayıcı") + (f", {w} uyarı" if w else "")
+
+
 # --------------------------------------------------------------------------------------------- tables
 def fmt(x, nd=1):
     return f"{x:.{nd}f}".replace(".", ",")
@@ -135,6 +159,7 @@ def rel(path: str) -> str:
 
 def build_tables(measured: dict) -> tuple[str, str]:
     parts = reg.PARTS
+    audit = audit_report()
     hw = {h.hid: h for h in reg.HARDWARE}
     out = io.StringIO()
     w = out.write
@@ -147,8 +172,8 @@ def build_tables(measured: dict) -> tuple[str, str]:
       "sağlandığında ve sonuç #55'e yazıldığında onaylanır.\n\n")
 
     w("## 1. Parça listesi ve baskı ayarları\n\n")
-    w("| No | Parça | Adet | Malzeme | Baskı yönü | Katman / duvar / dolgu | Destek | Ölçü (mm) | Gram | Durum |\n")
-    w("|---|---|---|---|---|---|---|---|---|---|\n")
+    w("| No | Parça | Adet | Malzeme | Baskı yönü | Katman / duvar / dolgu | Destek | Ölçü (mm) | Gram | Konu 3 denetimi | Durum |\n")
+    w("|---|---|---|---|---|---|---|---|---|---|---|\n")
     for p in parts:
         if p.status == "ESKI":
             continue
@@ -157,7 +182,7 @@ def build_tables(measured: dict) -> tuple[str, str]:
         qty = str(p.qty) if p.qty else "0 (alternatif)"
         w(f"| **{p.pid}** | {p.name} | {qty} | {p.material} | {p.orientation} | "
           f"{fmt(p.layer, 2)} / {p.walls} / %{p.infill} | {p.support} | {sz} | {fmt(d['grams'], 0)} | "
-          f"{reg.STATUS[p.status]} |\n")
+          f"{audit_cell(p, audit)} | {reg.STATUS[p.status]} |\n")
 
     w("\n## 2. Parça ayrıntıları\n\n")
     for p in parts:
@@ -180,6 +205,11 @@ def build_tables(measured: dict) -> tuple[str, str]:
         if p.hardware:
             w("- **Montaj malzemesi:** " + ", ".join(f"{n} × {hw[h].name} ({h})" for h, n in p.hardware) + "\n")
         w(f"- **Durum:** {reg.STATUS[p.status]}" + (f". Bekleyen: {p.waits_for}" if p.waits_for else "") + "\n")
+        first = audit.get(next(iter(p.files.values())))
+        if first:
+            w(f"- **Konu 3 denetimi** ([REPORT.md]({rel('hardware/audit/REPORT.md')})): önerilen malzeme {first[0]}; "
+              + ("bloklayıcı: " + "; ".join(first[1]) if first[1] else "bloklayıcı yok")
+              + ("; uyarılar: " + "; ".join(first[2]) if first[2] else "") + "\n")
         w("- **Fiziksel kabul kriterleri** (hiçbiri henüz denenmedi):\n")
         for a in p.accept:
             w(f"  - [ ] {a}\n")
@@ -228,10 +258,11 @@ def build_tables(measured: dict) -> tuple[str, str]:
     if alt:
         g = sum(measured[p.pid]["grams"] for p in alt)
         w(f"\nAlternatifler ({', '.join(p.pid for p in alt)}) basılırsa: +{fmt(g, 0)} g.\n")
-    if (tot["PLA"] + tot["PETG"]) * REPRINT < 1000:
-        w("\nSonuç: yeniden baskı payıyla bile toplam 1 kg'ın altında. Ekipte PETG yok (mekanik-denetim, 1 Ara), "
-          "bu yüzden kutu da PLA'dan basılabilir: **filament satın almak gerekmiyor**. Kutunun PETG tercihi "
-          "yalnızca ısı içindir; PLA kutuda iç sıcaklık ölçülür (P11 kabul kriteri).\n")
+    w(f"\nSonuç: bir tam cihaz yeniden baskı payıyla ≈ {fmt((tot['PLA'] + tot['PETG']) * REPRINT, 0)} g, tek 1 kg "
+      "makaranın altında. Konu 3 ıslak bölge ve kutu için PETG öneriyor, ama ekipte PETG yok (mekanik-denetim, 1 Ara): "
+      "bütün parçalar ilk turda PLA ile basılabilir, **filament satın almak gerekmiyor**. Önce ekipteki PLA "
+      "makarasında bu kadar filament kaldığını tartarak kontrol edin. PLA kutuda iç sıcaklık ölçülür (P11), PLA "
+      "hücre 48 sa testlerinden geçmeli; PETG'ye geçiş ancak bir sorun görülürse ve onayla.\n")
 
     # csv
     c = io.StringIO()
