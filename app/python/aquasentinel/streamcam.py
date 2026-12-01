@@ -55,6 +55,7 @@ class StreamCamera:
         self._last_arrival = None
         self.received = 0  # frames read from the stream
         self.delivered = 0  # frames handed to the app
+        self.overwritten = 0  # frames replaced by a newer one before the app asked
         self.connects = 0  # successful (re)connections
         self.frame_time = None  # clock time at which the frame last returned by capture() arrived
 
@@ -93,7 +94,7 @@ class StreamCamera:
             intervals, ages = list(self._intervals), list(self._ages)
             out = {"connected": self._connected, "error": self._error, "connects": self.connects,
                    "received": self.received, "delivered": self.delivered,
-                   "skipped": self.received - self.delivered}
+                   "skipped": self.overwritten}
         if intervals:
             out["source_fps"] = len(intervals) / sum(intervals) if sum(intervals) > 0 else float("inf")
             out["interval_p50_s"] = float(np.percentile(intervals, 50))
@@ -120,6 +121,7 @@ class StreamCamera:
     def _run(self):
         first = min(0.5, self.max_backoff_s)
         backoff = first
+        stable_s = 5.0  # a connection counts as recovered after this long without a failure
         while not self._stop.is_set():
             try:
                 cap = self._open(self.url)
@@ -134,6 +136,7 @@ class StreamCamera:
                 self._stop.wait(backoff)
                 backoff = min(backoff * 2, self.max_backoff_s)
                 continue
+            connected_at = self._clock()
             with self._cond:
                 self._connected, self._error = True, None
                 self.connects += 1
@@ -145,11 +148,14 @@ class StreamCamera:
                     if not ok or frame is None:
                         self._set_error("stream ended or read timed out")
                         break
-                    backoff = first  # frames flow again
+                    if now - connected_at >= stable_s:  # a flapping stream keeps backing off
+                        backoff = first
                     with self._cond:
                         if self._last_arrival is not None:
                             self._intervals.append(now - self._last_arrival)
                         self._last_arrival = now
+                        if self._seq != self._delivered_seq:
+                            self.overwritten += 1
                         self._frame, self._frame_t = frame, now
                         self._seq += 1
                         self.received += 1

@@ -20,7 +20,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class StreamVerdict:
     ok: bool
-    fps: float  # frames processed per second in the window
+    fps: float  # frame intervals per second in the window
     max_gap_s: float  # longest time between two processed frames, including the one before the window
     frames: int
     reason: str = ""
@@ -47,7 +47,7 @@ class StreamHealth:
         if inside:
             self._before = inside[-1]
         duration = t_end_s - t_start_s
-        fps = len(inside) / duration if duration > 0 else 0.0
+        fps = (len(inside) - 1) / duration if duration > 0 and inside else 0.0  # intervals per second
         problems = []
         if fps < self.min_fps:
             problems.append(f"{fps:.1f} FPS < {self.min_fps:g}")

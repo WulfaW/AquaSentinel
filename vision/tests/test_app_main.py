@@ -407,11 +407,23 @@ def test_frames_are_measured_at_their_arrival_time(tmp_path, monkeypatch):
 
     def stamped(self):
         out = real_capture(self)
-        self.frame_time = FakeCamera.clock.t - 0.25  # arrived a quarter second before the app took it
+        self.lag = 0.05 if getattr(self, "lag", 0.02) == 0.02 else 0.02  # arrived 20 or 50 ms before the app took it
+        self.frame_time = FakeCamera.clock.t - self.lag
+        stamps.append(self.frame_time - 1000.0)
         return out
 
+    stamps = []
     monkeypatch.setattr(FakeCamera, "capture", stamped)
     run_main(tmp_path, monkeypatch, FakeMcu(), FakeSupabase(), FakeTelegram())
     assert len(seen) > 100
-    steps = np.diff(seen)
-    assert np.allclose(steps, 1 / FPS) and abs(seen[0] - (1 / FPS - 0.25)) < 1e-6
+    assert np.allclose(seen, stamps[:len(seen)])  # exactly the supplied stamps, varying lag and all
+
+
+def test_bad_stream_limits_stop_the_app(tmp_path, monkeypatch):
+    import pytest
+
+    mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
+    with pytest.raises(SystemExit, match="stream_min_fps"):
+        run_main(tmp_path, monkeypatch, mcu, supabase, telegram, extra={"stream_min_fps": 0})
+    supabase.close()
+    telegram.close()

@@ -169,6 +169,8 @@ class Monitor:
             mm_per_px=config["mm_per_px"], window_s=config["window_s"], threshold=config["threshold"],
             min_area_px=config["min_area_px"], max_area_px=config["max_area_px"],
             polarity=config["polarity"], roi=config["roi"], active_threshold=config["active_threshold"]))
+        if not (config["stream_min_fps"] > 0 and config["stream_max_gap_s"] > 0 and config["stream_bad_timeout_s"] > 0):
+            raise SystemExit("config.json: stream_min_fps, stream_max_gap_s and stream_bad_timeout_s must be > 0")
         if not 0 < config["h_warning"] < config["h_alarm"]:
             raise SystemExit(f"config.json: need 0 < h_warning < h_alarm, got {config['h_warning']} and {config['h_alarm']}")
         self.detector = AnomalyDetector(AnomalyConfig(
@@ -451,10 +453,14 @@ class Monitor:
     def step(self):
         t = time.monotonic() - self.t0
         frame = grab(self.camera)
+        # A stream camera stamps each frame when it arrived; measure with that, not with "now", and
+        # don't let a frame that waited in the reader make the camera look alive for longer.
+        arrived = getattr(self.camera, "frame_time", None)
+        t_frame = arrived - self.t0 if isinstance(arrived, (int, float)) and not isinstance(arrived, bool) else t
         if frame is not None:
-            self.last_arrival_t = t
+            self.last_arrival_t = t_frame
             if self.is_new_picture(frame):
-                self.last_frame_t = t
+                self.last_frame_t = t_frame
         self.check_monitoring(t)
         self.heartbeat(t)
         if frame is None:
@@ -462,9 +468,6 @@ class Monitor:
             return
         self.frames += 1
         self.last_frame = frame
-        # A stream camera stamps each frame when it arrived; measure with that, not with "now".
-        arrived = getattr(self.camera, "frame_time", None)
-        t_frame = arrived - self.t0 if isinstance(arrived, (int, float)) and not isinstance(arrived, bool) else t
         self.stream_health.add(t_frame)
         metrics = self.pipeline.process(t_frame, frame)
         if metrics:
