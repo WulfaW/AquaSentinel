@@ -323,37 +323,69 @@ def build(L: Layout | None = None):
         "placeholder", explode=(0, -150, 80))
     ports["probe_top"] = t + np.array([sx, L.sample[1] + 25, 85])
 
-    # Tubing: sample -> valve -> pump -> cell -> waste (3 x 5 mm silicone)
+    # Tubing: sample -> valve -> pump -> cell -> waste (3 x 5 mm silicone). Routed above the
+    # containers (z >= 100 in front of the cabinet) and into the cabinet through two slots.
     up = np.array([0, 0, 1.0])
-    s_top = ports["sample"]
-    path = [s_top - up * 40, s_top + up * 15, ports["valve_in"] + np.array([-25, 0, 20]), ports["valve_in"]]
-    tubes = tube(path, 5)
-    tubes += tube([ports["valve_out"], ports["valve_out"] + np.array([20, 0, 0]),
-                   ports["pump_in"] + np.array([15, -20, 0]), ports["pump_in"]], 5)
-    tubes += tube([ports["pump_out"], ports["pump_out"] + np.array([15, 10, 0]),
-                   np.array([ports["pump_out"][0] - 40, ports["cell_in"][1] + 75, ports["cell_in"][2] + 40]),
-                   ports["cell_in"] + np.array([-40, 40, 20]), ports["cell_in"] + np.array([-15, 0, 0]),
-                   ports["cell_in"]], 5)
-    w_top = ports["waste"]
-    tubes += tube([ports["cell_out"], ports["cell_out"] + np.array([15, 0, 0]),
-                   ports["cell_out"] + np.array([40, -35, 15]), w_top + up * 20, w_top - up * 10], 5)
+    P_ = {p.key: p for p in parts}
+    clo, chi = _bounds(P_["cabinet"].solid)
+    s_top, w_top = ports["sample"], ports["waste"]
+    y_front = clo[1] - 12  # runs in front of the cabinet, above the containers
+    z_high = 105.0
+    side_slot = np.array([chi[0], ports["cell_in"][1] - 2, 60.0])  # cabinet right wall: tube in
+    front_slot = np.array([ports["cell_out"][0] + 30, clo[1], 60.0])  # cabinet front wall: tube out
+    ports["cabinet_slot_in"], ports["cabinet_slot_out"] = side_slot, front_slot
+    vin, vout, pin, pout = ports["valve_in"], ports["valve_out"], ports["pump_in"], ports["pump_out"]
+    routes = [
+        [s_top - up * 40, s_top + up * 15, np.array([s_top[0], y_front, z_high]),
+         np.array([vin[0] - 25, y_front, z_high]), vin + np.array([-25, 0, 20]), vin],
+        [vout, vout + np.array([20, 0, 0]), pin + np.array([15, -20, 0]), pin],
+        [pout, pout + np.array([15, 0, 0]), pout + np.array([15, -20, 25]),
+         np.array([side_slot[0] + 25, side_slot[1], side_slot[2]]), side_slot,
+         np.array([ports["cell_in"][0] - 25, side_slot[1], side_slot[2]]),
+         ports["cell_in"] + np.array([-20, 0, 12]), ports["cell_in"]],
+        [ports["cell_out"], ports["cell_out"] + np.array([12, 0, 0]), ports["cell_out"] + np.array([25, 0, 25]),
+         np.array([front_slot[0], clo[1] + 25, front_slot[2]]), front_slot,
+         np.array([front_slot[0], y_front, z_high]), w_top + up * 20, w_top - up * 10],
+    ]
+    tubes = Manifold()
+    for r in routes:
+        tubes += tube(r, 5)
     add("tubing", "Silikon hortum 3×5 mm", tubes, C["tube"], "buy", "bought", explode=(0, 0, 0))
+    ports["tube_routes"] = routes
+    # Slots in the (placeholder) cabinet where the tubes pass
+    cab = P_["cabinet"]
+    cab.solid = cab.solid - box(side_slot[0] - 5, side_slot[1] - 8, side_slot[2] - 8, side_slot[0] + 5,
+                                side_slot[1] + 8, side_slot[2] + 8) \
+        - box(front_slot[0] - 8, front_slot[1] - 5, front_slot[2] - 8, front_slot[0] + 8, front_slot[1] + 5,
+              front_slot[2] + 8)
 
-    # Cables: box left-wall notches -> drip loop on the plate between tray and box -> over the tray rim
+    # Cables: box left-wall notches -> drip loop on the plate between tray and box -> over the tray
+    # rim -> above the containers to the pump motor end, the valve top and the probe
     wall_x = o[0] - ep.wall
     rim_x = L.tray_x0 + tw
     cables = Manifold()
-    targets = [ports["pump_in"] + np.array([-60, 10, 0]), ports["valve_out"] + np.array([-15, 15, 15]),
-               ports["probe_top"]]
-    for (ny, _), target in zip(ep.notches, targets):
+    zx, zy, zw, zd = L.pump_zone
+    vx, vy, vw, vd = L.valve_zone
+    targets = [t + np.array([zx + 20 - 3, zy + zd / 2, L.pump_riser + 18]),
+               t + np.array([vx + 30, vy + vd / 2, 46]), ports["probe_top"]]
+    routes_c = []
+    for i, ((ny, _), target) in enumerate(zip(ep.notches, targets)):
         start = np.array([wall_x, o[1] + ny, o[2] + ep.notch_bottom + 2.5])
         low = np.array([(wall_x + rim_x) / 2, o[1] + ny - 10, 3.0])
-        over = np.array([rim_x - 5, o[1] + ny - 20, L.tray_h + 12])
-        cables += tube([start - np.array([-8, 0, 0]), start, start + np.array([-6, 0, -6]), low, over,
-                        over + np.array([-30, 0, 0]), target + np.array([0, 0, 25]), target], 4, 10)
+        over_out = np.array([rim_x + 4, o[1] + ny - 15, z_high])
+        over_in = np.array([rim_x - 10, o[1] + ny - 15, z_high])
+        if i == 2:  # probe: along the front, above the containers
+            mid = [np.array([rim_x - 10, y_front - 20, z_high + 5]), np.array([target[0], y_front - 20, z_high + 5])]
+        else:
+            mid = [np.array([target[0] - (15 if i == 0 else 0), over_in[1], z_high])]
+        r = [start + np.array([8, 0, 0]), start, start + np.array([-6, 0, -6]), low, over_out, over_in, *mid,
+             target + np.array([-(15 if i == 0 else 0), 0, 25 if i else 0]), target]
+        routes_c.append(r)
+        cables += tube(r, 4, 10)
     jack = np.array([o[0] + ep.jack_x, o[1] + ep.inner_y + ep.wall, o[2] + ep.jack_z])
     cables += tube([jack, jack + np.array([0, 12, 0]), np.array([jack[0], jack[1] + 20, 3]),
-                    np.array([jack[0], L.plate_y + 30, 3])], 5, 10)
+                    np.array([jack[0], L.plate_y - 2, 3])], 5, 10)
+    ports["cable_routes"] = routes_c
     add("cables", "Kablolar (pompa, valf, prob, 12 V)", cables, C["cable"], "buy", "bought")
 
     # Konu 1 interface data, when present, replaces nothing automatically: it is reported and
@@ -370,6 +402,11 @@ def _bounds(m: Manifold):
 
 def _overlap(a: Manifold, b: Manifold) -> float:
     return (a ^ b).volume()
+
+
+# Pairs that touch or nest by design (glued, clamped, standing on standoffs): skipped by the overlap check
+ALLOWED_CONTACT = (("slides", "flow_cell"), ("slides", "clamp"), ("electronics", "enclosure_base"),
+                   ("slides", "holder_base"))
 
 
 def check(L, ep, parts, ports):
@@ -404,8 +441,7 @@ def check(L, ep, parts, ports):
     solids = [p for p in parts if p.key not in ("cables", "tubing", "water", "cabinet")]
     for i, a in enumerate(solids):
         for b in solids[i + 1:]:
-            if {a.key, b.key} in ({"slides", "flow_cell"}, {"slides", "clamp"}, {"electronics", "enclosure_base"},
-                                  {"slides", "holder_base"}):
+            if (a.key, b.key) in ALLOWED_CONTACT or (b.key, a.key) in ALLOWED_CONTACT:
                 continue  # these touch by design (glued / clamped / standing on standoffs)
             v = _overlap(a.solid, b.solid)
             rule(f"{a.key} / {b.key} no overlap", v < 1.0, f"{v:.1f} mm3")
@@ -435,6 +471,15 @@ def check(L, ep, parts, ports):
     o = L.box_origin(ep)
     rule("cable notches on the wall facing the tray", o[0] - ep.wall > tray_hi[0])
     rule("12 V jack at the back", o[1] + ep.inner_y + ep.wall < L.plate_y)
+    # Tubes and cables don't run through anything solid (they may end at their ports)
+    obstacles = [p for p in parts if p.key in ("sample", "waste", "pump", "pump_holder", "valve", "tray", "holder_base",
+                                                 "holder_carriage", "camera", "cabinet", "led_pad", "enclosure_lid")]
+    for key, routes in (("tubing", ports["tube_routes"]), ("cables", ports["cable_routes"])):
+        for i, r in enumerate(routes):
+            inner = tube(r[1:-1], 3.0, 8) if len(r) > 3 else Manifold()  # thinner core, ends excluded
+            for ob in obstacles:
+                v = _overlap(inner, ob.solid)
+                rule(f"{key} route {i} clear of {ob.key}", v < 1.0, f"{v:.1f} mm3")
     # Everything on the plate
     for p in parts:
         if p.key in ("cables",):
@@ -507,7 +552,9 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "stl").mkdir(exist_ok=True)
     enclosure.to_trimesh(build_tray_corner(L)).export(args.out / "stl" / "tray_corner.stl")
-    (args.out / "parts.json").write_text(json.dumps(part_table(parts), ensure_ascii=False, indent=1) + "\n",
+    manifest = {"units": "mm", "up": "+z", "origin": "front-left corner of the base plate top face",
+                "parts": part_table(parts), "allowed_contact": [list(p) for p in ALLOWED_CONTACT]}
+    (args.out / "parts.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=1) + "\n",
                                          encoding="utf-8")
     if not args.no_glb:
         export_glb(parts, args.out / "aquasentinel_assembly.glb")

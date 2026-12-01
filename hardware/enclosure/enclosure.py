@@ -65,7 +65,7 @@ class Params:
     floor: float = 2.4
     inner_x: float = 200.0
     inner_y: float = 112.0
-    inner_h: float = 40.0  # floor to the underside of the lid
+    inner_h: float = 42.0  # floor to the underside of the lid
 
     # UNO Q placement (board origin, in inner coordinates)
     board_x: float = 1.0  # close to the left wall so the USB-C reaches the cut-out
@@ -94,8 +94,10 @@ class Params:
 
     # Main switch (KCD4 rocker) in the front wall. MEASURE: cut-out from the switch's own body.
     switch_x: float = 165.0
-    switch_z: float = 18.0
-    switch_cut: tuple = (30.0, 22.0)  # w x h; common KCD4 panel cut-out, not on the product page
+    switch_z: float = 17.8
+    # w x h. Common KCD4 cut-out is 30 x 22 (not on the product page); mounted with the rocker vertical so the
+    # top edge of the hole is a 22 mm bridge, not 30 mm (audit: sag risk)
+    switch_cut: tuple = (22.0, 30.0)
     switch_depth: float = 28.0  # body behind the panel (keep-out)
 
     # 12 V barrel jack (cable-type female jack with screw terminals) in a cradle at the back wall.
@@ -143,6 +145,8 @@ class Params:
     buzzer_xy: tuple = (108.0, 26.0)  # buzzer position on the signal perfboard
     buzzer_hole_d: float = 2.0
     label_depth: float = 0.6
+    label_h: float = 5.0  # debossed lid labels: >= 5 mm bold so the walls between strokes print (audit)
+    label_spacing: float = 1.0
 
     # Brand plate on the front wall
     plate_size: tuple = (128.0, 24.0, 3.0)
@@ -152,7 +156,7 @@ class Params:
     plate_hole_dx: float = 58.0  # holes at +-dx from the centre
     measure: tuple = field(default=(
         "D4184 module outline (bay 42 x 21 mm max)",
-        "KCD4 panel cut-out (30 x 22 mm assumed) and body depth (28 mm)",
+        "KCD4 panel cut-out (30 x 22 mm assumed, fitted vertically) and body depth (28 mm)",
         "barrel jack body diameter (11 mm) and length with terminals (34 mm)",
         "16 mm reset button: depth below the panel incl. nut (25 mm)",
         "cable diameters: pump, valve, DS18B20 (<= 6 mm)",
@@ -235,9 +239,11 @@ class Params:
                 bx0, by0, bx1, by1 = rects[b]
                 if ax0 < bx1 and bx0 < ax1 and ay0 < by1 and by0 < ay1:
                     problems.append(f"{a} overlaps {b}")
-            for px, py in self.pillars:
-                cx, cy = min(max(px, ax0), ax1), min(max(py, ay0), ay1)
-                if np.hypot(px - cx, py - cy) < self.pillar_r + 0.5:
+            for px, py in self.pillars:  # square blocks from the corner to pillar centre + pillar_r
+                r = self.pillar_r + 0.5
+                qx0, qx1 = (0, px + r) if px < self.inner_x / 2 else (px - r, self.inner_x)
+                qy0, qy1 = (0, py + r) if py < self.inner_y / 2 else (py - r, self.inner_y)
+                if ax0 < qx1 and qx0 < ax1 and ay0 < qy1 and qy0 < ay1:
                     problems.append(f"{a} hits a lid pillar at ({px:g}, {py:g})")
         # The reset button hangs from the lid: it must clear every part that is taller than
         # (inner_h - reset_button_depth) above the floor. Only the modules (~12 mm) are low enough.
@@ -293,15 +299,27 @@ def cyl_y(x, z, y0, length, d):
     return Manifold.cylinder(length, d / 2, d / 2, circular_segments=SEGMENTS).rotate([-90, 0, 0]).translate([x, y0, z])
 
 
-def text_solid(text, height, depth, weight="bold"):
-    """Extruded text, cap height ~ height, centred on the origin, extruded along +z from z = 0."""
+def text_solid(text, height, depth, weight="bold", spacing=0.0):
+    """Extruded text, cap height ~ height, centred on the origin, extruded along +z from z = 0.
+
+    spacing adds extra mm between letters (keeps the plastic between debossed letters printable).
+    """
     from matplotlib.font_manager import FontProperties
     from matplotlib.textpath import TextPath
 
-    tp = TextPath((0, 0), text, size=height / 0.73, prop=FontProperties(family="DejaVu Sans", weight=weight))
-    polys = [np.asarray(p, dtype=float) for p in tp.to_polygons(closed_only=True) if len(p) >= 3]
-    cs = CrossSection(polys, FillRule.EvenOdd)
-    solid = Manifold.extrude(cs, depth)
+    prop = FontProperties(family="DejaVu Sans", weight=weight)
+    size = height / 0.73
+    solid, x = Manifold(), 0.0
+    for ch in text:
+        if ch.isspace():
+            x += 0.32 * size + spacing
+            continue
+        tp = TextPath((x, 0), ch, size=size, prop=prop)
+        polys = [np.asarray(p, dtype=float) for p in tp.to_polygons(closed_only=True) if len(p) >= 3]
+        if polys:
+            solid += Manifold.extrude(CrossSection(polys, FillRule.EvenOdd), depth)
+        x += TextPath((0, 0), ch + "|", size=size, prop=prop).get_extents().width \
+            - TextPath((0, 0), "|", size=size, prop=prop).get_extents().width + spacing
     x0, y0, _, x1, y1, _ = solid.bounding_box()
     return solid.translate([-(x0 + x1) / 2, -(y0 + y1) / 2, 0])
 
@@ -344,8 +362,10 @@ def build_base(p: Params) -> Manifold:
     for bx, by in BOARD_HOLES:
         x, y = p.board_point(bx, by)
         shell += cyl(x, y, -EPS, p.standoff_h + EPS, p.standoff_d)
-    for x, y in p.pillars:  # the pillars overlap the walls, so the corners print solid
-        shell += cyl(x, y, -EPS, p.wall_top + EPS, 2 * p.pillar_r)
+    for x, y in p.pillars:  # square corner blocks: no thin sliver where a round pillar meets the wall (audit)
+        x0, x1 = (-EPS, x + p.pillar_r) if x < p.inner_x / 2 else (x - p.pillar_r, p.inner_x + EPS)
+        y0, y1 = (-EPS, y + p.pillar_r) if y < p.inner_y / 2 else (y - p.pillar_r, p.inner_y + EPS)
+        shell += box(x0, y0, -EPS, x1, y1, p.wall_top)
     for r in (*p.mosfet_bays, p.signal_board, p.power_board):
         shell += rails(r, p)
     # Barrel-jack cradle: two saddles with a zip-tie slot between them
@@ -434,9 +454,8 @@ def build_lid(p: Params) -> Manifold:
             cuts.append(cyl(bx + dx, by + dy, p.wall_top - EPS, p.lid_t + 2 * EPS, p.buzzer_hole_d))
     # Debossed labels on the top face
     d = p.label_depth
-    for text, (tx, ty), h in (("RESET", (rx, ry - 13.5), 4.0), ("POWER", (px + 10.0, py + 7.0), 3.0),
-                              ("ALARM", (bx, by - 10.5), 3.0)):
-        cuts.append(text_solid(text, h, d + EPS).translate([tx, ty, top - d]))
+    for text, (tx, ty) in (("RESET", (rx, ry - 15.0)), ("POWER", (px + 24.0, py + 8.0)), ("ALARM", (bx, by - 12.5))):
+        cuts.append(text_solid(text, p.label_h, d + EPS, spacing=p.label_spacing).translate([tx, ty, top - d]))
     for cut in cuts:
         lid -= cut
     return lid
@@ -449,9 +468,9 @@ def build_brand_plate(p: Params) -> Manifold:
     rim = Manifold.cube([pw, ph, p.plate_text_h]).translate([-pw / 2, -ph / 2, pt])
     rim -= Manifold.cube([pw - 3, ph - 3, p.plate_text_h + 2 * EPS]).translate([-(pw - 3) / 2, -(ph - 3) / 2, pt - EPS])
     plate += rim
-    plate += text_solid("AquaSentinel", 8.0, p.plate_text_h + EPS).translate([0, 2.2, pt - EPS])
-    plate += text_solid("Daphnia biyolojik erken uyarı", 3.2, p.plate_text_h + EPS, weight="normal") \
-        .translate([0, -6.6, pt - EPS])
+    plate += text_solid("AquaSentinel", 8.0, p.plate_text_h + EPS).translate([0, 3.5, pt - EPS])
+    # >= 4.5 mm bold: thinner strokes don't print with a 0.4 mm nozzle (audit)
+    plate += text_solid("DAPHNIA ERKEN UYARI", 4.5, p.plate_text_h + EPS, spacing=0.4).translate([0, -6.5, pt - EPS])
     for sx in (-1, 1):
         x = sx * p.plate_hole_dx
         plate -= cyl(x, 0, -EPS, pt + p.plate_text_h + 2 * EPS, p.lid_hole_d)
