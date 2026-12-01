@@ -207,7 +207,7 @@ def build_tables(measured: dict) -> tuple[str, str]:
         w(f"- **Durum:** {reg.STATUS[p.status]}" + (f". Bekleyen: {p.waits_for}" if p.waits_for else "") + "\n")
         first = audit.get(next(iter(p.files.values())))
         if first:
-            w(f"- **Konu 3 denetimi** ([REPORT.md]({rel('hardware/audit/REPORT.md')})): önerilen malzeme {first[0]}; "
+            w(f"- **Konu 3 denetimi** ([REPORT.md]({rel('hardware/audit/REPORT.md')})): Konu 3'ün önerdiği malzeme {first[0]} (karar: PLA, §4); "
               + ("bloklayıcı: " + "; ".join(first[1]) if first[1] else "bloklayıcı yok")
               + ("; uyarılar: " + "; ".join(first[2]) if first[2] else "") + "\n")
         w("- **Fiziksel kabul kriterleri** (hiçbiri henüz denenmedi):\n")
@@ -228,41 +228,38 @@ def build_tables(measured: dict) -> tuple[str, str]:
         who = ", ".join(f"{p.pid}" + (f" ×{c * p.qty}" if c * p.qty > 1 else "") for p, c in users)
         w(f"| {h.hid} | {h.name} | {h.spec} | {n if n else '-'} | {who or '-'} | {h.source} | {h.note} |\n")
     w("\n## 4. Filament ve maliyet\n\n")
-    w(f"Referans fiyat: BOM #16 PETG, {fmt(reg.TL_PER_KG, 2)} TL/kg (27 Kas 2026). PLA ekipte zaten var; "
-      "fiyatı depoda olmadığı için aynı TL/kg ile gösterildi (gerçek ek harcama yok). Tahmine "
-      f"%{round((OVERHEAD - 1) * 100)} etek/brim payı dahil; son satır ayrıca %{round((REPRINT - 1) * 100)} "
-      "yeniden baskı payı ekler.\n\n")
-    w("| Grup | Parçalar | PLA (g) | PETG (g) | Metre | TL |\n|---|---|---|---|---|---|\n")
+    w(f"Karar (1 Ara 2026): bütün parçalar **PLA** ile basılır, elde PETG yok. Fiyat referansı BOM #16 (PETG), "
+      f"{fmt(reg.TL_PER_KG, 2)} TL/kg: PLA'nın fiyatı depoda olmadığı için aynı TL/kg ile gösterildi (gerçek ek harcama yok). "
+      f"Tahmine %{round((OVERHEAD - 1) * 100)} etek/brim payı dahil, dolgu ve duvar sayısı parça başına kayıtlıdır; "
+      f"son satır ayrıca %{round((REPRINT - 1) * 100)} yeniden baskı payı ekler.\n\n")
+    w("| Grup | Parçalar | PLA (g) | Metre | TL |\n|---|---|---|---|---|\n")
     groups = {}
     for p in parts:
         if p.status == "ESKI" or (p.qty == 0):
             continue
         groups.setdefault(p.group, []).append(p)
-    tot = {"PLA": 0.0, "PETG": 0.0, "m": 0.0, "tl": 0.0}
+    tot = {"PLA": 0.0, "m": 0.0, "tl": 0.0}
     for g, ps in groups.items():
-        row = {"PLA": 0.0, "PETG": 0.0, "m": 0.0, "tl": 0.0}
+        row = {"PLA": 0.0, "m": 0.0, "tl": 0.0}
         for p in ps:
             d = measured[p.pid]
-            row[p.material.split()[0]] += d["grams"] * p.qty
+            row["PLA"] += d["grams"] * p.qty
             row["m"] += d["metres"] * p.qty
             row["tl"] += d["tl"] * p.qty
         for k in tot:
             tot[k] += row[k]
-        w(f"| {g} | {', '.join(p.pid for p in ps)} | {fmt(row['PLA'], 0)} | {fmt(row['PETG'], 0)} | "
-          f"{fmt(row['m'], 1)} | {fmt(row['tl'], 0)} |\n")
-    w(f"| **Toplam** | | **{fmt(tot['PLA'], 0)}** | **{fmt(tot['PETG'], 0)}** | **{fmt(tot['m'], 1)}** | "
-      f"**{fmt(tot['tl'], 0)}** |\n")
+        w(f"| {g} | {', '.join(p.pid for p in ps)} | {fmt(row['PLA'], 0)} | {fmt(row['m'], 1)} | {fmt(row['tl'], 0)} |\n")
+    w(f"| **Toplam** | | **{fmt(tot['PLA'], 0)}** | **{fmt(tot['m'], 1)}** | **{fmt(tot['tl'], 0)}** |\n")
     w(f"| Yeniden baskı payıyla (×{fmt(REPRINT, 2)}) | | {fmt(tot['PLA'] * REPRINT, 0)} | "
-      f"{fmt(tot['PETG'] * REPRINT, 0)} | {fmt(tot['m'] * REPRINT, 1)} | {fmt(tot['tl'] * REPRINT, 0)} |\n")
+      f"{fmt(tot['m'] * REPRINT, 1)} | {fmt(tot['tl'] * REPRINT, 0)} |\n")
     alt = [p for p in parts if p.qty == 0 and p.status != "ESKI"]
     if alt:
         g = sum(measured[p.pid]["grams"] for p in alt)
         w(f"\nAlternatifler ({', '.join(p.pid for p in alt)}) basılırsa: +{fmt(g, 0)} g.\n")
-    w(f"\nSonuç: bir tam cihaz yeniden baskı payıyla ≈ {fmt((tot['PLA'] + tot['PETG']) * REPRINT, 0)} g, tek 1 kg "
-      "makaranın altında. Konu 3 ıslak bölge ve kutu için PETG öneriyor, ama ekipte PETG yok (mekanik-denetim, 1 Ara): "
-      "bütün parçalar ilk turda PLA ile basılabilir, **filament satın almak gerekmiyor**. Önce ekipteki PLA "
-      "makarasında bu kadar filament kaldığını tartarak kontrol edin. PLA kutuda iç sıcaklık ölçülür (P11), PLA "
-      "hücre 48 sa testlerinden geçmeli; PETG'ye geçiş ancak bir sorun görülürse ve onayla.\n")
+    w(f"\nSonuç: bir tam cihaz yeniden baskı payıyla ≈ {fmt(tot['PLA'] * REPRINT, 0)} g PLA, tek 1 kg makaranın altında: "
+      "**filament satın almak gerekmiyor**. Önce ekipteki makarada bu kadar filament kaldığını tartarak kontrol edin. "
+      "PETG yalnızca PLA hücre numunesi 48 sa testinde sızdırırsa veya PLA kutu içi ısınma testinde 45 °C'yi geçerse "
+      "düşünülür (Konu 3 ıslak bölge ve kutu için PETG öneriyor); o zaman da önce onay alın.\n")
 
     # csv
     c = io.StringIO()
@@ -271,10 +268,12 @@ def build_tables(measured: dict) -> tuple[str, str]:
                  "dolgu_yuzde", "destek", "x_mm", "y_mm", "z_mm", "hacim_cm3", "gram", "metre", "tl",
                  "kapali_tek_parca", "durum", "bekleyen"])
     for p in parts:
-        d = measured[p.pid]
+        d0 = measured[p.pid]
         for k, v in p.files.items():
+            tm = load(ROOT / v)[0]  # each variant (75x25 / 76x26) has its own envelope and weight
+            d = {**d0, **filament(tm, p)}
             cw.writerow([p.pid, f"{p.name} ({k})", v, d["sha"][k], p.rev, p.qty, p.material, p.orientation,
-                         p.layer, p.walls, p.infill, p.support, *[round(float(s), 2) for s in d["size"]],
+                         p.layer, p.walls, p.infill, p.support, *[round(float(s), 2) for s in np.ptp(tm.bounds, axis=0)],
                          round(d["vol_cm3"], 2), round(d["grams"], 1), round(d["metres"], 2), round(d["tl"], 1),
                          d["watertight"] and d["bodies"] == 1, p.status, p.waits_for])
     return out.getvalue(), c.getvalue()
@@ -669,14 +668,16 @@ def build_steps(out: Path):
 # -------------------------------------------------------------------------------------------- main
 def unregistered():
     known = {v for p in reg.PARTS for v in p.files.values()}
-    return sorted(str(f.relative_to(ROOT)) for f in (ROOT / "hardware").rglob("*.stl")
-                  if str(f.relative_to(ROOT)) not in known)
+    return sorted(f.relative_to(ROOT).as_posix() for f in (ROOT / "hardware").rglob("*.stl")
+                  if f.relative_to(ROOT).as_posix() not in known
+                  and "FINAL_PRINT_PACKAGE" not in f.parts)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="fail if a file is missing, open, or the tables are stale")
     ap.add_argument("--tables", action="store_true", help="only write the tables")
+    ap.add_argument("--final", action="store_true", help="also write FINAL_PRINT_PACKAGE/ and its zip (after a full build)")
     args = ap.parse_args()
 
     problems = []
@@ -701,9 +702,11 @@ def main():
                  if not (HERE / n).exists() or (HERE / n).read_text(encoding="utf-8") != txt]
         if stale:
             problems.append("stale, run build_package.py --tables: " + ", ".join(stale))
+        import final_package
+        problems += final_package.check(reg)
         if problems:
             sys.exit("\n".join(problems))
-        print(f"production package OK: {len(reg.PARTS)} parts, tables up to date")
+        print(f"production package OK: {len(reg.PARTS)} parts, tables and final package up to date")
         return
     if problems:
         sys.exit("\n".join(problems))
@@ -712,6 +715,9 @@ def main():
     (HERE / "parts.csv").write_text(cs, encoding="utf-8")
     print("baski-tablosu.md, parts.csv")
     if args.tables:
+        if args.final:
+            import final_package
+            print(f"FINAL_PRINT_PACKAGE: {final_package.build(reg, measured)} STL")
         return
 
     import matplotlib
@@ -728,6 +734,9 @@ def main():
     build_views(HERE / "gorunumler")
     build_steps(HERE / "gorunumler")
     print("gorunumler/*.png")
+    if args.final:
+        import final_package
+        print(f"FINAL_PRINT_PACKAGE: {final_package.build(reg, measured)} STL")
 
 
 if __name__ == "__main__":

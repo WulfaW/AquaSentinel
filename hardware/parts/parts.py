@@ -869,7 +869,7 @@ def build_all(p: Params):
                    status="numune-basilabilir", needs=["M07"], seat="taban levhasına / yükseltiye 2 × M3 (veya çift taraflı bant)",
                    holes=[dict(x=x, y=y, d=p.m3_clear, screw="M3") for x, y in h1],
                    hardware="2 × M3 × 8 + somun (ya da çift taraflı köpük bant)",
-                   print_notes="Hortum ekseni dik basılır (halka katman katman değil, katman içinde: kırılmaz)",
+                   print_notes="Hortum ekseni dik basılır (halka katman katman değil, katman içinde; kırılma riski düşük, denenmedi)",
                    accept="5 mm hortum parmakla takılır, kendi ağırlığıyla düşmez, hortum ezilmez (akış darbesi değişmez)"))
     c3, h3 = build_tube_clip(p, 3)
     parts.append(T("tube_clip_3", "hortum", "Hortum klipsi, üçlü tarak", c3, qty=2, print_rot=(0, -90, 0),

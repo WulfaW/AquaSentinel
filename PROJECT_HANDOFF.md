@@ -56,6 +56,8 @@ Bu dosya, bulut oturumunda (1 Aralık) yapılan her şeyin özetidir. Kalıcı k
 
 ## 5. #72'de yarım kalanlar
 
+> **Güncelleme (1 Ara, local oturum):** bu maddelerin hepsi tamamlandı, bkz. §16.
+
 Var: `hardware/production/parts.py` (parça kaydı), `build_package.py`, `render3d.py`; P01–P12 (hücre v2, kelepçeler, 4 numune, kamera tutucu, eski kutu) için baskı tablosu + CSV, teknik çizim PDF'i, montajlı/patlatılmış görünümler, 10 adımlı montaj rehberi, numune düzeltme rehberi, filament hesabı (eski kapsam: ~124 g cihaz + 133 g kutu).
 
 Eksik:
@@ -121,3 +123,18 @@ Kartta 1 Ara kodları (yüklenmedi) · fail-safe/alarm kilidi/düğme davranış
 ## 15. 30 Aralık'a kadar
 
 Takvim: `docs/yarisma/takvim.md` (sipariş 5–6 Ara, feature freeze 14 Ara, yayın öncesi kapı 29 Ara, B planı). Kritik yol: sipariş → parça → montaj → fail-safe testi → eşit ışıkta ≥ 48 sa temiz su baseline → eşik kararı → kirletici testi (öğretmen/lab onayıyla) → demo videosu → Project Hub yazısı (`docs/yarisma/iddialar.md` §4'teki cümleler düzeltilerek).
+
+## 16. Local oturum, 1 Aralık akşamı: #72 tamamlandı
+
+Dal `claude/project-thread-ygspex` main ile birleştirildi (#73–#75 zaten içindeydi: kayıt 45 parça, P01–P44 + X01). Yapılanlar:
+- **PLA kararı uygulandı:** kayıttaki bütün malzemeler PLA, filament tablosu tek sütun. Toplam ≈ **570 g PLA**, %30 yeniden baskı payıyla ≈ 740 g (1 kg makaranın altında, satın alma yok). PETG yalnız PLA hücre sızdırırsa / kutu 45 °C'yi geçerse, onayla.
+- **`hardware/production/FINAL_PRINT_PACKAGE/` + zip** (`build_package.py --final`; `--check` STL'lerin kaynağıyla aynı olduğunu CI'da doğrular): 01 şimdi bas (4 numune), 02 numuneler geçince, 03 ölçüm sonrası (ölçüm bekleyen parçalar ayrı), 04 montaj rehberi, 05 teknik çizimler, 06 tam cihaz GLB, 07 tek ölçüm formu (MD + CSV).
+- **Windows hataları:** `build_package.py` kayıtsız STL listesi `\` yüzünden hepsini kayıtsız sanıyordu (düzeltildi, `as_posix`); `mech_audit.py` Windows'ta cp1254 ile çöküyordu (stdout utf-8).
+- **Codex bağımsız denetimi (gpt-6.2-sol, salt okunur), depodan doğrulanan bulgular:**
+  - **M3 × 20 kutu vidası kısa:** kulak 4 + ayak 12 + levha 5 = 21 mm (pul + somun ile ≈ 24). **M3 × 25** oldu (H13, BOM #21, rehberler).
+  - **Tepsi köşe tutucusu M3 × 10:** 3 mm flanş + 5 mm levha ile somunda yalnız ~2 mm diş. **M3 × 12** oldu (12 adet); BOM #21 vida dökümü: 8 × M3×8, 10 × M3×10, 12 × M3×12, 4 × M3×6–8 (UNO Q), 4 × M3×25 = 38 (toplam değişmedi), 30 somun, 4 pul.
+  - P01 kabul ölçütü henüz basılmamış P06'yı gerektiriyordu (düzeltildi); 76×26 varyantlarının CSV ölçüleri ilk dosyadan kopyalanıyordu (varyant başına hesaplanıyor); ölçüm formunda tepsi, taban levhası kalınlığı, basılmış P05 ölçüsü ve kutu ölçüleri eksikti (eklendi); P19/P20 vida boyu, P23 bant ve P36 bant tutarsızlıkları; "camı ezemez", "sıçramaya dayanıklıdır", "kırılmaz" gibi denenmemiş iddialar yumuşatıldı.
+  - **Kabul edilmedi/not:** paketin PETG'ye dönüş cümlesi kasıtlı (yalnız şartlı yedek).
+- [YAZILIM] pytest 123/123, pyflakes temiz, `mech_audit --strict` 0 bloklayıcı, `build_package.py --check` yeşil. **[FİZİKSEL] hiçbir şey yok.**
+- **Satın alma notu:** BOM'da vida satırı güncellendi (M3 × 25 × 4, M3 × 12 × 12). Sipariş henüz verilmediği için sepete eklenmeli.
+
