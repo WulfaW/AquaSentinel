@@ -1,12 +1,14 @@
 # Wiring
 
-Wiring for the pump, valve, temperature probe, buzzer and reset button with the [BOM v1](../bom.md) parts. **The connection table below is the source of truth.** The KiCad schematic in [`kicad/`](kicad/) is generated from the same nets (see [below](#kicad-schematic)); a test checks that the two agree.
+Wiring for the pump, valve, temperature probe, buzzer and reset button with the [BOM v3](../bom.md) parts. **The connection table below is the source of truth.** The KiCad schematic in [`kicad/`](kicad/) is generated from the same nets (see [below](#kicad-schematic)); a test checks that the two agree.
 
 Step-by-step build instructions for the lab team (Turkish): [docs/ekip/03-kablolama.md](../../docs/ekip/03-kablolama.md).
 
 ![Wiring schematic](kicad/aquasentinel.png)
 
 [PDF](kicad/aquasentinel.pdf) · [KiCad project](kicad/aquasentinel.kicad_pro)
+
+> **Schematic is behind the table (30 Nov).** The picture does not show yet the 3 A fuse, the main switch on the actuator branch, the two 100 nF capacitors across the pump and valve terminals, and the 10 kΩ pull-down on the buzzer transistor's base. It also draws 1N5819 where we now use 1N4007. **The connection table below is correct;** regenerate the schematic with KiCad installed (`generate.py --export`) after updating it.
 
 ## Pin map
 
@@ -32,9 +34,9 @@ Avoid **D0/D1** (UART). The MCU's GPIOs are 3.3 V logic, 20 mA per pin max.
 | 2 | Fuse output | **Main switch** → Module #1 power + **and** module #2 power + | ≥ 0.5 mm² (≈ 20 AWG). The switch is on the actuator branch only: it cuts the pump and valve by hand, while Linux keeps running and is never power-cut (shut it down with `sudo poweroff` before unplugging) |
 | 3 | DC jack − | UNO Q GND, module #1 power −, module #2 power − | ≥ 0.5 mm² |
 | 4 | Module #1 load + / load − | Valve coil (either way round) | ≥ 0.5 mm² |
-| 5 | Module #1 load + / load − | 1N4007 (or 1N5819): **stripe (cathode) to load +**, other end to load − | |
+| 5 | Module #1 load + / load − | 1N4007: **stripe (cathode) to load +**, other end to load −; plus a 100 nF ceramic capacitor across the same two terminals | |
 | 6 | Module #2 load + / load − | Pump motor (+ to load +, sets the flow direction) | ≥ 0.5 mm² |
-| 7 | Module #2 load + / load − | 1N4007 (or 1N5819): **stripe to load +** | |
+| 7 | Module #2 load + / load − | 1N4007: **stripe to load +**; plus a 100 nF ceramic capacitor across the same two terminals (pump motor noise) | |
 | 8 | UNO Q D5 | Module #1 signal input; 10 kΩ from D5 to GND | |
 | 9 | UNO Q D6 | Module #2 signal input; 10 kΩ from D6 to GND | |
 | 10 | UNO Q GND | Module #1 and #2 signal GND | |

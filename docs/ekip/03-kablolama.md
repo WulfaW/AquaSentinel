@@ -8,19 +8,23 @@ Teknik ayrıntılar ve şema: [`hardware/wiring/README.md`](../../hardware/wirin
 
 ![Bağlantı şeması](../../hardware/wiring/kicad/aquasentinel.png)
 
+> **Şemada henüz yok, ama bu rehberde var:** 3 A sigorta, ana şalter, 100 nF kondansatörler ve buzzer transistörünün taban pull-down direnci. Çelişirse **bu rehber ve [`hardware/wiring/README.md`](../../hardware/wiring/README.md) tablosu geçerlidir**, şema onlara göre sonra güncellenecek.
+
 Yazdırmak için: [PDF](../../hardware/wiring/kicad/aquasentinel.pdf)
 
 ## Gerekenler
 
 - [ ] UNO Q, 12 V 3 A adaptör, vidalı DC jak
-- [ ] 2× D4184 MOSFET modülü, 2× 1N5819 diyot
-- [ ] Solenoid vana, peristaltik pompa
+- [ ] 2× D4184 MOSFET modülü (üçüncüsü yedek), 2× 1N4007 diyot
+- [ ] 3 A cam sigorta (5×20) ve sigorta tutucu, ana şalter (KCD4)
+- [ ] Peristaltik pompa; solenoid vana **varsa** (seçilmediyse bu adımı atlayın, bkz. #50)
 - [ ] Aktif buzzer, BC337 (veya 2N2222) transistör, 1 kΩ direnç
 - [ ] 16 mm buton
 - [ ] Su geçirmez DS18B20, 4,7 kΩ direnç
-- [ ] 2× 10 kΩ direnç (pull-down)
-- [ ] Breadboard, jumper kablolar, 12 V hatları için kalın kablo (≥ 0,5 mm²)
-- [ ] Multimetre, küçük tornavida
+- [ ] 3× 10 kΩ direnç (D5 ve D6 pull-down, buzzer transistörü taban pull-down)
+- [ ] 1000 µF 25 V kondansatör, 2× 100 nF seramik kondansatör
+- [ ] Vidalı klemensler, breadboard, jumper kablolar (M-F ve M-M), 12 V hatları için kalın kablo (≥ 0,5 mm²), ısıyla daralan makaron
+- [ ] Multimetre, havya ve lehim teli, küçük tornavida
 
 ## Önce okuyun: güvenlik
 
@@ -29,7 +33,8 @@ Yazdırmak için: [PDF](../../hardware/wiring/kicad/aquasentinel.pdf)
 3. **İlk testler susuz yapılır.** Pompa ve vanadan su geçirmeden test edin; kısa süreli kuru çalışma zarar vermez.
 4. **12 V kabloları breadboard'a girmez.** 12 V yalnızca vidalı klemensler ve kalın kablo üzerinden gider. Breadboard yalnızca 3,3 V ve 5 V sinyaller içindir.
 5. **Diyot yönü önemli:** diyotun **çizgili ucu** her zaman **+12 V** tarafına gelir. Ters takılırsa MOSFET açıldığında kısa devre olur.
-6. **Her adımı fotoğraflayın.**
+6. **Ana şalter yalnızca pompa ve vana hattını keser.** Kartın gücü (VIN) şalterden önce, sigortadan sonra ayrılır; böylece şalteri kapatmak Linux'u aniden söndürmez. Kartı kapatmadan önce Doruk'a söyleyin (`sudo poweroff`), sonra adaptörü çekin.
+7. **Her adımı fotoğraflayın.**
 
 ## Pin haritası
 
@@ -67,16 +72,18 @@ Sonra App Lab'da **AquaSentinel hardware test** uygulamasını açıp **Run**'a 
 
 ## Adım 1 · 12 V güç dağıtımı
 
-1. DC jakın **+** vidasından üç kablo çıkar: kartın **VIN** pinine, 1 numaralı modülün **güç +** girişine, 2 numaralı modülün **güç +** girişine.
-2. DC jakın **−** vidasından üç kablo çıkar: kartın **GND** pinine, iki modülün **güç −** girişlerine.
-3. Bir vida klemensine birden fazla kablo giriyorsa uçları birlikte büküp sıkıca vidalayın; kablo çekince çıkmamalı.
+1. DC jakın **+** vidasından çıkan kabloyu **3 A sigortadan** geçirin. Sigortanın çıkışından iki kablo ayrılır: biri kartın **VIN** pinine (hep açık), diğeri **ana şalterin** girişine.
+2. Şalterin çıkışından iki kablo çıkar: 1 numaralı modülün **güç +** girişine ve 2 numaralı modülün **güç +** girişine.
+3. DC jakın **−** vidasından üç kablo çıkar: kartın **GND** pinine, iki modülün **güç −** girişlerine.
+4. **1000 µF kondansatörü** iki modülün güç girişlerine yakın bağlayın: **uzun bacak (+) şalter çıkışına, çizgili taraf (−) GND'ye**. Pompa başlarken oluşan gerilim düşmesini yumuşatır.
+5. Bir vida klemensine birden fazla kablo giriyorsa uçları birlikte büküp sıkıca vidalayın; kablo çekince çıkmamalı. Açıkta kalan lehim ve uçları makaronla yalıtın.
 
-**Kontrol:** Adaptörü takın, kart açılmalı. Multimetreyle iki modülün güç girişlerinde de ≈ +12 V ölçün. Sonra adaptörü çekin.
+**Kontrol:** Adaptörü takın, **şalter açık** iken kart açılmalı. Multimetreyle iki modülün güç girişlerinde de ≈ +12 V ölçün. Şalteri kapatınca modüllerde 0 V, kartta güç **kalmalı**. Sonra adaptörü çekin.
 
 ## Adım 2 · Vana (D5)
 
 1. Vananın iki kablosunu 1 numaralı modülün **OUT+** ve **OUT−** çıkışlarına bağlayın (vanada yön yok).
-2. Bir 1N5819 diyotu da aynı iki vidaya bağlayın: **çizgili uç OUT+**, diğer uç **OUT−**.
+2. Bir 1N4007 diyotu da aynı iki vidaya bağlayın: **çizgili uç OUT+**, diğer uç **OUT−**. Aynı iki vidaya bir de **100 nF seramik kondansatör** bağlayın (yönü yok).
 3. Kartın **D5** pinini modülün **sinyal** girişine, kartın **GND**'sini modülün **sinyal GND**'sine bağlayın.
 4. Breadboard'da **D5** ile **GND** arasına **10 kΩ** direnç takın.
 
@@ -85,7 +92,7 @@ Sonra App Lab'da **AquaSentinel hardware test** uygulamasını açıp **Run**'a 
 ## Adım 3 · Pompa (D6)
 
 1. Pompanın **+** kablosunu (genelde kırmızı) 2 numaralı modülün **OUT+**'ına, **−** kablosunu **OUT−**'ına bağlayın. Pompa ters yönde dönerse bu iki kabloyu yer değiştirin.
-2. İkinci 1N5819 diyotu: **çizgili uç OUT+**, diğer uç **OUT−**.
+2. İkinci 1N4007 diyotu: **çizgili uç OUT+**, diğer uç **OUT−**; yanına ikinci **100 nF seramik kondansatör** (OUT+ ile OUT− arası).
 3. **D6** → modülün sinyal girişi, **GND** → sinyal GND.
 4. **D6** ile **GND** arasına **10 kΩ**.
 
@@ -99,6 +106,7 @@ Transistörün düz yüzü size bakarken bacaklar soldan sağa: **BC337 → C, B
 2. Buzzer'ın **−** bacağını transistörün **C** (collector) bacağına bağlayın.
 3. Transistörün **E** (emitter) bacağını **GND**'ye bağlayın.
 4. Kartın **D7** pinini **1 kΩ** direnç üzerinden transistörün **B** (base) bacağına bağlayın.
+5. Transistörün **B** bacağı ile **GND** arasına **10 kΩ** direnç takın (kart açılırken buzzer ötmesin).
 
 **Test:** 3. adımda buzzer 1 saniye ötmeli.
 
@@ -125,6 +133,7 @@ Butonun bir bacağını **D4**'e, diğer bacağını **GND**'ye bağlayın. Dire
 | Vana veya pompa hiç çalışmıyor | Modülün güç girişinde 12 V var mı? Sinyal kablosu doğru pinde mi? Sinyal GND bağlı mı? |
 | Vana veya pompa sürekli çalışıyor | 10 kΩ pull-down takılı mı? Modülün OUT− ve OUT+ yerleri karışmış olabilir |
 | MOSFET modülü çok ısınıyor | Diyot ters olabilir; hemen gücü kesin |
+| Şalteri kapatınca kart da sönüyor | Kartın VIN kablosu şalterden **sonra** bağlanmış; sigortanın çıkışına, şalterden önce alın |
 | Buzzer ötmüyor | Transistör bacak sırası; buzzer'ın + bacağı 5V'ta mı? |
 | Sıcaklık −127 | Sarı kablo D2'de mi, 4,7 kΩ 3.3V'a mı gidiyor? Yukarıdaki "Bilinen risk" notu |
 | Sıcaklık −126 | Gevşek bağlantı; kabloları kısaltın, direnci kontrol edin |
