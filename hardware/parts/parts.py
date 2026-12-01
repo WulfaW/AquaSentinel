@@ -493,6 +493,7 @@ def _c_ring(p: Params, u, v):
     ring = circle2(2 * ro, u, v) - circle2(2 * ri, u, v)
     gap = p.clip_open * p.tube_od
     ring -= rect2(u - gap / 2, v, u + gap / 2, v + ro + 1)
+    ring = ring.offset(-0.3, _round(), circular_segments=16).offset(0.3, _round(), circular_segments=16)  # blunt tips >= 0.6
     return ring, ro
 
 
@@ -567,7 +568,7 @@ def build_lid_gland(p: Params, bore: float, probe: bool):
     # snap lip: widens 0.5 mm just past the lid, chamfered at the tip so it pushes in
     lip_z = flange_t + p.lid_t + 0.2
     m += Manifold.cylinder(1.6, (shank_d + 1.0) / 2, shank_d / 2 - 0.2, circular_segments=SEG).translate([0, 0, lip_z])
-    total = lip_z + 1.6
+    total = max(lip_z + 1.6, flange_t + shank_l)  # top of the part: every hole below must cut through it
     # split shank (two slots) so the lip can squeeze through the hole
     m -= box(1.2, shank_d + 2, total - flange_t + EPS, z=flange_t + 0.6)
     off = 0.0 if probe else -1.2
@@ -584,22 +585,28 @@ def build_lid_gland(p: Params, bore: float, probe: bool):
 
 
 def build_probe_rim_clip(p: Params):
-    """Hooks over a container rim (no lid); a vertical sleeve holds the DS18B20 in the water."""
+    """Hooks over a container rim (no lid); a vertical sleeve holds the DS18B20 in the water. The sleeve is as
+    long as the hook's legs so both start on the bed (no floating island); the M3 set screw's nut sits in a boss
+    outside the sleeve with >= 1.2 mm of plastic between the nut and the bore."""
     gap = p.cont_rim_t + 0.2
     leg, top, wall, w = 14.0, 3.0, 2.4, 14.0
-    sleeve_l = 22.0
+    sleeve_l = leg + top
     hook = rect2(-wall, -leg, gap + wall, top) - rect2(0, -leg - 1, gap, 0)
     m = profile_x(hook, w)
-    # sleeve on the inner side (u < 0 is inside the container)
+    # sleeve on the inner side (y < 0 is inside the container), overlapping the inner leg by 1.5 mm
     sd = p.probe_d + 0.4
     so = sd + 2 * 2.4
-    sx = -wall - so / 2 + 0.6
-    sleeve = zcyl(so, sleeve_l, 0, sx, top - sleeve_l) - zcyl(sd, sleeve_l + 2, 0, sx, top - sleeve_l - 1)
-    m += sleeve
-    # M3 set screw across the sleeve at its top, nut trap on the outside
-    zc = top - 5.0
-    m -= ycyl(p.m3_clear, so, 0, sx - so / 2 - 1, zc, seg=24)
-    m -= box(p.nut_af, p.nut_t, 7, y=sx - sd / 2 - 1.6, z=zc - p.nut_af / 2)
+    sy = -wall - so / 2 + 1.5
+    z0 = top - sleeve_l
+    m += zcyl(so, sleeve_l, 0, sy, z0)
+    # boss for the set screw on the far side of the sleeve
+    nut_c = sy - sd / 2 - 1.2 - p.nut_t / 2  # nut centre: 1.2 mm wall to the bore
+    boss_y0 = nut_c - p.nut_t / 2 - 1.6
+    zc = top - 6.0
+    m += box(10.0, (sy - 1.0) - boss_y0, top - (zc - 5.0), y=(boss_y0 + sy - 1.0) / 2, z=zc - 5.0)
+    m -= zcyl(sd, sleeve_l + 2, 0, sy, z0 - 1)
+    m -= ycyl(p.m3_clear, sy - boss_y0 + 1, 0, boss_y0 - 0.5, zc, seg=24)
+    m -= box(p.nut_af, p.nut_t, top - zc + p.nut_af / 2 + 1, y=nut_c, z=zc - p.nut_af / 2)
     lo, hi = bbox(m)
     return m.translate([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]])
 
@@ -621,12 +628,14 @@ def build_esp32cam_adapter(p: Params):
     # rails along x, gripping the board's long edges
     z_pcb = t + p.esp_stack_h
     slot_h = p.esp_pcb_t + 0.3
-    rail_top = z_pcb + slot_h + 1.4
+    rail_top = z_pcb + slot_h + 1.6
     inner = p.esp_w + 0.4
+    back = 1.6  # rail wall behind the groove
     for sy in (-1, 1):
-        y = sy * (inner / 2 + 1.5)
-        rail = box(p.esp_l + 4, 3.0, rail_top, y=y)
-        rail -= box(p.esp_l + 4 + 2, 3.0 + 2 * p.esp_grip, slot_h, y=sy * (inner / 2), z=z_pcb)  # groove
+        y_in, y_out = p.esp_w / 2 - p.esp_grip, p.esp_w / 2 + 0.3 + back  # lips reach esp_grip over the board's edge
+        rail = box(p.esp_l + 4, y_out - y_in, rail_top, y=sy * (y_in + y_out) / 2)
+        g0, g1 = y_in - 1.0, p.esp_w / 2 + 0.3
+        rail -= box(p.esp_l + 6, g1 - g0, slot_h, y=sy * (g0 + g1) / 2, z=z_pcb)  # groove the PCB edge slides in
         m += rail
     # end stop at -x (board slides in from +x)
     m += box(2.4, inner + 6, z_pcb, x=-(p.esp_l / 2 + 1.2 + 0.3))
@@ -657,11 +666,15 @@ def build_tablet_leg(p: Params, kind: str, h: float):
         m = box(c, c, h) - box(pg + cl, pg + cl, ph + 0.4, z=-EPS)
         m += box(pg, pg, ph, z=h - EPS)
         return m
-    # top: socket below, a 40 x 40 support with an L-lip that locates the board's corner, M3 through the board
+    # top: socket below, a 45-degree flare up to a 40 x 40 support (no flat overhang), an L-lip that locates the
+    # board's corner, M3 through the board. h is the straight part; the flare adds 17 mm.
     sup_t = 4.0
-    m = box(c, c, h) - box(pg + cl, pg + cl, ph + 0.4, z=-EPS)
-    sup = rbox(40, 40, sup_t, r=3, x=6, y=6, z=h - EPS)
-    m += sup
+    flare = 17.0
+    m = box(c, c, h + EPS)
+    m += Manifold.hull(box(c, c, EPS, z=h) + rbox(40, 40, EPS, r=3, x=6, y=6, z=h + flare))
+    m -= box(pg + cl, pg + cl, ph + 0.4, z=-EPS)
+    h = h + flare
+    m += rbox(40, 40, sup_t, r=3, x=6, y=6, z=h - EPS)
     lip_h = p.board_t * 0.8
     m += box(40, 3, lip_h + EPS, x=6, y=-14 + 1.5, z=h + sup_t - EPS)
     m += box(3, 40, lip_h + EPS, x=-14 + 1.5, y=6, z=h + sup_t - EPS)
@@ -689,7 +702,11 @@ def build_corner_locator(p: Params, leg=30.0, wall=3.0, h=7.0, ear=True):
     holes = []
     if ear:
         for (x, y) in ((leg * 0.6, -wall - 6.0), (-wall - 6.0, leg * 0.6)):
-            e = Manifold.hull(zcyl(12, 3, x, y) + box(12, 12, 3, x=x if abs(y) > abs(x) else -wall / 2, y=y if abs(x) > abs(y) else -wall / 2))
+            if abs(x) > abs(y):  # ear beside wall A (offset in -y): join it to that wall
+                anchor = box(12, wall / 2, 3, x=x, y=-wall * 0.75)
+            else:
+                anchor = box(wall / 2, 12, 3, x=-wall * 0.75, y=y)
+            e = Manifold.hull(zcyl(12, 3, x, y) + anchor)
             m += e
             m -= m3_cb(p, x, y, 3.0)
             holes.append((x, y))
@@ -944,9 +961,9 @@ def build_all(p: Params):
     for depth in (4.0, 5.0):
         st, top = build_scale_target(p, depth)
         parts.append(T(f"scale_target_d{depth:.0f}", "kalibrasyon", f"Ölçek referansı ({depth:.0f} mm hücre yerine)", st,
-                       status="numune-basilabilir", needs=["M21"],
+                       print_rot=(180, 0, 0), status="numune-basilabilir", needs=["M21"],
                        seat="kamera tutucu tabanındaki hücre durdurucularının arasına (hücre çıkarılınca)",
-                       print_notes="Tablada, 0,12–0,16 mm katman, boyut doğruluğu için yavaş dış duvar",
+                       print_notes="Ters basılır: hedef (üst) yüz tablada, köprü yok; 0,12–0,16 mm katman, yavaş dış duvar",
                        accept="Delik merkezleri arası kumpasla 40,0 ± 0,1 mm ve 10,0 ± 0,1 mm; durdurucular arasında oynamadan durur",
                        extra=dict(top_above_holder_base=round(top, 2), hole_pitch=[40.0, 10.0],
                                   apparent_mid_above_frame_bottom=round(apparent_mid_above_frame_bottom(p, depth), 3))))
@@ -954,7 +971,8 @@ def build_all(p: Params):
         parts.append(T(f"flow_cell_alt_d{depth:.0f}", "akis-hucresi", f"Alternatif akış hücresi, hazır M5 bağlantılı ({depth:.0f} mm)",
                        fc_alt, material="PETG (PLA yalnız deneme)", needs=["M20"],
                        seat="kamera tutucu tabanında v2 hücreyle aynı yer; v2 kelepçesi ve camları aynen",
-                       hardware="2 × M5 plastik hortum bağlantısı (3 mm hortum), PTFE bant veya silikon; v2 ile aynı 4 × M3 × 8",
+                       hardware="2 × M5 plastik hortum bağlantısı (3 mm hortum) + her birine M5 O-ring/conta (M5 dişi tek başına sızdırmaz) "
+                                "ya da PTFE bant; v2 ile aynı 4 × M3 × 8",
                        print_notes="v2 gibi alt yüz tablada; dikey soketler destek istemez",
                        accept="v2 hücreyle aynı sızdırmazlık ve 48 sa testleri + bağlantı 5 dk 20 cm su sütununda sızdırmaz",
                        extra=dict(socket="M5, Ø4.2 kılavuz deliği, 6 mm derin",
@@ -1059,6 +1077,16 @@ def check_all(p: Params, parts):
         v2 = flow_cell.build(c) ^ box(c.frame_l - 4, 200, 50, z=-1)
         assert abs((alt ^ box(c.frame_l - 4, 200, 50, z=-1)).volume() - v2.volume()) < 0.5, "v2 frame interior changed"
 
+    # lid glands: bore and vent go all the way through (a blind tip would block the tube / the siphon break)
+    for gid, pts in (("lid_tube_gland", ((-1.2, 0), (3.1, 0))), ("probe_lid_gland", ((0, 0), (0, 6.2)))):
+        g = by[gid].solid
+        top = bbox(g)[1][2]
+        for x, y in pts:
+            for z in (0.1, top / 2, top - 0.1):
+                assert not is_solid_at(g, (x, y, z)), f"{gid}: hole at ({x}, {y}) blocked at z = {z:.1f}"
+    # probe rim clip: the probe bore is open over its full length and starts on the bed with the hook
+    rc = by["probe_rim_clip"].solid
+    assert len(rc.slice(0.05).to_polygons()) >= 3, "probe rim clip: sleeve and both hook legs must start on the bed"
     # diffuser frame window under the cavity
     df = by["diffuser_frame"].solid
     ay = by["diffuser_frame"].extra["optical_axis_y"]
