@@ -60,12 +60,13 @@ def test_only_the_newest_frame_is_used_and_it_carries_its_arrival_time():
     opened = []
     camera = StreamCamera("fake://", width=32, opener=lambda url: opened.append(1) or FakeCapture(script, gate))
     camera.start()
+    sent = time.monotonic()
     gate.release(3)  # three frames arrive before the app looks
     assert wait_until(lambda: camera.received == 3)
     before = time.monotonic()
     got = camera.capture()
     assert got.shape == (24, 32, 3) and got[0, 0, 0] == 30  # the newest, shrunk with its aspect kept
-    assert camera.frame_time <= before  # stamped when it arrived, not when the app took it
+    assert sent <= camera.frame_time <= before  # stamped when it arrived, not when the app took it
     assert camera.capture() is None  # nothing new: no repeat of the old frame
     stats = camera.stats()
     assert stats["received"] == 3 and stats["delivered"] == 1 and stats["skipped"] == 2
