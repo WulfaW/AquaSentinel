@@ -187,6 +187,8 @@ const en = {
     REMOTE_RESET_REFUSED: "Dashboard reset refused",
     MONITOR_LOST: "Monitoring lost: valve closing",
     MONITOR_OK: "Monitoring back (valve closed until reset)",
+    STREAM_UNUSABLE: "Camera stream too sparse: window not judged",
+    STREAM_OK: "Camera stream usable again",
   } as Record<string, string>,
   team: {
     login: "Team login",
@@ -428,6 +430,8 @@ const tr: Dict = {
     REMOTE_RESET_REFUSED: "Panelden sıfırlama reddedildi",
     MONITOR_LOST: "İzleme kesildi: vana kapanıyor",
     MONITOR_OK: "İzleme geri geldi (vana sıfırlanana kadar kapalı)",
+    STREAM_UNUSABLE: "Kamera akışı yetersiz: pencere değerlendirilmedi",
+    STREAM_OK: "Kamera akışı yeniden kullanılabilir",
   },
   team: {
     login: "Ekip girişi",
