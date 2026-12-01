@@ -1,5 +1,7 @@
 # Roadmap
 
+> **Superseded for December:** this October plan assumed parts in November. The current schedule (1 Dec 2026, nothing ordered yet) is [`yarisma/takvim.md`](yarisma/takvim.md).
+
 Development window: **20 Oct – 30 Dec 2026**. Publish on Project Hub on **30 Dec**: engagement points are ranked against the other teams and the publishing window may close as early as **15 Jan**.
 
 **US** = software and docs (remote) · **TR** = hands-on build and biology (lab)

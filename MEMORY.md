@@ -6,7 +6,7 @@ Güncel: **1 Aralık 2026** (son tarih ve Project Hub yayını **30 Aralık 2026
 
 | Alan | ~% | Not |
 |---|---|---|
-| Yazılım | 85–90 | Görüntü işleme, dedektör, MCU güvenliği, Supabase, dashboard, reset, 90 Python testi + 784 MCU kontrolü, CI yeşil, karta yüklü (1 Ara). Kalan: gerçek baseline, mm/px kalibrasyonu, Telegram |
+| Yazılım | 85–90 | Görüntü işleme, dedektör, MCU güvenliği, Supabase, dashboard, reset, 118 Python testi + 2641 MCU kontrolü (32 test), CI yeşil, karta yüklü (1 Ara). Kalan: gerçek baseline, mm/px kalibrasyonu, Telegram |
 | Donanım ve sipariş | 15 | BOM v3 ve fiyatlar kesin; **hiçbir şey sipariş edilmedi**; çek kayıp; valf ve kamera kararları açık |
 | 3B / mekanik | 35 | Hücre v2 + 4 numune tasarlandı ve doğrulandı; **hiçbir şey basılmadı** |
 | Biyoloji ve ölçüm | 10 | Kültür var ama **zorda** (bkz. 6); temiz su baseline'ı ve kirletici testleri yok |
@@ -14,6 +14,8 @@ Güncel: **1 Aralık 2026** (son tarih ve Project Hub yayını **30 Aralık 2026
 | Sunum ve yazılar | 35 | Project Hub taslakları (TR/EN), rehberler 01–08; demo videosu yok |
 
 Kritik yol: **sipariş → parça gelir → montaj → baseline (≥ 48 saat) → kirletici testleri → demo videosu.** Sipariş geciktikçe 30 Aralık riske girer.
+
+**Yarışma dosyaları (1 Ara):** [`docs/yarisma/`](docs/yarisma/) — doğrulanmış/doğrulanmamış iddialar (`iddialar.md`, yazıya giren her cümle buna dayanır), bilimsel yöntem, fiziksel doğrulama checklist'i, 48 sa formu, risk matrisi + FMEA, jüri S&C, takvim (sipariş **en geç 5–6 Ara**, feature freeze 14 Ara, yayın öncesi kapı 29 Ara, B planı). 1–2 Aralık'ta yedi konu (MCU, CV/CUSUM, mekanik, elektronik, kamera, dashboard, doküman) ayrı dallarda/PR'larda; birleşince `iddialar.md` ve `risk-matrisi.md` güncellenmeli.
 
 ## 2. Takım ve görevler
 
@@ -36,7 +38,7 @@ Kritik yol: **sipariş → parça gelir → montaj → baseline (≥ 48 saat) �
 - Linux: donmuş kare, kamera yok 10 sn, hayvan yok 30 sn → izleme kaybı → heartbeat durur → FAILSAFE.
 - **Donanım watchdog'u bilerek yok:** resmî UNO Q belgelerinde sketch tarafında desteği yok, `wdt_*` çağırmak yükleyiciyi yeniden derlemeyi gerektirir. Yerine: bloklamayan döngü, ana şalter ve sigorta. Karta erişince `loader/llext_exports.c` ve belgelere bakılabilir.
 
-**Reset (#54, 30 Kas, `538dbab`):** panelden reset valfi **açmaz**; kart kaydeder ve onaylar (`REMOTE_RESET`, `REMOTE_RESET_ACK`), vanayı yalnızca **cihazdaki düğme** açar (düğmeden sonra dedektör kanıtı temizlenir). Neden: ağdan suyun güvenli olduğu doğrulanamaz. Karta yüklendi; canlı test henüz yapılmadı. Sketch'teki `request_reset` Bridge fonksiyonu duruyor ama çağrılmıyor.
+**Reset (#54, 30 Kas, `538dbab`):** panelden reset valfi **açmaz**; kart kaydeder ve onaylar (`REMOTE_RESET`, `REMOTE_RESET_ACK`), vanayı yalnızca **cihazdaki düğme** açar (düğmeden sonra dedektör kanıtı temizlenir). Neden: ağdan suyun güvenli olduğu doğrulanamaz. Karta yüklendi; canlı test henüz yapılmadı. **1 Ara (#69):** sketch'teki `request_reset` Bridge fonksiyonu **kaldırıldı** (Linux'tan valf açan hiçbir yol yok); alarm kilidi FAILSAFE boyunca korunur, MCU yeniden başlarsa `main.py` alarmı tekrar gönderir. Supabase'deki `request_reset` RPC'si ayrı bir şeydir: panelden isteği kaydeder.
 
 **Elektrik:** 12 V 3 A → 3 A sigorta → kart VIN (hep açık) ve ana şalter (**yalnızca pompa/valf hattı**: Linux aniden kesilmez) → 3× D4184 (valf D5, pompa D6, 1 yedek). Diyot 1N4007 (pompa PWM'siz aç/kapa sürülüyor; Schottky gereksiz). 100 nF, 1000 µF, buzzer transistörüne 10 kΩ taban pull-down. KiCad resmi bu eklemelerden geride; tablo doğru (`hardware/wiring/README.md`).
 
@@ -57,7 +59,7 @@ Kritik yol: **sipariş → parça gelir → montaj → baseline (≥ 48 saat) �
 - Kart kuruldu (ssh anahtarı, Tailscale), uygulama karta yüklü ve çalışıyor (tablet kapalıyken izleme kaybı → FAILSAFE normal).
 - Dashboard: v0 tasarımı birleştirildi (PR #48, #49), yazı boyutları ve Inter/JetBrains Mono yüklendi, Next 16.4.6 (güvenlik yaması), ekip girişi ve reset akışı, Vercel canlı.
 - Güvenlik kodu ve testleri (bkz. 3), karta yükleme (`scripts/deploy_board.py`).
-- Dokümanlar: rehberler 01–08, wiring README, mimari (MCU kilitlenmesi ve watchdog notu), sipariş listesi, görev dağılımı, ChatGPT inceleme notları.
+- Dokümanlar: yarışma dosyaları `docs/yarisma/` (1 Ara), rehberler 01–08, wiring README, mimari (MCU kilitlenmesi ve watchdog notu), sipariş listesi, görev dağılımı, ChatGPT inceleme notları.
 - Hücre v2 + numuneler, oluşturma betiğine tek parça kontrolü.
 
 ## 5. Yapılacaklar (öncelik sırası)
@@ -67,8 +69,9 @@ Kritik yol: **sipariş → parça gelir → montaj → baseline (≥ 48 saat) �
 3. **Kerem: 4 numuneyi bas** (`coupon_*`), fotoğrafla; sonuca göre ölçü düzelt; sonra hücre + kelepçe.
 4. Robotistan ve Royal Green cevapları → #50, #51 kararı.
 5. Donanım gelince: kablolama (#11), fail-safe testi (#60), eşit ışıkta baseline (#52, rehber 06), mm/px (#53), 48 saat sızıntı (#56), temiz su ve kirletici testleri (#46, #47), demo videosu (#43).
+5b. **1 Ara birleşmelerini karta yükle** (`scripts/deploy_board.py`): #69 (reset RPC'si yok, alarm kilidi), #67/#68 (akış sağlığı) kartta henüz yok; kart hâlâ eski sketch'i çalıştırıyor.
 6. **Telegram botu (#59):** kullanıcı token'ı verip kurulumu benim yapmamı istedi (1 Aralık), henüz yapılmadı. `python scripts/telegram_setup.py` (token gizli girilir, ayarlar `~/.aquasentinel/telegram.json`, depoya girmez).
-7. Panelde seçili aralıkta veri yoksa uyarı, KiCad şemasını güncelleme (KiCad kurulu olmalı), Project Hub yazısını yeni gerçeklere göre gözden geçirme (15–21 Aralık), resmî site adresi.
+7. Panelde seçili aralıkta veri yoksa uyarı, KiCad şemasını güncelleme (KiCad kurulu olmalı), Project Hub yazısını yeni gerçeklere göre gözden geçirme (15–21 Aralık; düzeltilecek cümleler `docs/yarisma/iddialar.md` §4), resmî site adresi.
 
 ## 6. Riskler
 
@@ -80,7 +83,7 @@ Kritik yol: **sipariş → parça gelir → montaj → baseline (≥ 48 saat) �
 ## 7. Bilgiler (gizli değil)
 
 - Kart: `arduino@192.168.0.140` (ssh anahtarı), uygulama `~/ArduinoApps/aquasentinel`, konteyner `aquasentinel-main-1`, `data/config.json` kartta (deploy ayarları korur: eşik, polarity, kamera kaynağı, `learn_windows`, `mm_per_px`). Cihaz adı `lab-1`; cihaz sırrı bu bilgisayarda `~/.aquasentinel/`, depoda yok.
-- Supabase proje `aqlsjwmlqecarfrqvooz`, tablo `team_members`, RPC `request_reset`. Vercel: `aquasentinel-wulfas-projects.vercel.app`.
+- Supabase proje `aqlsjwmlqecarfrqvooz`, tablo `team_members`, RPC `request_reset` (yalnızca isteği kaydeder; MCU'da karşılığı yok). Vercel: `aquasentinel-wulfas-projects.vercel.app`.
 - Git yazarı bu bilgisayarda "Khan-Doruk". Kullanıcı WulfaW.
 
 ## 8. Açık sorular

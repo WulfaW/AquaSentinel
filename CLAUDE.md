@@ -15,8 +15,8 @@ AquaSentinel: *Daphnia magna* davranışını kamerayla izleyip su kirliliğini 
 ## Mimari (özet)
 
 - **Linux tarafı** (`app/python/main.py`): kamera → renk tabanlı hayvan tespiti → izleme → 10 sn'lik pencere metrikleri → iki taraflı CUSUM dedektörü (uyarı 4, alarm 7, öğrenme 180 pencere = 30 dk) → Supabase telemetrisi ve Telegram. Kamera kaynağı: `camera_source` (şimdilik tablet/DroidCam MJPEG, sonra ESP32-CAM).
-- **MCU tarafı** (`app/sketch/safety.h`, `sketch.ino`, STM32U585): durumlar NORMAL / ALARM / FAILSAFE, **açılışta FAILSAFE**. Linux'tan 2 sn'de bir heartbeat, **6 sn gelmezse FAILSAFE**. Pompa yalnızca NORMAL'de çalışır; ALARM ve FAILSAFE'te pompa ve valf kapalı. Çıkış **yalnızca cihazdaki düğmeyle**. Bridge fonksiyonları: `heartbeat`, `raise_alarm`, `request_reset` (artık kullanılmıyor), `set_pump`, `get_state`, `get_pump_quiet_ms`, `get_temperature`. MCU donanım watchdog'u **yok** (UNO Q belgelerinde desteklenmiyor, bkz. `docs/architecture.md`).
-- **Ek güvenlik (Linux):** donmuş kare tespiti, kamera yok (10 sn) / hayvan yok (30 sn) → izleme kaybı → valf kapanır; pompa darbesinden sonra `pump_settle_s` (8 sn) ölçüm yargılanmaz.
+- **MCU tarafı** (`app/sketch/safety.h`, `sketch.ino`, STM32U585): durumlar NORMAL / ALARM / FAILSAFE, **açılışta FAILSAFE**. Linux'tan 2 sn'de bir heartbeat, **6 sn gelmezse FAILSAFE**. Pompa yalnızca NORMAL'de çalışır; ALARM ve FAILSAFE'te pompa ve valf kapalı. Çıkış **yalnızca cihazdaki düğmeyle**; alarm kilidi FAILSAFE boyunca korunur (Linux dönünce yeniden ALARM). Bridge fonksiyonları: `heartbeat`, `raise_alarm`, `set_pump`, `get_state`, `get_pump_quiet_ms`, `get_temperature`; **reset fonksiyonu yok** (`request_reset` 1 Ara'da kaldırıldı, #69). MCU donanım watchdog'u **yok** (UNO Q belgelerinde desteklenmiyor, bkz. `docs/architecture.md`).
+- **Ek güvenlik (Linux):** donmuş kare tespiti, kamera yok (10 sn) / hayvan yok (30 sn) → izleme kaybı → valf kapanır; pompa durduktan sonra `window_s + pump_settle_s` (18 sn) dolmadan biten pencere yargılanmaz; akış sağlıksızsa (< 5 FPS ya da > 1 sn boşluk) pencere yargılanmaz, 30 sn sürerse izleme kaybı.
 - **Dashboard** (`dashboard/`, Next.js 16.4.6 + Supabase `aqlsjwmlqecarfrqvooz`, Vercel `aquasentinel-wulfas-projects.vercel.app`; `aquasentinel-jet.vercel.app` de var, resmî adres seçilmedi). Ekip girişi ve `team_members` tablosu. **Panelden reset valfi açmaz:** kart isteği kaydedip onaylar (`REMOTE_RESET`, `REMOTE_RESET_ACK`), valfi yalnızca cihazdaki düğme açar.
 - **Su yolu:** numune kabı → (NC valf, beklemede) → peristaltik pompa → akış hücresi → atık. Valf giriş tarafında.
 - **Akış hücresi v2** (`hardware/flow-cell/`): alt cam yapıştırılı, **üst cam sökülebilir** (oluğa silikon şerit/0,8 mm kordon + 4 M3 vidalı kelepçe, kulaklarda somun yuvası). 4 ve 5 mm derinlik. STL: `hardware/flow-cell/stl/v2/` (hücre, kelepçe, 4 numune). Henüz hiç basılıp denenmedi.
@@ -25,8 +25,8 @@ AquaSentinel: *Daphnia magna* davranışını kamerayla izleyip su kirliliğini 
 ## Komutlar
 
 ```bash
-CXX=".venv/Scripts/python -m ziglang c++" bash scripts/test-firmware.sh   # MCU kuralları (784 kontrol)
-.venv/Scripts/python -m pytest -q                                          # 90 Python testi (python-docx openpyxl manifold3d trimesh matplotlib pyflakes kurulu olmalı)
+CXX=".venv/Scripts/python -m ziglang c++" bash scripts/test-firmware.sh   # MCU kuralları (32 test, 2641 kontrol)
+.venv/Scripts/python -m pytest -q                                          # 118 Python testi (python-docx openpyxl manifold3d trimesh matplotlib pyflakes kurulu olmalı)
 cd dashboard && npm run typecheck && npm run build                         # dashboard
 python hardware/flow-cell/flow_cell.py --preview                           # hücre STL'leri ve geometri kontrolleri
 python scripts/deploy_board.py --host 192.168.0.140                        # karta yükle (ayarlar korunur)

@@ -1,3 +1,5 @@
+> **Güncelleme (1 Ara 2026):** Bu metin Kasım'daki incelemeler için yazıldı. Sonradan değişenler: pompa PWM'siz aç/kapa, diyot 1N4007, 12 V → 3 A sigorta → kart VIN (hep açık) + ana şalter → yalnızca pompa/valf hattı. Güncel bağlantı tablosu: [`hardware/wiring/README.md`](../hardware/wiring/README.md). Yeni bir incelemeye göndermeden önce oradan kontrol edin.
+
 Aşağıda bir donanım projesinin özeti var. Sıfırdan, bağımsız bir gözle incelemeni istiyorum: malzeme listesi (BOM), voltaj/akım uyumu, mimari ve kamera seçimi. Sorular en sonda.
 
 # 1) Proje: AquaSentinel
@@ -31,12 +33,12 @@ Tüm GPIO'lar 3.3 V mantık, pin başına en fazla 20 mA. D0/D1 (UART) kullanıl
 | D2 | DS18B20 veri (OneWire) | UNO Q'da OneWire zamanlama riski var (Zephyr). Yedek: 10 kΩ NTC + analog pin |
 | D4 | Reset butonu → GND | İç pull-up, basılı = LOW |
 | D5 | MOSFET modülü #1 sinyal (valf), 10 kΩ → GND | HIGH = valf açık |
-| D6 | MOSFET modülü #2 sinyal (pompa), 10 kΩ → GND | HIGH = pompa açık, PWM |
+| D6 | MOSFET modülü #2 sinyal (pompa), 10 kΩ → GND | HIGH = pompa açık (PWM yok, zamanlı aç/kapa darbeleri) |
 | D7 | 1 kΩ → BC337 NPN taban (buzzer sürücü) | HIGH = buzzer açık |
 
 Parçalar ve beslemeler:
 - 12 V 3 A adaptör (5.5×2.1 mm, artı uç içte) tek ana besleme. Kart VIN'den, pompa ve valf MOSFET modülleri üzerinden aynı 12 V'tan.
-- Peristaltik pompa: Kamoer NKP-DC-S10, 12 V, 5 W (~0.42 A), ≥80 ml/dk, 3/5 mm silikon hortum. D4184 MOSFET modülüyle low-side anahtarlanır, PWM ile yumuşak kalkış.
+- Peristaltik pompa: Kamoer NKP-DC-S10, 12 V, 5 W (~0.42 A), ≥80 ml/dk, 3/5 mm silikon hortum. D4184 MOSFET modülüyle low-side anahtarlanır; PWM ve yumuşak kalkış yok, tam aç/kapa (ör. 1–3 sn / 60 sn darbe), flyback 1N4007 + 100 nF.
 - Solenoid valf: 12 V DC, normalde KAPALI, doğrudan etkili (0 bar minimum basınç), gıda sınıfı plastik gövde, <0.5 A. (Robotistan'ın valfleri pilot kumandalı, yerçekimi akışında açmıyor.) D4184 modülüyle anahtarlanır.
 - Her yük için 1N4007 flyback diyot (şerit katot → yük +).
 - D4184 modülleri: giriş 2.5–20 V, 3.3 V mantık uyumlu, 36 V / 10 A yük. 10 kΩ pull-down'lar MCU açılırken pinler yüzerken MOSFET'leri kapalı tutar (fail-closed).

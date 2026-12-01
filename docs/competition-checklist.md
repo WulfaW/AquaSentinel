@@ -1,6 +1,6 @@
 # Competition checklist
 
-Maps the official scoring (from the participant guide) to the things we have to deliver. Final score = jury (80) + Project Hub engagement (20).
+Maps the official scoring (from the participant guide) to the things we have to deliver. Final score = jury (80) + Project Hub engagement (20). Prep files (verified vs unverified claims, test checklist, jury Q&A, schedule): [`yarisma/`](yarisma/).
 
 ## Jury: 80 points
 
