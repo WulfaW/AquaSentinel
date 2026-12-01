@@ -50,13 +50,13 @@ C: Sistem 12 V; şebeke gerilimi suya hiç yaklaşmıyor. Sigorta (3 A), aktüat
 C: Her 10 sn'de hayvanların medyan yüzme hızını ve aktif oranını ölçüyoruz. İlk 30 dk temiz suda "normal"i öğreniyoruz (medyan ve MAD ile, aykırı değerlere dayanıklı). Sonra her pencereyi bu normale göre z-skoruna çeviriyor ve iki taraflı CUSUM ile biriktiriyoruz: tek gürültülü pencere bir şey yapmaz, kalıcı sapma hızla birikir. Skor 4'te uyarı, 7'de alarm. İki taraflı çünkü bazı kirleticiler önce hiperaktivite yapar.
 
 **S: Eşikleri nereden buldunuz?**
-C: Şimdilik standart CUSUM kuralından (yakalanmak istenen kaymanın yarısı kadar gevşeklik: 2σ kayma için k = 1) ve simülasyondan. **Gerçek temiz su verisi olmadan değiştirmiyoruz**; baseline kaydından sonra `baseline_report.py` ile yanlış alarm oranına bakıp gerekirse ayarlayacağız ve bunu ayrı bir kayıtla doğrulayacağız. `[DOLDUR: baseline sonucu]`
+C: Şimdilik standart CUSUM kuralından (yakalanmak istenen kaymanın yarısı kadar gevşeklik: 2σ kayma için k = 1) ve simülasyondan. Bağımsız gürültü varsayımıyla hesap yılda birkaç alarm verir, ama gerçek verideki pencereler birbirine bağlı olduğundan bu sayıya güvenmiyoruz; yanlış alarm oranını ancak 48 saatlik temiz su kaydı söyler. **Gerçek temiz su verisi olmadan değiştirmiyoruz**; baseline kaydından sonra `baseline_report.py` ile yanlış alarm oranına bakıp gerekirse ayarlayacağız ve bunu ayrı bir kayıtla doğrulayacağız. `[DOLDUR: baseline sonucu]`
 
 **S: Sıcaklık değişince hız değişmez mi? Yanlış alarm olmaz mı?**
 C: Değişir. Bu yüzden DS18B20 ile su sıcaklığını kaydediyoruz ve dedektörde Q10 telafisi var, ama hayvanlarımızın gerçek Q10'unu ölçmeden açmıyoruz. Deneyi 20 ± 2 °C'de tutuyoruz. `[DOLDUR: ölçülen sıcaklık aralığı]`
 
 **S: Işık hayvanları etkilemez mi?**
-C: Etkiler, Daphnia ışığa yönelir. 28 Kasım'daki ilk 2 saatlik kayıtta görünen hayvan sayısı ve aktivite düştü ve dedektör alarm verdi; yan ışığa kaçış ilk şüphemiz ama tek açıklama olarak kabul etmiyoruz (takip kaybı, sıcaklık, kültür stresi de olası). Bu kayıt bize bir şeyi kesin gösterdi: deney düzeni kontrolsüzse sistem "anormal" der. O yüzden ışığı yalnızca alttan, eşit ve sabit veriyoruz ve sahte değişim kontrol koşuları yapıyoruz.
+C: Etkiler, Daphnia ışığa yönelir. 28 Kasım'daki ilk 2 saatlik kayıtta görünen hayvan sayısı ve aktivite düştü ve dedektör alarm verdi; yan ışığa kaçış ilk şüphemizdi ama analiz bunu tek açıklama olarak desteklemiyor: bir bölümde hayvan sayısı sabitken hız düştü. Sıcaklık, oksijen, kamera pozlaması ve kültür sağlığı da açık sebepler. Bu kayıt bize bir şeyi kesin gösterdi: deney düzeni kontrolsüzse sistem "anormal" der. O yüzden ışığı yalnızca alttan, eşit ve sabit veriyoruz ve sahte değişim kontrol koşuları yapıyoruz.
 
 **S: Hayvanlar üst üste binerse takip bozulmaz mı?**
 C: Bozulabilir; bu yüzden tek tek hayvan kimliğine değil, popülasyon düzeyindeki medyan metriklere dayanıyoruz. Hücre derinliği 4–5 mm (hayvanlar odak düzleminde kalsın) ve hücrede 8–10 hayvan.

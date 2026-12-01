@@ -55,6 +55,8 @@ Kaynak `app/sketch/safety.h`, testler `app/tests/test_safety.cpp`. Testler kural
 
 Project Hub taslağındaki "ALARM 4:31'de", "beş bağımsız 24 saatlik koşuda yanlış alarm yok" ve "simüle 48 saatte günde ~3 yanlış alarm" sayıları **simülasyondur** ve metinde öyle etiketli kalmalı. Bu sayılar bu oturumda betikle yeniden üretilmedi; Konu 2 sentetik FP/FN testlerini yeniden çalıştırıyor.
 
+**Düzeltme (Konu 2, PR #68, `docs/bilim/algoritma-denetimi.md`):** `anomaly.py` yorumundaki "bağımsız gürültüde yılda birden çok daha az yanlış alarm" iddiası yanlış. Bağımsız pencerelerde beklenen yaklaşık yılda 1–4 alarm ve günde ~2 uyarı; 28 Kasım verisindeki pencere korelasyonuyla (φ ≈ 0,3) günde ~1 alarm. Bu yüzden yazıda **yanlış alarm oranı için hiçbir sayı simülasyondan alınmaz**; eşikler değişmedi, oran ancak ≥ 48 sa temiz su kaydından ölçülür (D1/D2).
+
 ### Kartta çalışma [K]
 
 | İddia | Seviye | Kanıt |
@@ -69,7 +71,7 @@ Project Hub taslağındaki "ALARM 4:31'de", "beş bağımsız 24 saatlik koşuda
 
 | Gözlem | Durum |
 |---|---|
-| 28 Kas kayıtlarında görünen hayvan sayısı düştü (koşu 1: ilk 10 pencere ort. 30,4 → son 10 pencere 19,1; koşu 2: 17,6 → 9,9) ve dedektör iki koşuda da ALARM'a gitti (`active_fraction down`) | Ölçüm [K]. **Sebep doğrulanmadı.** "Yan ışığa kaçış (phototaxis)" ön açıklamadır; ışık, takip kaybı, oksijen, sıcaklık (sensör yoktu, `temp_c` boş), kültürün stresli olması ve kısa öğrenme süresi (o gün `learn_windows`) de olası. Konu 2 inceliyor. Metinde "bir kirlilik tespiti" diye **kullanılmaz**. |
+| 28 Kas kayıtlarında görünen hayvan sayısı düştü (koşu 1: ilk 10 pencere ort. 30,4 → son 10 pencere 19,1; koşu 2: 17,6 → 9,9) ve dedektör iki koşuda da ALARM'a gitti (`active_fraction down`) | Ölçüm [K]. **Sebep doğrulanmadı.** Konu 2'nin analizine göre koşu 1'in 11:57–12:57 bölümünde hayvan sayısı sabitken hız ve aktif oran düştü (yani yalnızca kadrajdan çıkma açıklamıyor); koşu 2'de sayı ~19'dan ~10'a indi. "Yan ışığa kaçış (phototaxis)" yalnızca olası nedenlerden biridir; ışık, takip kaybı, oksijen, sıcaklık (sensör yoktu, `temp_c` boş), kamera pozlaması, kültürün stresli olması ve kısa öğrenme süresi (o gün `learn_windows`) de olası. Konu 2 inceliyor. Metinde "bir kirlilik tespiti" diye **kullanılmaz**. |
 | Koşu 1'de `t_end_s` bir kez sıfırlanıyor | Uygulama koşu sırasında yeniden başlamış olabilir; Konu 2 / Konu 5 bakıyor |
 
 ## 3. Doğrulanmamış iddialar (fiziksel test bekliyor)
