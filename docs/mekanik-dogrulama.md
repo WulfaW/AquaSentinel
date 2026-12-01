@@ -155,4 +155,19 @@ Kutu v2 (taban, kapak, marka plakası, ayak) ve tepsi köşesi: hepsi kapalı, t
 
 Hortumun numune/atık kabına, pompa ve valf ağızlarına girmesi ve sıcaklık probunun suda olması beklenen temaslardır.
 
-Bu bölüm Konu 1 parçaları geldikçe güncellenecek.
+### 7.2 Konu 1 ara denetimi (PR #74, dal `claude/project-thread-st1uob`)
+
+29 yeni STL'in hepsi kapalı, tek gövde ve `parts.py` ile aynı. Kamera tutucu düzeltmesi (`stop_h` 4,0) doğrulandı: 4 mm hücrede kelepçe ile durdurucu arası 1,1 mm. Bir takım Konu 1 parçası: PETG ≈ 176 g, PLA ≈ 106 g.
+
+| Parça | Bulgu | Önem |
+|---|---|---|
+| `lid_tube_gland`, `probe_lid_gland` | Hortum/prob deliği ve havalandırma **kör**: kesim sap boyundan 0,4 mm kısa, uçta 0,4 mm kapak kalıyor | Bloklayıcı |
+| `probe_rim_clip` | Somun yuvası ile prob kovanı arası 0,31 mm; z = 5,1'de havada başlayan parça; 0,06 mm yarık | Bloklayıcı |
+| `tablet_leg_top` | 40 × 40 mm tavan desteksiz (z = 10,1) | Baskı yönü/destek |
+| `scale_target_d4/d5` | 13 mm köprü; 180° çevrilince overhang yok | Baskı yönü |
+| Hortum klipsleri | %72 açıklık makul (sert tüpte ~%2,7 uzama); dudak uçları 24° bıçak ağzı | Uçları körelt |
+| `esp32cam_adapter` | Ray dudakları 0,7 mm | ≥ 1,2 mm önerilir; kart ölçülmeli |
+| `flow_cell_alt_d4/d5` | Ø4,2 (M5 kılavuz) 6 mm derin, altında 1,1 mm taban; basılabilir | Diş sızdırmazlığı fiziksel test |
+| `cab_foot`, `led_corner` | 0,02 mm yarık | Düşük |
+
+Bu bölüm düzeltmeler geldikçe güncellenecek.

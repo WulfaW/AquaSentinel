@@ -63,7 +63,7 @@ FASTENER_HOLES = [  # (name, d_min, d_max)
     ("M2 clearance", 2.2, 2.45),
     ("M3 pilot (self-tapping / tapped)", 2.45, 2.95),
     ("M3 clearance", 3.1, 3.7),
-    ("M3 heat-set insert", 3.9, 4.3),
+    ("M3 heat-set insert or M5 tap drill (4.2)", 3.9, 4.3),
     ("M4 clearance", 4.3, 4.8),
     ("M5 clearance", 5.3, 5.8),
     ("16 mm panel button", 16.0, 16.6),
@@ -91,6 +91,12 @@ RULES = [
                                                                  "PLA only for the first coupons and soak test",
                             {"walls": 4, "infill": 1.0})),
     ("camera-holder/", PartRule("camera holder", "PLA", "dry, stiff (PLA E ~3.5 GPa > PETG ~2 GPa), indoor")),
+    ("parts/stl/flow_cell_alt", PartRule("alternative flow cell (water contact)", "PETG",
+                                         "water contact; natural/uncoloured", {"walls": 4, "infill": 1.0})),
+    *[(f"parts/stl/{k}", PartRule("wet-zone part", "PETG", "touches water/tubing or sits in the leak tray"))
+      for k in ("lid_", "probe_", "container_", "tube_clip", "pump_", "valve_")],
+    *[(f"parts/stl/{k}", PartRule("dry part (camera, light, cabinet)", "PLA", "dry, indoor, stiffness matters more"))
+      for k in ("esp32", "tablet_", "led_", "diffuser", "cab_", "scale_target")],
     ("assembly/", PartRule("device frame / tray parts", "PETG", "sits in or next to the leak tray (wet zone)")),
     ("enclosure/", PartRule("electronics enclosure", "PETG", "splash zone; clear PETG lid shows the LED matrix")),
 ]
@@ -204,6 +210,11 @@ def thickness_map(tm: trimesh.Trimesh, m: Manifold):
                 if not hits:
                     continue
                 t = float(np.linalg.norm(np.asarray(hits[0].position) - o)) + 1e-3
+                hn = np.asarray(hits[0].normal, dtype=float)
+                hn /= max(np.linalg.norm(hn), 1e-9)
+                # opposite faces of a real wall are parallel; at a sharp edge (wedge) they meet at an angle
+                if sign < 0 and float(np.dot(hn, n)) > -0.97:
+                    k = "edge"
                 rows.append((t, k, *map(float, p), float(areas[i]) / len(pts)))
     return rows
 
@@ -413,6 +424,12 @@ def audit_part(path: Path):
             c = weak[0]
             res["warn"].append(f"{len(weak)} thin {kind} area(s) under {warn:.1f} mm, thinnest {c[0]:.2f} mm at "
                                f"({c[2]:.1f}, {c[3]:.1f}, {c[4]:.1f})")
+
+    sharp = thin_spots(rows, "edge", WALL_FAIL, min_area=1.0)
+    if sharp:
+        c = sharp[0]
+        res["warn"].append(f"{len(sharp)} sharp edge(s) thinner than {WALL_FAIL} mm (wedge, not a wall), e.g. at "
+                           f"({c[2]:.1f}, {c[3]:.1f}, {c[4]:.1f}): prints rounded/fragile; round or blunt it if it carries load")
 
     hl = holes(m)
     res["holes"] = []
@@ -708,6 +725,7 @@ GENERATORS = [  # (script, args, folder its --out tree mirrors)
     ("camera-holder/camera_holder.py", [], "camera-holder/stl"),
     ("camera-holder/camera_holder.py", ["--slide", "76x26"], "camera-holder/stl"),
     ("enclosure/enclosure.py", [], "enclosure/stl"),
+    ("parts/parts.py", [], "parts"),
 ]
 
 
