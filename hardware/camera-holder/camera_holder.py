@@ -50,7 +50,7 @@ class Params:
     window_y: float = 21.0
 
     stop_clear: float = 0.3  # gap between a stop and the cell frame
-    stop_h: float = 5.0
+    stop_h: float = 4.0  # stop top 1.1 mm under the clamp on the 4 mm cell (5.0 left 0.1 mm: a 1.0 mm slide let the clamp land on the stops)
 
     col_x: float = 24.0  # column cross-section
     col_y: float = 14.0
@@ -219,6 +219,11 @@ def check(p: Params, base: Manifold, carriage: Manifold):
     c = p.cell()
     for pt in ((35.0, c.frame_w / 2 + p.stop_clear + 0.05), (c.frame_l / 2 + p.stop_clear + 0.05, 10.0)):
         assert is_solid_at(base, (pt[0], pt[1], p.cell_z0 + 1.0)), f"no stop at {pt}"
+    # The clamp must press the cell, not land on the stops, even on a thin (1.0 mm) bottom slide
+    stop_top = p.base_t + p.stop_h + p.glass_t
+    clamp_underside_thin = p.base_t + 1.0 + c.thickness
+    assert clamp_underside_thin - stop_top >= 0.5, \
+        f"stops reach {clamp_underside_thin - stop_top:.2f} mm under the clamp with a 1.0 mm slide: lower stop_h"
     # The light window is open under the whole cavity
     for x, y in ((0, 0), (c.cavity_l / 2 - 0.5, c.chamber_w / 2 - 0.5), (-c.cavity_l / 2 + 0.5, -c.chamber_w / 2 + 0.5)):
         assert not is_solid_at(base, (x, y, p.base_t / 2)), "light window does not clear the cavity"

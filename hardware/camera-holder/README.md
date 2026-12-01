@@ -28,7 +28,7 @@ Hardware: 1 × M3 × 8 + 1 × M3 nut (same as the cell clamp). About 140 cm³ of
 
 ## Checks run on every build
 
-Both parts are closed single solids that start on the bed and fit a 220 × 220 × 250 mm printer; the cell, its bottom glass and its clamp (built from `flow_cell.py`) don't touch the base; the stops are within 0.35 mm of the frame; the light window is open under the whole cavity; the carriage at its lowest and highest positions touches neither the base nor the cell and keeps its window on the optical axis; the sleeve is bigger than the column.
+Both parts are closed single solids that start on the bed and fit a 220 × 220 × 250 mm printer; the cell, its bottom glass and its clamp (built from `flow_cell.py`) don't touch the base; the stops are within 0.35 mm of the frame and their tops stay ≥ 0.5 mm below the clamp even on a 1.0 mm bottom slide (1.1 mm on the 4 mm cell since 1 Dec: `stop_h` 5 → 4 mm, the clamp could land on the stops); the light window is open under the whole cavity; the carriage at its lowest and highest positions touches neither the base nor the cell and keeps its window on the optical axis; the sleeve is bigger than the column.
 
 ## Choosing the distance (optics)
 
