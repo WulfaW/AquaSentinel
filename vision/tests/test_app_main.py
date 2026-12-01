@@ -405,3 +405,54 @@ def test_pump_pulses_too_close_for_a_clean_window_stop_the_app(tmp_path, monkeyp
                  extra={"pump_on_s": 3, "pump_period_s": 10, "pump_settle_s": 8})
     supabase.close()
     telegram.close()
+
+
+def test_a_sparse_stream_is_not_judged_and_then_closes_the_valve(tmp_path, monkeypatch):
+    """Frames keep coming (no blind timeout), but only 3 per second: too few to measure speeds."""
+    real_capture = FakeCamera.capture
+
+    def sparse(self):
+        out = real_capture(self)
+        if 60.0 <= self.t < 150.0 and round(self.t * FPS) % 5:
+            return None
+        return out
+
+    monkeypatch.setattr(FakeCamera, "capture", sparse)
+    mcu, supabase, telegram = FakeMcu(), FakeSupabase(), FakeTelegram()
+    run_main(tmp_path, monkeypatch, mcu, supabase, telegram)
+    start = 1000.0
+
+    events = [(e["type"], e.get("detail") or "") for e in supabase.events()]
+    types_ = [t for t, _ in events]
+    bad = types_.index("STREAM_UNUSABLE")
+    assert "FPS" in events[bad][1]
+    lost = types_.index("MONITOR_LOST")
+    assert lost > bad and "camera stream unusable" in events[lost][1]
+    assert len(mcu.failsafes) == 1 and 60 + 30 <= mcu.failsafes[0] - start <= 60 + 5 + 30 + 20
+    assert "STREAM_OK" in types_[lost:] and "MONITOR_OK" in types_[lost:]
+    assert mcu.state == 2  # the stream recovered, but the valve stays closed until a human resets it
+    with open(tmp_path / "metrics.csv") as f:
+        ends = [float(r["t_end_s"]) for r in csv.DictReader(f)]
+    assert not [e for e in ends if 66 <= e <= 149]  # none of the sparse windows reached the detector
+
+
+def test_frames_are_measured_at_their_arrival_time(tmp_path, monkeypatch):
+    """A stream camera stamps each frame when it arrived; the pipeline must use that time."""
+    from aquasentinel import pipeline
+
+    seen = []
+    real_process = pipeline.Pipeline.process
+    monkeypatch.setattr(pipeline.Pipeline, "process",
+                        lambda self, t_s, frame: seen.append(t_s) or real_process(self, t_s, frame))
+    real_capture = FakeCamera.capture
+
+    def stamped(self):
+        out = real_capture(self)
+        self.frame_time = FakeCamera.clock.t - 0.25  # arrived a quarter second before the app took it
+        return out
+
+    monkeypatch.setattr(FakeCamera, "capture", stamped)
+    run_main(tmp_path, monkeypatch, FakeMcu(), FakeSupabase(), FakeTelegram())
+    assert len(seen) > 100
+    steps = np.diff(seen)
+    assert np.allclose(steps, 1 / FPS) and abs(seen[0] - (1 / FPS - 0.25)) < 1e-6

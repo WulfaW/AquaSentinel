@@ -32,6 +32,7 @@ from aquasentinel import AnomalyConfig, AnomalyDetector, Pipeline, PipelineConfi
 from aquasentinel.notify import TelegramNotifier
 from aquasentinel.snapshot import annotate, encode_jpeg
 from aquasentinel.streamcam import StreamCamera
+from aquasentinel.streamhealth import StreamHealth
 from aquasentinel.telemetry import Telemetry
 
 DATA = Path(os.environ.get("AQUASENTINEL_DATA", Path(__file__).resolve().parent.parent / "data"))
@@ -78,6 +79,13 @@ DEFAULTS = {
     # A pulsed pump stirs the water: windows that end less than window_s + pump_settle_s after a
     # pulse are not judged (the animals are carried along, not swimming).
     "pump_settle_s": 8,
+    # Video good enough to judge a window by: at least stream_min_fps processed frames per second and
+    # no gap between two frames longer than stream_max_gap_s. Worse windows are not judged; if the
+    # stream stays bad for stream_bad_timeout_s, monitoring counts as lost (valve closes). Loose
+    # defaults: the board ran at 9-17 FPS; set them from vision/stream_probe.py for the chosen camera.
+    "stream_min_fps": 5.0,
+    "stream_max_gap_s": 1.0,
+    "stream_bad_timeout_s": 30,
     # Annotated camera image: saved to data/snapshot.jpg and sent to the dashboard. 0 = off.
     "snapshot_period_s": 30,
     # Telegram alerts to the team (both needed; see app/README.md). Never commit the token.
@@ -218,6 +226,10 @@ class Monitor:
         self.last_stamp = None
         self.quiet_supported = False  # the MCU answered get_pump_quiet_ms at least once
         self.no_data_since = None  # start of the current run of NO_DATA windows
+        self.stream_health = StreamHealth(config["stream_min_fps"], config["stream_max_gap_s"])
+        self.stream_bad_timeout_s = config["stream_bad_timeout_s"]
+        self.stream_bad_since = None  # start of the current run of windows with unusable video
+        self.stream_problem = None
         self.monitor_lost = None  # why the animals can't be watched, while that lasts
         self._open_log()
 
@@ -311,7 +323,30 @@ class Monitor:
         window_s = metrics.t_end_s - metrics.t_start_s  # the real length, not the configured one
         return quiet_ms < (window_s + self.pump_settle_s) * 1000
 
+    def stream_unusable(self, metrics):
+        """True when the video of this window was too sparse to measure speeds (see streamhealth.py).
+        Such a window is not judged; a long run of them counts as lost monitoring."""
+        verdict = self.stream_health.check(metrics.t_start_s, metrics.t_end_s)
+        if verdict.ok:
+            if self.stream_problem:
+                log(f"camera stream usable again ({verdict.fps:.1f} FPS)")
+                self.send_event("STREAM_OK", f"{verdict.fps:.1f} FPS")
+            self.stream_bad_since = self.stream_problem = None
+            return False
+        if self.stream_bad_since is None:  # counted from when it is known, so the window that spans
+            self.stream_bad_since = metrics.t_end_s  # a camera outage doesn't report that outage again
+        if not self.stream_problem:
+            stats = getattr(self.camera, "stats", None)
+            extra = f"; stream {stats()}" if callable(stats) else ""
+            log(f"camera stream unusable, window not judged: {verdict.reason}{extra}")
+            self.send_event("STREAM_UNUSABLE", verdict.reason)
+        self.stream_problem = verdict.reason
+        self.frames = 0
+        return True
+
     def on_window(self, metrics, t):
+        if self.stream_unusable(metrics):
+            return
         if self.flow_disturbed(metrics):
             # The speeds are not reliable in stirred water, but "no animals visible" is: keep watching that.
             if metrics.n_tracks < self.detector.config.min_tracks or math.isnan(metrics.speed):
@@ -409,6 +444,8 @@ class Monitor:
                       else f"no camera image ({t - self.last_frame_t:.0f} s)")
         elif self.no_data_since is not None and t - self.no_data_since >= self.no_animals_timeout_s:
             reason = f"too few animals visible ({t - self.no_data_since:.0f} s)"
+        elif self.stream_bad_since is not None and t - self.stream_bad_since >= self.stream_bad_timeout_s:
+            reason = f"camera stream unusable ({self.stream_problem}; {t - self.stream_bad_since:.0f} s)"
         if reason and not self.monitor_lost:
             self.monitor_lost = reason
             log(f"monitoring lost: {reason}; stopping the heartbeat so the valve closes")
@@ -434,7 +471,11 @@ class Monitor:
             return
         self.frames += 1
         self.last_frame = frame
-        metrics = self.pipeline.process(t, frame)
+        # A stream camera stamps each frame when it arrived; measure with that, not with "now".
+        arrived = getattr(self.camera, "frame_time", None)
+        t_frame = arrived - self.t0 if isinstance(arrived, (int, float)) and not isinstance(arrived, bool) else t
+        self.stream_health.add(t_frame)
+        metrics = self.pipeline.process(t_frame, frame)
         if metrics:
             self.on_window(metrics, t)
         if self.snapshot_period_s and t - self.last_snapshot >= self.snapshot_period_s:

@@ -4,6 +4,7 @@
 |---|---|
 | [`bom.md`](bom.md) | Bill of materials |
 | [`flow-cell/`](flow-cell/) | Parametric flow cell model (Python) and printable STL files |
+| [`camera-holder/`](camera-holder/) | Parametric camera holder for the flow cell (base with cell stops and light window, column with mm scale, sliding camera carriage); design only, not printed yet |
 | [`enclosure/`](enclosure/) | Parametric electronics enclosure (Python) and printable STL files (base + lid) |
 | [`wiring/`](wiring/) | Pin map, connection table, KiCad schematic (with PDF), component test app |
 
