@@ -17,7 +17,9 @@ Yazdırıp test boyunca cihazın yanında tutun. Her satır elle doldurulur; bo�
 | Bitiş tarihi ve saati (planlanan) | |
 | Sorumlu kişi(ler) | |
 | Depo commit'i (`git rev-parse --short HEAD`) | |
-| Kartın `config.json` önemli ayarları (`learn_windows`, `threshold`, `polarity`, `mm_per_px`, `pump_on_s`, `pump_period_s`, `camera_source`) | |
+| Kartın `config.json` sonuçları etkileyen ayarları: `window_s`, `learn_windows`, `h_warning`, `h_alarm`, `threshold`, `polarity`, `min_area_px`/`max_area_px`, `mm_per_px`, `q10`, `pump_on_s`, `pump_period_s`, `pump_settle_s`, `camera_source` | |
+| `config.json`'un koşu adıyla saklanan kopyası (gizli değer içermediği kontrol edildi) | |
+| Koşudan önce eski `metrics.csv` arşive taşındı mı (yalnızca bu koşunun satırları) | |
 | Hücre sürümü ve derinlik (v2 4 mm / 5 mm), malzeme (PLA/PETG, renk) | |
 | Conta (silikon şerit / kordon çapı), silikon kürlenme süresi | |
 | Kamera (tablet / ESP32-CAM / diğer), yükseklik (mm) | |
@@ -29,7 +31,8 @@ Yazdırıp test boyunca cihazın yanında tutun. Her satır elle doldurulur; bo�
 
 ## 2. Başlangıç kontrolleri
 
-- [ ] Fotoğraf: düzeneğin tamamı, hücre yakın plan, kâğıt havlu altta (sızıntı için)
+- [ ] Fotoğraf: düzeneğin tamamı, hücre yakın plan
+- [ ] Sızıntı için (A ve C): suya birkaç damla gıda boyası, hücrenin, hortum bağlantılarının ve dikenlerin altına beyaz kâğıt havlu. Kuruyan damla bile renkli iz bırakır; havlu test bitene kadar değiştirilmez ve silinmez
 - [ ] Giriş kabı 48 saate yeter (rehber 06 Adım 2 hesabı)
 - [ ] Atık kabı taşmaz
 - [ ] Panelde cihaz görünüyor, son veri < 1 dk önce (C)
@@ -86,8 +89,8 @@ Uyarı, alarm, FAILSAFE, yeniden başlatma, elektrik kesintisi, kamera kopması,
 
 Geçme ölçütleri (önceden belirlenmiştir, sonradan değiştirilmez):
 
-- **A:** 48 sa boyunca hiçbir noktada damla yok.
-- **B:** Hücre suyundaki hareketsiz + ölü oranı kontrol kabından belirgin farklı değil (n küçük olduğu için sayılar olduğu gibi yazılır).
+- **A:** Hiçbir kontrolde damla yok **ve** test sonunda kâğıt havluda boya izi yok. (Havlu yoksa iddia yalnızca "kontrol saatlerinde sızıntı görülmedi" olarak yazılır.)
+- **B:** Kontrol kabında hareketsiz + ölü ≤ %10 (değilse test **geçersiz**, kültür sorunu; tekrar edilir). Test grubunda hareketsiz + ölü ≤ %10 **ve** kontrolden en fazla 1 hayvan fazla. Sayılar her durumda olduğu gibi yazılır.
 - **C:** Kesintisiz 48 sa; temiz suda yanlış alarm 0; hücrede hareketsiz + ölü ≤ %10; uygulama kendiliğinden yeniden başlamadı (başladıysa saatini yaz).
 
 Kalırsa sebep ve sonraki adım:

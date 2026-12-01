@@ -20,13 +20,13 @@ Durum: `[ ]` yapılmadı · `[x]` geçti · `[!]` kaldı (not yaz, silme).
 | G6 | Uygulamayı durdur (`docker stop` / App Lab stop) | ≤ 6 sn'de pompa durur, valf kapanır, FAIL | Kronometreli video, 3 tekrar | #60 | [ ] |
 | G7 | Linux'u yeniden başlat (`sudo reboot`) | Valf açılış boyunca kapalı, açılınca da FAILSAFE'te kalır | Video | #60 | [ ] |
 | G8 | 12 V fişini çek, geri tak | Kesintide valf kapanır (NC), geri gelince FAILSAFE | Video | #60 | [ ] |
-| G9 | Kamera akışını kes (tablet/ESP32 kapat) | ≤ 10 sn + 6 sn içinde valf kapanır, olay günlüğünde sebep | Video + log | #60 | [ ] |
+| G9 | Kamera akışını kes (tablet/ESP32 kapat) | Valf/pompa **≤ 20 sn** içinde kapanır (10 sn kamera zaman aşımı + 6 sn heartbeat + döngü ve heartbeat aralığı payı); ayrıca iki ara süre ayrı yazılır: kesme → logda "monitoring lost", log → FAIL | Kronometreli video + log | #60 | [ ] |
 | G10 | Kamerayı dondur (aynı kareyi tekrarla ya da lensi kapat) | Donma algılanır, valf kapanır | Video + log | #60 | [ ] |
 | G11 | Hayvan yok (boş hücre) 30 sn | İzleme kaybı → valf kapanır | Log | #60 | [ ] |
 | G12 | Dashboard'dan reset iste (alarm varken) | Valf **kapalı kalır**; `REMOTE_RESET` ve `REMOTE_RESET_ACK` kaydı | Ekran + video | #54 | [ ] |
 | G13 | Dedektör ALARM (`raise_alarm` ya da kirletici) | Pompa durur, valf kapanır, buzzer + matris; yalnızca düğme açar | Video | #60 | [ ] |
 | G14 | Pompa kalkışında 12 V çökmesi kartı resetlemez | 50 ardışık darbe, kart açık kalır | Log (uptime) | #11 | [ ] |
-| G15 | MOSFET ve valf ısınması: valf 1 sa açık | Modül ve bobin elle tutulabilir (< ~60 °C) | Ölçüm/not | #11 | [ ] |
+| G15 | MOSFET ve valf ısınması: valf 1 sa açık | **Elle dokunmadan** ölçülür (multimetrenin termokupl probu ya da IR termometre): MOSFET modülü ve bobin, üreticinin verdiği sınırın altında; sınır bilinmiyorsa 60 °C üstü "kaldı" sayılır | Ölçüm tablosu | #11 | [ ] |
 | G16 | Ana şalter kapalı → pompa ve valf durur, kart açık kalır | Elle kesme çalışır | Video | #11 | [ ] |
 | G17 | MCU kilitlenmesi (test sketch'inde sonsuz döngü, **ayrı test uygulamasıyla**) | Ne olduğu gözlenir ve yazılır (watchdog yok; beklenen: çıkışlar son durumda kalır → şalter gerekir) | Not | Konu 1 | [ ] |
 
@@ -48,7 +48,7 @@ Durum: `[ ]` yapılmadı · `[x]` geçti · `[!]` kaldı (not yaz, silme).
 | # | Test | Geçme ölçütü | Kanıt | Issue | Durum |
 |---|---|---|---|---|---|
 | B1 | Kültür sağlıklı | Ölüm < %10/hafta, yavru var, koku yok | Not + foto | #3 | [ ] |
-| B2 | Malzeme bekletme: hücre suyunda 48 sa, 5–10 hayvan, kontrol kabıyla | Hareketsiz oranı kontrolden farksız | [48 sa formu](dayanim-testi-48s.md) | #56 | [ ] |
+| B2 | Malzeme bekletme: basılı parça + kürlenmiş silikon bekletilmiş suda 48 sa, 5–10 hayvan, aynı sayıda hayvanla kontrol kabı | Kontrolde hareketsiz + ölü ≤ %10 (değilse test geçersiz, tekrar); test grubunda hareketsiz + ölü ≤ %10 **ve** kontrolden en fazla 1 hayvan fazla | [48 sa formu](dayanim-testi-48s.md) | #56 | [ ] |
 | B3 | Hücrede 24 sa (akışlı, temiz su) | Hareketsiz ≤ %10 | Sayım | #46 | [ ] |
 
 ## O · Ölçüm ve kalibrasyon

@@ -39,9 +39,9 @@ Kaynak `app/sketch/safety.h`, testler `app/tests/test_safety.cpp`. Testler kural
 |---|---|---|
 | Panelden reset valfi açmaz; kart `REMOTE_RESET` + `REMOTE_RESET_ACK` kaydeder, `request_reset` çağrılmaz | [Y] | `app/python/main.py`, `vision/tests/test_app_main.py` |
 | Kamera 10 sn görüntü vermezse, görüntü donarsa ya da 30 sn yeterli hayvan görünmezse heartbeat bilerek kesilir | [Y] | `main.py`, `test_app_main.py` (taklit kamera/MCU ile) |
-| Pompa darbesinden sonra `pump_settle_s` (8 sn) içindeki pencereler yargılanmaz | [Y] | `main.py`, `test_app_main.py` |
+| Pompa durduktan sonra `window_s + pump_settle_s` (10 + 8 = 18 sn) dolmadan biten pencereler yargılanmaz | [Y] | `main.py`, `test_app_main.py` |
 | İnternet yokken telemetri SQLite tamponunda bekler, tespit ve valf kararı internete bağlı değildir | [Y] | `aquasentinel/telemetry.py`, `test_telemetry.py` |
-| Veritabanına yazma yalnızca cihaz sırrıyla `ingest()` üzerinden | [Y] | `dashboard/supabase/schema.sql`, `schema.test.mjs` (CI `npm run test:sql`) |
+| Telemetri (ölçüm, olay) yalnızca cihaz sırrıyla `ingest()` üzerinden yazılır; tek başka yazma yolu, giriş yapmış ekip üyesinin `request_reset` RPC'siyle reset **isteği** kaydetmesidir (valfi açmaz) | [Y] | `dashboard/supabase/schema.sql`, `schema.test.mjs` (CI `npm run test:sql`) |
 | Depo geçmişinde bilinen anahtar desenleri yok | [Y] | CI `scripts/check-secrets.sh` (değerleri yazdırmaz). Konu 6 ayrıca denetliyor. |
 
 ### Görüntü işleme ve dedektör [S]
@@ -104,7 +104,7 @@ Her satırın testi [`fiziksel-dogrulama.md`](fiziksel-dogrulama.md) listesinded
 
 | Taslaktaki ifade | Sorun | Önerilen düzeltme |
 |---|---|---|
-| "spots stress in seconds" (kısa açıklama) | Gerçek veri yok; simülasyonda 31 sn | Gerçek tepki süresi ölçülene kadar "within minutes" ya da ölçülen değer |
+| "spots stress in seconds" (kısa açıklama) | Gerçek veri yok; simülasyonda 31 sn | Tepki süresi fiziksel testle ölçülene kadar **süre ifadesi hiç kullanılmaz** (ör. "spots stress and closes the water"); ölçülünce gerçek değer |
 | "closes the water valve" / "vanayı kapatır" (her yerde) | Valf seçilmedi (#50) | Valf alınırsa kalsın + test kanıtı; alınmazsa "stops the pump and the flow" |
 | "sends a Telegram message with a camera image" | Bot kurulmadı (#59) | Kurulup denenince kalsın, yoksa çıkar |
 | "We ... tested every material that touches the water for toxicity first" | 48 sa test yapılmadı (#56) | Test yapılınca sonucu yaz |

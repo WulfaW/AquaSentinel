@@ -13,11 +13,11 @@ Runs as the Python half of an Arduino App Lab app.
 | Module | Job |
 |---|---|
 | capture (`main.py`, `streamcam.py`) | Frames from the App Lab camera, or from an HTTP MJPEG / RTSP stream set by `camera_source` (today: a tablet running DroidCam; candidate: ESP32-CAM, #51), or from a recorded video in replay mode. A lost stream reconnects on the next read. |
-| `detect` | Finds the animals in each frame. `polarity="dark"`/`"light"`: difference from a background frame of the empty cell (still animals are found too). `polarity="color"`: orange-brown animals by red minus blue against the local average, no background frame; **this is the mode running on the board** (threshold 18, 20–600 px at 960×540). |
-| `track` | Greedy nearest-neighbour tracks on timestamps, so speeds stay right when the frame rate varies. Identities may swap when animals cross; all metrics are population medians. Pixel → mm with `mm_per_px` (today an estimate, calibration #53). |
-| `metrics` | Per 10 s window: median of per-animal mean speeds, fraction of animals active, animals visible, animals tracked, mean vertical position. |
+| `detect` | Finds the animals in each frame. `polarity="dark"`/`"light"`: difference from a background frame of the empty cell (still animals are found too). `polarity="color"`: orange-brown animals by red minus blue against the local average, no background frame; **this is the mode running on the board** (threshold 18, 20–600 px at 960×540). The app still loads `data/background.png` at start in every mode, and captures one (cell should be empty) if the file is missing or `capture_background` is true; colour mode just doesn't use it for segmentation. |
+| `track` | Greedy nearest-neighbour tracks on timestamps, so speeds stay right when the frame rate varies. Identities may swap when animals cross, so the alarm metrics are population-level rather than per-animal. Pixel → mm with `mm_per_px` (today an estimate, calibration #53). |
+| `metrics` | Per 10 s window: speed = median of per-animal mean speeds; active fraction = share of tracked animals above the activity threshold; animals visible = median count per frame; animals tracked = count of tracks long enough to measure; vertical position = mean over all detections. |
 | `anomaly` | Robust z-scores (median, MAD) against a rolling clean-water baseline, accumulated by a two-sided CUSUM (k 1, warning 4, alarm 7) → `LEARNING` / `NORMAL` / `WARNING` / `ALARM` / `NO_DATA`. `ALARM` latches until reset. Learning: 30 windows by default, **180 windows (30 min) in the board's `config.json`**. Q10 temperature compensation exists but stays off until Q10 is measured. |
-| monitoring guard (`main.py`) | No new frame for 10 s, a frozen (repeated) frame, or too few animals for 30 s → monitoring lost → the heartbeat stops on purpose, so the MCU shuts the water. Windows that end within `pump_settle_s` (8 s) of a pump pulse are not judged. |
+| monitoring guard (`main.py`) | No new frame for 10 s, a frozen (repeated) frame, or too few animals for 30 s → monitoring lost → the heartbeat stops on purpose, so the MCU shuts the water. A window is judged only if it ends at least `window_s + pump_settle_s` after the pump last stopped (10 + 8 = 18 s with the current settings), so the whole window lies in still water. |
 | link (`main.py`) | Heartbeat every 2 s, `raise_alarm`, pump pulse settings; reads MCU state, pump quiet time and temperature over Bridge. |
 | `telemetry` | Pushes readings, events and snapshots to Supabase; buffers in SQLite when offline and polls dashboard commands (reset requests). |
 | `notify` | Telegram messages (set up pending, #59). |
@@ -101,7 +101,7 @@ The heartbeat from Linux catches a dead or frozen **Linux side**. It cannot catc
 | Temperature sensor | Included | Swimming speed rises with temperature; without it, a warm afternoon looks like an anomaly |
 | Heartbeat timing | 2 s period, 6 s timeout | Three missed heartbeats; fast enough to matter, tolerant of short CPU spikes; tune during tests |
 | Boot state | `FAILSAFE` until a human resets | A crash-and-reboot of Linux must not silently reopen the valve |
-| Power | One 12 V supply via VIN, camera on an OTG adapter | Robotistan sells no PD hub; fewer parts and one plug. A PD hub is the fallback if the OTG test fails. |
+| Power | One 12 V supply via VIN for the board and actuators; the camera (today a tablet over Wi-Fi) has its own supply | A USB camera on an OTG adapter is an option only if a wired camera is chosen (#51); Robotistan sells no PD hub, so a PD hub is the fallback if that OTG test fails. |
 | Valve actuation | Direct-acting (0 bar) solenoid | Pilot-operated valves need line pressure and stay shut on gravity flow |
 | Offline behaviour | Device works fully without internet | Detection and valve control never depend on Supabase |
 

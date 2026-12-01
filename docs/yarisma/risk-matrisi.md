@@ -14,7 +14,7 @@ Puanlama: Olasılık (O) ve Etki (E) 1–5; Skor = O × E. **≥ 15 kırmızı**
 | P4 | Valf uygun değil ya da alınmaz | 3 | 3 | 9 | Pompa durdurma tek kapama olur; güvenlik iddiası daraltılır ([`iddialar.md`](iddialar.md)) | #50, 3 Ara | WulfaW |
 | P5 | Kamera kararı gecikir / ESP32-CAM odak tutmaz | 3 | 3 | 9 | Tabletle devam (çalışıyor [K]) | #51, 5 Ara | WulfaW |
 | P6 | Temiz su baseline'ında yanlış alarm çok | 3 | 4 | 12 | Önce ışık/sıcaklık düzeni; eşikleri **yalnızca** baseline verisiyle ve ayrı veriyle doğrulayarak ayarla | D2 sonucu | WulfaW, Konu 2 |
-| P7 | Kirletici testi için laboratuvar desteği yok | 3 | 3 | 9 | NaCl ev/okul koşullarında güvenli; OECD 202 kısmını "yapılamadı" diye dürüstçe yaz | 8 Ara | WulfaW |
+| P7 | Kirletici testi için laboratuvar desteği yok | 3 | 3 | 9 | Hiçbir kirletici maruziyeti, sorumlu bir öğretmen/laboratuvar sorumlusunun onayı ve atık kuralları (rehber 07) olmadan yapılmaz. Onay yoksa kirletici koşuları yapılmaz ve OECD 202 kısmı "yapılamadı" diye dürüstçe yazılır | 8 Ara | WulfaW |
 | P8 | Yanlış/abartılı iddia yayında kalır (jüri güveni) | 3 | 4 | 12 | [`iddialar.md`](iddialar.md) §4 tablosu, yayın öncesi kapı | 21 Ara gözden geçirme | WulfaW |
 | P9 | Depoda gizli anahtar sızıntısı (repo public olacak) | 2 | 5 | 10 | CI `check-secrets.sh`, Konu 6 denetimi, `.env` git-ignored | Yayından önce son tarama | WulfaW |
 | P10 | Demo videosu son güne kalır | 3 | 4 | 12 | Kartsız prova (rehber 05), parçalar gelince hemen kısa çekimler | 22 Ara | WulfaW |

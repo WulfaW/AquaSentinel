@@ -44,7 +44,7 @@ Pencere 10 sn. Dedektör: robust z (medyan, MAD) + iki taraflı CUSUM, `k = 1`, 
 | Işık | Yalnızca alttan, eşit, sabit parlaklık; kabin ile dış ışık kesilir | Phototaxis (bkz. §5) |
 | Sıcaklık | 20 ± 2 °C, sürekli kayıt | Hız Q10 ile değişir |
 | Besleme | Kayıt boyunca yok | Yem/alg yanlış tespit üretir; OECD 202 de beslemez |
-| Akış | Darbeli pompa (ör. 1–3 sn / 60 sn), darbeden sonra 8 sn yargılanmaz | Sürekli akış hayvanları savurur |
+| Akış | Darbeli pompa (ör. 1–3 sn / 60 sn); pompa durduktan sonra `window_s + pump_settle_s` (10 + 8 = 18 sn) dolmadan biten pencereler yargılanmaz | Sürekli akış hayvanları savurur |
 | Kör/rastgele | Koşu sırası rastgele; test kabını hazırlayan, panel okumasını yapandan farklı kişi olabilirse yazılır | Beklenti yanlılığını azaltır |
 | Kontrol | Sahte değişim koşusu (H3) her gün en az bir kez | Hortum değiştirme, kabarcık, sıcaklık şoku kendi başına alarm vermemeli |
 
@@ -79,7 +79,8 @@ Bir metrik değişimi görüldüğünde, "kirlilik" demeden önce şunlar elenme
 
 ## 6. Veri kaydı ve bütünlük
 
-- Ham veri değiştirilmez: kartın `metrics.csv`'si tarih/koşu adıyla saklanır (`data/raw/` biçimi: `YYYY-MM-DD_<tür>_<no>.csv`).
+- Ham veri değiştirilmez. Kart `data/metrics.csv`'ye **ekleyerek** yazar ve `t_end_s` her uygulama başlangıcında sıfırlanır; bu yüzden **her koşudan önce** eski dosya arşiv adıyla taşınır (kartta `mv data/metrics.csv data/<önceki-koşu-adı>.csv`), uygulama yeniden başlatılır ve yeni dosya yalnızca o koşuyu içerir. Koşu dosyası `data/raw/` biçimiyle saklanır: `YYYY-MM-DD_<tür>_<no>.csv`. Aynı dosyayı iki koşu adıyla kopyalamayın (veri iki kez sayılır).
+- Her koşuyla birlikte kartın `data/config.json` kopyası (gizli değer içermediği kontrol edilerek) koşu adıyla saklanır; eşikler, pencere ve öğrenme ayarı ancak böyle tekrar üretilebilir.
 - Her koşunun not satırı rehber 06/07'deki CSV şablonuyla tutulur (saat, derişim, T0, gecikme, sıcaklık, hayvan sayısı, gözlem).
 - Demo modu verisi gerçek telemetriye karışmaz (Konu 6 doğruluyor); yazıdaki grafikler **yalnızca** gerçek koşu CSV'lerinden üretilir ve hangi dosyadan üretildiği altına yazılır.
 - Başarısız, kesilen ve "alarm yok" koşuları silinmez.

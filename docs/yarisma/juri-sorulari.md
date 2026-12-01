@@ -79,7 +79,7 @@ C: Parametrik Python modelinden basılan çerçeve, alt cam yapıştırılı, ü
 C: `[DOLDUR: gerçekten ödenen]`. Planlanan Robotistan sepeti ≈ 1.060 TL; kart yarışma kitinden. İşletme maliyeti 0 TL (ücretsiz Supabase, Vercel, Telegram planları). Kullanılmayan parçayı listeye yazmıyoruz.
 
 **S: Veriler nerede? İnternet giderse?**
-C: Tespit ve valf kararı tamamen cihazda; internet gerekmez. Veriler Supabase'e gider; bağlantı yoksa kartta SQLite'ta bekler ve sonra sırayla gönderilir. Panel herkese açık okunur, yazma yalnızca cihazın kendi sırrıyla ve veritabanının kendi kurallarıyla (RLS) mümkün.
+C: Tespit ve valf kararı tamamen cihazda; internet gerekmez. Veriler Supabase'e gider; bağlantı yoksa kartta SQLite'ta bekler ve sonra sırayla gönderilir. Panel herkese açık okunur. Ölçümleri yalnızca cihaz kendi sırrıyla yazabilir; giriş yapmış ekip üyeleri yalnızca reset isteği kaydedebilir (valfi açmaz). Bu kurallar veritabanının içinde (RLS ve fonksiyonlar) uygulanıyor.
 
 ## Sınırlar (sorulmadan söyleyin)
 
