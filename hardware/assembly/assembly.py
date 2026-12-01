@@ -85,7 +85,7 @@ class Layout:
 
     # Inside the tray (tray-inner coordinates, from its front-left inner corner)
     axis_xy: tuple = (175.0, 222.0)  # optical axis = chamber centre = light cabinet centre
-    led_pad: tuple = (240.0, 170.0, 6.0)  # w, d, h; centred 10 mm behind the axis (hardware/parts). MEASURE
+    led_pad: tuple = (240.0, 170.0, 6.0)  # w, d, h; centred on the optical axis so its corner locators stay inside the cabinet. MEASURE
     camera_distance: float = 80.0  # plate underside above the chamber mid-plane (set by the lens, see camera-holder)
     pump_xy: tuple = (390.0, 285.0)  # pump seat centre
     valve_xy: tuple = (390.0, 180.0)  # valve base centre
@@ -250,11 +250,11 @@ def build(L: Layout | None = None):
     t = L.tray_origin
     ax_, ay_ = t[0] + L.axis_xy[0], t[1] + L.axis_xy[1]
     pw, pd, ph = L.led_pad
-    add("led_pad", "A5 LED arka ışık paneli (yer tutucu)", box(ax_ - pw / 2, ay_ + 10 - pd / 2, t[2], ax_ + pw / 2,
-        ay_ + 10 + pd / 2, t[2] + ph), C["pad"], "buy", "MEASURE", explode=(0, 0, 30))
+    add("led_pad", "A5 LED arka ışık paneli (yer tutucu)", box(ax_ - pw / 2, ay_ - pd / 2, t[2], ax_ + pw / 2,
+        ay_ + pd / 2, t[2] + ph), C["pad"], "buy", "MEASURE", explode=(0, 0, 30))
     corners_l = Manifold()
     for (sx, sy), ang in (((1, 1), 180), ((-1, 1), 270), ((-1, -1), 0), ((1, -1), 90)):
-        corners_l += K["led_corner"].solid.rotate([0, 0, ang]).translate([ax_ + sx * 120, ay_ + 10 + sy * 85, t[2]])
+        corners_l += K["led_corner"].solid.rotate([0, 0, ang]).translate([ax_ + sx * pw / 2, ay_ + sy * pd / 2, t[2]])
     add("led_corners", "LED panel köşe tutucusu (Konu 1)", corners_l, C["corner"], "konu1", K["led_corner"].status,
         "hardware/parts/stl/led_corner.stl", qty=4, explode=(0, 0, 15))
     oay = K["diffuser_frame"].extra["optical_axis_y"]
@@ -485,7 +485,7 @@ def check(L, ep, parts, ports):
         rule(f"{key} inside the tray (wet zone)", inside, f"{lo.round(1)}..{hi.round(1)}")
 
     # No solid overlaps (tubes/cables are drawn and may touch their ports)
-    solids = [p for p in parts if p.key not in ("cables", "tubing", "water", "cabinet")]
+    solids = [p for p in parts if p.key not in ("cables", "tubing", "water")]
     for i, a in enumerate(solids):
         for b in solids[i + 1:]:
             if (a.key, b.key) in ALLOWED_CONTACT or (b.key, a.key) in ALLOWED_CONTACT:
