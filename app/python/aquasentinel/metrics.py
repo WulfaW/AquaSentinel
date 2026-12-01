@@ -77,11 +77,6 @@ class MetricsWindow:
         self._reset(None)
         return result
 
-    def discard(self) -> None:
-        """Drop the window in progress; the next frame starts a new one."""
-        self._reset(None)
-        self._last_t = None
-
     def flush(self, end_s: float) -> WindowMetrics | None:
         """Metrics for a partial last window, if it covers at least half a window."""
         if self._start is None or end_s - self._start < self.window_s / 2:

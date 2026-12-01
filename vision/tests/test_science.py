@@ -60,26 +60,43 @@ def test_irregular_frame_rate_keeps_speed():
     kept = [(i / 30.0, f) for i, f in enumerate(fs) if i == 0 or rng.random() > 0.4]
     full = feed(pipeline(), [(i / 30.0, f) for i, f in enumerate(fs)])
     sparse = feed(pipeline(), kept)
+    assert len(full) == len(sparse) == 2
     for a, b in zip(full, sparse):
         assert b.speed == pytest.approx(a.speed, rel=0.05)
         assert b.n_frames < a.n_frames
 
 
-def test_gap_in_frames_ends_tracks_and_window():
+def test_gap_in_frames_ends_tracks_and_is_reported():
     fs = frames(seconds=12.0)
     stamped = [(i / 30.0 + (3.0 if i >= 60 else 0.0), f) for i, f in enumerate(fs)]  # 3 s stall at 2 s
     p = pipeline()
     results = feed(p, stamped)
     assert p.gaps == 1
-    # The window in progress at the stall was dropped: the first one starts after it.
-    assert results and results[0].t_start_s >= 2.0 + 3.0
-    assert all(r.max_gap_s < 0.1 for r in results)
+    # The window spanning the stall still closes and shows the gap, so the app's stream-health
+    # check can refuse to judge it; no speed was linked across the stall.
+    assert results[0].max_gap_s == pytest.approx(3.0 + 1 / 30, abs=0.01)
+    assert all(r.max_gap_s < 0.1 for r in results[1:])
     assert all(r.speed == pytest.approx(60.0 * MM_PER_PX, rel=0.1) for r in results)
 
 
+def test_sparse_but_fresh_frames_still_close_windows():
+    """Distinct pictures every 2 s (slower than max_frame_gap_s): windows must keep closing so the
+    app can see the stream is unusable and fail closed, instead of silently never reporting."""
+    fs = frames(seconds=2.0)
+    p = pipeline()
+    results = feed(p, [(2.0 * i, fs[i]) for i in range(12)])
+    assert len(results) >= 3 and all(r.max_gap_s == pytest.approx(2.0) for r in results)
+
+
 def test_window_reports_horizontal_position():
-    r = feed(pipeline(), [(i / 30.0, f) for i, f in enumerate(frames())])[0]
-    assert 0.0 < r.mean_x < 1.0
+    p = pipeline()
+    xs = []
+    for i, f in enumerate(frames()):
+        r = p.process(i / 30.0, f)
+        xs.extend(d.x / SIZE[0] for d in p.detections)
+        if r:
+            break
+    assert r.mean_x == pytest.approx(sum(xs) / len(xs), rel=1e-9)
 
 
 def test_out_of_order_timestamps_are_skipped():

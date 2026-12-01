@@ -37,6 +37,8 @@ class Tracker:
         # least this many seconds of the track, which makes centroid jitter count far less and the
         # result depend less on the frame rate, at the cost of cutting corners on curved paths.
         # Off until it has been compared on real recordings (docs/bilim/algoritma-denetimi.md).
+        if not 0 <= speed_interval_s <= 5:
+            raise ValueError(f"speed_interval_s must be between 0 and 5 s, got {speed_interval_s}")
         self.speed_interval_s = speed_interval_s
         self.max_missed = max_missed  # frames a track may go undetected before it's dropped
         self.max_points = max_points  # history kept per track (for drawing trails)

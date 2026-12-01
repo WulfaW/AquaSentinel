@@ -56,8 +56,10 @@ def detrended_lag1(t_s: np.ndarray, x: np.ndarray) -> float:
     ok = ~np.isnan(x)
     if ok.sum() < 10:
         return math.nan
-    r = x[ok] - np.polyval(np.polyfit(t_s[ok], x[ok], 1), t_s[ok])
-    return float(np.corrcoef(r[:-1], r[1:])[0, 1])
+    r = np.full(len(x), math.nan)
+    r[ok] = x[ok] - np.polyval(np.polyfit(t_s[ok], x[ok], 1), t_s[ok])
+    pair = ~np.isnan(r[:-1]) & ~np.isnan(r[1:])  # only windows that really follow each other
+    return float(np.corrcoef(r[:-1][pair], r[1:][pair])[0, 1]) if pair.sum() > 2 else math.nan
 
 
 def replay(session: list[dict], learn: int) -> list[tuple[int, str, str, float]]:

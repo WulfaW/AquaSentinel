@@ -17,7 +17,7 @@ Eşikler (`k = 1`, uyarı 4, alarm 7, öğrenme 180 pencere, `threshold 18`, ala
 1. **28 Kasım düşüşünün tek açıklaması phototaxis değil.** Run 1'in ikinci oturumunda (11:57–12:57) görülen hayvan sayısı sabitken (~20–24) hız ve aktif oran son 20 dakikada düştü; yani bu bölümde düşüş "hayvanlar görüş alanından çıktı" ile açıklanamaz. Run 2'de (12:57–13:30) sayı 19'dan 10'a indi, ama hızdaki düşüş sayı hesaba katıldıktan sonra da sürüyor (yaklaşık −0,18 mm/s / 10 dk). Kayıtta x konumu, sıcaklık, ışık ve kamera pozlaması yok; bu yüzden neden belirlenemiyor. Ayrıntı: bölüm 3.
 2. **CUSUM yorumundaki "yılda birden çok daha az yanlış alarm" iddiası yanlıştı.** Bilinen baseline ve bağımsız pencerelerde bile 4 tek taraflı toplamın en büyüğüyle alarm (h = 7) yılda yaklaşık 1–4 kez, uyarı (h = 4) **günde ~2** kez. Pencereler arası korelasyon (28 Kasım'da gecikme-1 korelasyonu 0,2–0,5) bunu çok büyütüyor: φ = 0,3'te günde ~1 alarm, φ = 0,5'te ~9. Kod yorumu düzeltildi; eşikler değişmedi. Gerçek eşik ancak ≥ 48 saatlik temiz su kaydından `vision/baseline_report.py` ile seçilebilir. Bölüm 4.
 3. **Donmuş/tekrarlanan kareler sahte hareketsizlik üretiyordu.** Aynı resim tekrar gelince her hayvan o kare için hız 0 alıyordu, yani "hareketsizlik" kirlilik sinyaline benziyordu; donma bitince de izler kopuyordu. Artık tekrar eden kare boru hattına girmiyor. Bölüm 5.1.
-4. **Kamera takıldığında (kareler arası > 1 s) izler ve yarım pencere atılıyor**, sıralaması bozuk zaman damgaları yok sayılıyor. Seyrek kareli pencerenin yargılanmaması tek yerde, PR #67'nin `streamhealth.py` + `main.py` kuralında (< 5 FPS ya da > 1 s boşluk); dedektöre ayrı bir kopya eklenmedi. Bölüm 5.2.
+4. **Kamera takıldığında (kareler arası > 1 s) izler sıfırlanıyor**, boşluk pencerede `max_gap_s` olarak raporlanıyor, sıralaması bozuk zaman damgaları yok sayılıyor. Seyrek kareli pencerenin yargılanmaması tek yerde, PR #67'nin `streamhealth.py` + `main.py` kuralında (< 5 FPS ya da > 1 s boşluk); dedektöre ayrı bir kopya eklenmedi. Bölüm 5.2.
 5. **Kare-kare hız ölçümü FPS'e bağımlı olabilir.** Merkez noktası titremesi 0,3 px olsa 15 FPS'te hız ~%9, 30 FPS'te ~%30 fazla çıkıyor [SENTETİK]. Kartta FPS 9–17,5 arasında oynadı. Gerçek titreme bilinmiyor. İsteğe bağlı "kiriş hızı" (`speed_interval_s`) eklendi, **varsayılanı kapalı**: gerçek kayıtla karşılaştırılmadan açılmamalı. Bölüm 5.3.
 6. **Pencere çıktısına** `n_frames`, `max_gap_s` ve `mean_x` eklendi (CSV'ye yazılması Konu 5 / `main.py` işi). `mean_x` olmadan yan ışığa göç (phototaxis) hipotezi veriyle test edilemez.
 
@@ -139,11 +139,11 @@ Yorum:
 
 Sorun [KOD + SENTETİK]: DroidCam/ESP32 akışı donunca veya aynı kareyi tekrar gönderince her hayvan o kare için 0 hız alıyordu; donma bitince ilk hareket kapıdan büyük olduğu için izler kopuyordu. 0,8 s'lik donmada hız %9 düştü, iz sayısı 4'ten 6'ya çıktı. Uzun donmada (10 s'ye kadar, `blind_timeout_s` devreye girene kadar) bu "hız düştü" kanıtı olarak CUSUM'a girebilirdi.
 
-Çözüm: karenin 4'te 1 örneklemesi bir öncekiyle aynıysa kare boru hattına girmez (`skipped_repeats` sayacı). Gerçek sensör gürültüsü yüzünden iki gerçek kare hiç aynı olmaz; `main.py`'deki donmuş kare kontrolü de aynı varsayımı kullanıyor. Donma tamamen sürerse pencere kapanmaz, `main.py`'nin 10 s kuralı valfi kapatır (değişmedi).
+Çözüm: kare bir öncekiyle piksel piksel aynıysa kare boru hattına girmez (`skipped_repeats` sayacı). Gerçek sensör gürültüsü yüzünden iki gerçek kare hiç aynı olmaz; `main.py`'deki donmuş kare kontrolü de aynı varsayımı kullanıyor. Donma tamamen sürerse pencere kapanmaz, `main.py`'nin 10 s kuralı valfi kapatır (değişmedi).
 
 ### 5.2 Zaman boşlukları ve kare kapsamı
 
-- `max_frame_gap_s = 1,0`: iki kare arası > 1 s ise izler ve yarım pencere atılır. Önceden 5 s'lik bir takılmadan sonra kapı `max_speed × 5 s` = yüzlerce piksel oluyordu, başka hayvana bağlanma mümkündü.
+- `max_frame_gap_s = 1,0`: iki kare arası > 1 s ise izler sıfırlanır; pencere devam eder ve boşluğu `max_gap_s` ile bildirir, böylece seyrek ama taze kareler gelse bile pencereler kapanır ve `streamhealth.py` akışı kullanılamaz sayıp valfi kapatabilir (ilk sürümde pencere atılıyordu; Sourcery incelemesinin haklı bulgusu üzerine düzeltildi). Önceden 5 s'lik bir takılmadan sonra kapı `max_speed × 5 s` = yüzlerce piksel oluyordu, başka hayvana bağlanma mümkündü.
 - Zaman damgası öncekinden büyük değilse kare atlanır (`skipped_out_of_order`).
 - `WindowMetrics.n_frames` ve `max_gap_s`: pencerenin kaç kareden yapıldığı ve en uzun boşluğu.
 - Pencerenin yargılanıp yargılanmayacağına (< 5 FPS ya da > 1 s boşluk, `config.json`: `stream_min_fps`, `stream_max_gap_s`) **tek kaynak** `aquasentinel/streamhealth.py` ve `main.py`'dir (Konu 5, PR #67). Bu PR'ın ilk sürümündeki aynı amaçlı dedektör kapısı, iki ayrı kural olmasın diye kaldırıldı. `n_frames`/`max_gap_s` yalnızca bilgi olarak pencere çıktısında kaldı.
@@ -185,7 +185,7 @@ Pencere çıktısına yatay konum ortalaması eklendi. Kartın CSV'sine ve Supab
 
 - tekrar eden karelerin hızı düşürmemesi ve izleri koparmaması,
 - rastgele %40 kare kaybında hızın değişmemesi,
-- 3 s takılmada izlerin ve yarım pencerenin atılması,
+- 3 s takılmada izlerin sıfırlanması ve boşluğun raporlanması, 2 s'de bir gelen taze karelerde pencerelerin kapanmaya devam etmesi,
 - sırası bozuk zaman damgası, pencere kapsam alanları, `mean_x`,
 - gürültü + JPEG altında hareketsiz küçük hayvanın 0,25 mm/px'te aktif sayılmaması,
 - kare-kare hızın titremeyle FPS'e bağımlılığı (bugünkü davranışın belgelenmesi), kiriş hızının FPS'ten bağımsızlığı,

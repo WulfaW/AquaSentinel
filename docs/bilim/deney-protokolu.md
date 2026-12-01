@@ -45,7 +45,7 @@ Her biri bir öğleden sonra sürer. Kayıt videosu saklanır (git dışı, orta
 
 **K2 · Hareketsiz hayvan.** Ölü (OECD hareketsizlik tanımına uyan) ya da hareketsiz duran hayvanlarla 5 dk kayıt; ayrıca hücreye sabit küçük renkli bir nokta (ör. turuncu kalemle cam üstüne) çizilmiş kayıt. Kabul: hareketsiz nesnelerin ölçülen hızı `active_threshold`'un **yarısından küçük**. Bu, merkez titremesinin gerçekte ne kadar olduğunu ölçer (algoritma-denetimi 5.3).
 
-**K3 · FPS bağımlılığı.** Aynı videoyu `vision/replay.py` ile tam FPS'te ve kareler atlanarak (ör. her 2. kare) işleyin; kare-kare ve `speed_interval_s = 0.5` yöntemleriyle. Hız farkı > %5 ise ölçümler sabit FPS'te yapılmalı ya da kiriş yöntemi açılmalı (karar Issue'da gerekçeyle).
+**K3 · FPS bağımlılığı.** Aynı videoyu `vision/replay.py` ile tam FPS'te ve kareler atlanarak (`--every 2`) işleyin; kare-kare ve kiriş (`--speed-interval 0.5`) yöntemleriyle. Hız farkı > %5 ise ölçümler sabit FPS'te yapılmalı ya da kiriş yöntemi açılmalı (karar Issue'da gerekçeyle).
 
 **K4 · Ölçek (#53).** Cetvel veya milimetrik kâğıtla `vision/calibrate.py`, hücrenin üst camı takılıyken ve su doluyken. 3 ölçümün ortalaması ve yayılımı yazılır.
 

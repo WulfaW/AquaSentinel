@@ -28,10 +28,10 @@ class PipelineConfig:
     roi: tuple[float, float, float, float] | None = None  # (x0, y0, x1, y1) fractions of the frame
     # Speed over a chord of this many seconds instead of frame to frame; 0 = frame to frame (see Tracker).
     speed_interval_s: float = 0.0
-    # Frames further apart than this (a stalled stream) end every track and the window in progress:
-    # linking across the gap would join positions seconds apart into one bogus speed, and a window
-    # spanning a camera outage would be judged on the few frames around it. The outage itself is
-    # handled by the app's blind_timeout_s (no picture → valve closes).
+    # Frames further apart than this (a stalled stream) end every track: linking across the gap
+    # would join positions seconds apart into one bogus speed. The window keeps running and reports
+    # the gap in max_gap_s, so the app's stream-health check (streamhealth.py) can refuse to judge it
+    # and, if the stream stays bad, close the valve.
     max_frame_gap_s: float = 1.0
     # Drop a frame identical to the previous one (a frozen camera or a stream repeating its last
     # picture): it would add a speed of 0 for every animal and look like sudden immobility.
@@ -76,14 +76,12 @@ class Pipeline:
             self.skipped_out_of_order += 1
             return None
         if c.skip_repeated_frames:
-            sample = frame[::4, ::4]
-            if self._last_sample is not None and np.array_equal(sample, self._last_sample):
+            if self._last_sample is not None and np.array_equal(frame, self._last_sample):
                 self.skipped_repeats += 1
                 return None
-            self._last_sample = sample.copy()
+            self._last_sample = frame.copy()  # whole frame: a moving animal can't hide between samples
         if self._last_t is not None and t_s - self._last_t > c.max_frame_gap_s:
             self.tracker.clear()
-            self.window.discard()
             self.gaps += 1
         self._last_t = t_s
         self.detections = self.detector.detect(frame)
