@@ -57,26 +57,22 @@ flow_cell = sys.modules.get("flow_cell") or camera_holder.flow_cell
 
 
 def _parts_interfaces():
-    """INTERFACES from the mechanical-parts package, or {} while it isn't merged yet."""
-    path = HW / "parts" / "parts.py"
-    if not path.exists():
-        return {}
-    try:
-        return dict(getattr(_load("aquasentinel_parts", path), "INTERFACES", {}))
-    except Exception as e:  # a broken sibling module must not hide our own checks
-        print(f"warning: could not import {path}: {e}", file=sys.stderr)
-        return {}
+    """Installed-orientation parts and params from the mechanical-parts package (hardware/parts, Konu 1)."""
+    mod = _load("aquasentinel_parts", HW / "parts" / "parts.py")
+    kp = mod.Params()
+    return {q.id: q for q in mod.build_all(kp)}, kp
 
 
 @dataclass
 class Layout:
     # Off-the-shelf base plate (cut to size)
-    plate_x: float = 650.0
-    plate_y: float = 330.0
+    plate_x: float = 740.0
+    plate_y: float = 400.0
     plate_t: float = 5.0
 
-    # Off-the-shelf spill tray. MEASURE: placeholder size of a common rectangular tray.
-    tray_inner: tuple = (380.0, 280.0)
+    # Off-the-shelf spill tray. MEASURE: placeholder size, big enough for the light cabinet (314 x 224
+    # outside), the pump and valve beside it, the two containers in front and a 20 mm tube lane behind it.
+    tray_inner: tuple = (470.0, 350.0)
     tray_h: float = 45.0
     tray_wall: float = 2.5
     tray_floor: float = 2.0
@@ -85,18 +81,17 @@ class Layout:
 
     # Electronics box: inner origin of hardware/enclosure on the plate
     box_gap: float = 25.0  # tray outer wall to box outer wall (cable drip loops hang here)
-    box_y0: float = 45.0
+    box_y0: float = 60.0
 
     # Inside the tray (tray-inner coordinates, from its front-left inner corner)
-    led_pad: tuple = (8.0, 98.0, 240.0, 175.0, 8.0)  # x, y, w, d, h. MEASURE: the A5 tracing pad bought
-    holder_xy: tuple = (128.0, 182.0)  # chamber centre
+    axis_xy: tuple = (175.0, 222.0)  # optical axis = chamber centre = light cabinet centre
+    led_pad: tuple = (240.0, 170.0, 6.0)  # w, d, h; centred 10 mm behind the axis (hardware/parts). MEASURE
     camera_distance: float = 80.0  # plate underside above the chamber mid-plane (set by the lens, see camera-holder)
-    cabinet: tuple = (3.0, 93.0, 250.0, 185.0, 245.0)  # light cabinet envelope (from hardware/parts when merged)
-    pump_zone: tuple = (262.0, 180.0, 108.0, 90.0)  # x, y, w, d of the pump pad holder footprint
-    pump_riser: float = 25.0
-    valve_zone: tuple = (275.0, 105.0, 60.0, 50.0)
-    sample: tuple = (10.0, 6.0, 120.0, 85.0, 75.0)  # x, y, w, d, h. MEASURE: the containers chosen
-    waste: tuple = (250.0, 6.0, 120.0, 85.0, 75.0)
+    pump_xy: tuple = (390.0, 285.0)  # pump seat centre
+    valve_xy: tuple = (390.0, 180.0)  # valve base centre
+    sample_xy: tuple = (100.0, 51.5)  # container centres (round jars in printed collars)
+    waste_xy: tuple = (245.0, 51.5)
+    jar_h: float = 80.0  # MEASURE
 
     # Printed tray corner stops
     corner_arm: float = 30.0
@@ -198,6 +193,7 @@ def build(L: Layout | None = None):
     hp = camera_holder.Params()
     cp = hp.cell()
     konu1 = _parts_interfaces()
+    konu1_mod = sys.modules.get("aquasentinel_parts")
 
     C = {  # colours
         "plate": (0.93, 0.93, 0.91, 1), "tray": (0.35, 0.38, 0.42, 0.45), "box": (0.18, 0.20, 0.23, 1),
@@ -249,137 +245,184 @@ def build(L: Layout | None = None):
     add("electronics", "UNO Q, 3× MOSFET, 2 pertinaks (zarf)", inside.translate(o.tolist()), (0.15, 0.45, 0.25, 1),
         "existing", "placeholder", explode=(0, 0, 45))
 
-    # Tray contents (wet zone)
+    # Tray contents (wet zone): parts from hardware/parts (Konu 1) in their installed orientation
+    K, kp = konu1
     t = L.tray_origin
-    px, py, pw, pd, ph = L.led_pad
-    add("led_pad", "A5 LED arka ışık paneli", box(px, py, 0, px + pw, py + pd, ph).translate(t.tolist()), C["pad"],
-        "buy", "MEASURE", explode=(0, 0, 30))
-    hz = t[2] + ph
-    hx, hy = t[0] + L.holder_xy[0], t[1] + L.holder_xy[1]
-    hbase = camera_holder.build_base(hp).translate([hx, hy, hz])
-    add("holder_base", "Kamera tutucu gövdesi", hbase, C["holder"], "existing", "design",
-        "hardware/camera-holder/stl/holder_base.stl", explode=(0, 0, 60))
+    ax_, ay_ = t[0] + L.axis_xy[0], t[1] + L.axis_xy[1]
+    pw, pd, ph = L.led_pad
+    add("led_pad", "A5 LED arka ışık paneli (yer tutucu)", box(ax_ - pw / 2, ay_ + 10 - pd / 2, t[2], ax_ + pw / 2,
+        ay_ + 10 + pd / 2, t[2] + ph), C["pad"], "buy", "MEASURE", explode=(0, 0, 30))
+    corners_l = Manifold()
+    for (sx, sy), ang in (((1, 1), 180), ((-1, 1), 270), ((-1, -1), 0), ((1, -1), 90)):
+        corners_l += K["led_corner"].solid.rotate([0, 0, ang]).translate([ax_ + sx * 120, ay_ + 10 + sy * 85, t[2]])
+    add("led_corners", "LED panel köşe tutucusu (Konu 1)", corners_l, C["corner"], "konu1", K["led_corner"].status,
+        "hardware/parts/stl/led_corner.stl", qty=4, explode=(0, 0, 15))
+    oay = K["diffuser_frame"].extra["optical_axis_y"]
+    add("diffuser", "Difüzör çerçevesi (Konu 1)", K["diffuser_frame"].solid.translate([ax_, ay_ - oay, t[2] + ph]),
+        (0.85, 0.87, 0.88, 1), "konu1", K["diffuser_frame"].status, "hardware/parts/stl/diffuser_frame.stl",
+        explode=(0, 0, 45))
+    # holder base rests on the diffuser frame's 2.0 mm stiffening rim (hardware/parts assumes 1.2: reported)
+    hz = t[2] + ph + (_bounds(K["diffuser_frame"].solid)[1][2] - _bounds(K["diffuser_frame"].solid)[0][2])
+    hx, hy = ax_, ay_
+    add("holder_base", "Kamera tutucu gövdesi", camera_holder.build_base(hp).translate([hx, hy, hz]), C["holder"],
+        "existing", "design", "hardware/camera-holder/stl/holder_base.stl", explode=(0, 0, 60))
     carriage_z = hz + hp.object_z + L.camera_distance
-    carriage = camera_holder.build_carriage(hp).translate([hx, hy, carriage_z])
-    add("holder_carriage", "Kamera kızağı + plaka", carriage, C["holder"], "existing", "design",
-        "hardware/camera-holder/stl/holder_carriage.stl", explode=(0, 0, 150))
-    cam = box(-13.5, -20, carriage_z + hp.arm_t, 13.5, 20, carriage_z + hp.arm_t + 12)
-    cam += zcyl(0, 0, carriage_z - 6, 6 + hp.arm_t + EPS, 9)
-    add("camera", "Kamera (ESP32-CAM OV5640 ya da tablet, zarf)", cam.translate([hx, hy, 0]), C["cam"], "konu1",
-        "placeholder", explode=(0, 0, 190))
+    add("holder_carriage", "Kamera kızağı + plaka", camera_holder.build_carriage(hp).translate([hx, hy, carriage_z]),
+        C["holder"], "existing", "design", "hardware/camera-holder/stl/holder_carriage.stl", explode=(0, 0, 150))
+    plate_top = carriage_z + hp.arm_t
+    add("esp_adapter", "ESP32-CAM adaptörü (Konu 1)", K["esp32cam_adapter"].solid.translate([hx, hy, plate_top]),
+        (0.73, 0.56, 0.81, 1), "konu1", K["esp32cam_adapter"].status, "hardware/parts/stl/esp32cam_adapter.stl",
+        explode=(0, 0, 175))
+    cam = box(hx - kp.esp_l / 2, hy - kp.esp_w / 2, plate_top + 3 + kp.esp_stack_h, hx + kp.esp_l / 2,
+              hy + kp.esp_w / 2, plate_top + 3 + kp.esp_stack_h + kp.esp_pcb_t)
+    add("camera", "ESP32-CAM OV5640 kartı (zarf)", cam, C["cam"], "buy", "MEASURE", explode=(0, 0, 200))
     cz0 = hz + hp.cell_z0
-    cellm = flow_cell.build(cp).translate([hx, hy, cz0])
-    add("flow_cell", "Akış hücresi v2 (d4)", cellm, C["cell"], "existing", "design",
-        "hardware/flow-cell/stl/v2/flow_cell_v2_d4.stl", explode=(0, 0, 85))
+    add("flow_cell", "Akış hücresi v2 (d4)", flow_cell.build(cp).translate([hx, hy, cz0]), C["cell"], "existing",
+        "design", "hardware/flow-cell/stl/v2/flow_cell_v2_d4.stl", explode=(0, 0, 85))
     glass_bot = box(-cp.slide_l / 2, -cp.slide_w / 2, hz + hp.base_t, cp.slide_l / 2, cp.slide_w / 2, cz0)
     glass_top = box(-cp.slide_l / 2, -cp.slide_w / 2, cz0 + cp.chamber_depth, cp.slide_l / 2, cp.slide_w / 2,
                     cz0 + cp.chamber_depth + 1.0)
-    add("slides", "Lam (alt yapıştırılı, üst sökülebilir)", (glass_bot + glass_top).translate([hx, hy, 0]), C["glass"],
-        "buy", "bought", qty=2, explode=(0, 0, 100))
-    clamp = flow_cell.build_clamp(cp).translate([hx, hy, cz0 + cp.thickness])
-    add("clamp", "Hücre kelepçesi", clamp, C["clamp"], "existing", "design", "hardware/flow-cell/stl/v2/clamp_d4.stl",
-        explode=(0, 0, 115))
+    add("slides", "Lam (alt yapıştırılı, üst sökülebilir)", (glass_bot + glass_top).translate([hx, hy, 0]),
+        C["glass"], "buy", "bought", qty=2, explode=(0, 0, 100))
+    add("clamp", "Hücre kelepçesi", flow_cell.build_clamp(cp).translate([hx, hy, cz0 + cp.thickness]), C["clamp"],
+        "existing", "design", "hardware/flow-cell/stl/v2/clamp_d4.stl", explode=(0, 0, 115))
     half_l = cp.frame_l / 2 + cp.barb_len
     ports["cell_in"] = np.array([hx - half_l, hy, cz0 + cp.inlet_z])
     ports["cell_out"] = np.array([hx + half_l, hy, cz0 + cp.outlet_z])
 
-    cx, cy, cw, cd, chh = L.cabinet
-    cab = box(cx, cy, 0, cx + cw, cy + cd, chh) - box(cx + 2, cy + 2, -EPS, cx + cw - 2, cy + cd - 2, chh - 2)
-    add("cabinet", "Işık izolasyon kabini (karton/köpük levha)", cab.translate(t.tolist()), C["cabinet"], "konu1",
-        "placeholder", explode=(-120, 0, 360))
+    # Light cabinet: five 5 mm boards (cut list in hardware/parts), no bottom; tube notch 46 x 20 in the back
+    ix, iy, iz, sk = kp.cab_in_x, kp.cab_in_y, kp.cab_in_z, 5.0
+    cab = box(ax_ - ix / 2 - sk, ay_ - iy / 2 - sk, t[2], ax_ + ix / 2 + sk, ay_ + iy / 2 + sk, t[2] + iz + sk)
+    cab -= box(ax_ - ix / 2, ay_ - iy / 2, t[2] - EPS, ax_ + ix / 2, ay_ + iy / 2, t[2] + iz)
+    notch_x = ax_
+    cab -= box(notch_x - 23, ay_ + iy / 2 - EPS, t[2] - EPS, notch_x + 23, ay_ + iy / 2 + sk + EPS, t[2] + 20)
+    add("cabinet", "Işık izolasyon kabini (5 mm levha + basılı köşeler, Konu 1)", cab, C["cabinet"], "konu1",
+        "MEASURE", explode=(-160, 0, 380))
+    feet_c = Manifold()
+    for sx, sy, ang in ((-1, -1, 0), (1, -1, 90), (1, 1, 180), (-1, 1, 270)):
+        # L locator: its inside corner (origin) at the cabinet's outer corner, the cabinet in its x>0, y>0 quadrant
+        feet_c += K["cab_foot"].solid.rotate([0, 0, ang]).translate(
+            [ax_ + sx * (ix / 2 + sk), ay_ + sy * (iy / 2 + sk), t[2]])
+    add("cab_feet", "Kabin konum ayağı (Konu 1)", feet_c, C["corner"], "konu1", K["cab_foot"].status,
+        "hardware/parts/stl/cab_foot.stl", qty=4, explode=(0, 0, 10))
 
-    # Pump on its pad holder (Konu 1), valve (undecided, #50), containers, probe
-    zx, zy, zw, zd = L.pump_zone
-    pump_holder = box(zx, zy, 0, zx + zw, zy + zd, L.pump_riser)
-    pump = zcyl(0, 0, 0, 45, 28).rotate([0, 90, 0]).translate([zx + 20, zy + zd / 2, L.pump_riser + 18])
-    pump += box(zx + 65, zy + zd / 2 - 20, L.pump_riser + 2, zx + 100, zy + zd / 2 + 20, L.pump_riser + 40)
-    add("pump_holder", "Pompa ped yuvası + beşik (Konu 1)", pump_holder.translate(t.tolist()), C["ph"], "konu1",
-        "placeholder", explode=(0, 0, 25))
-    add("pump", "Kamoer NKP-DC-S10 pompa (zarf)", pump.translate(t.tolist()), C["cam"], "buy", "MEASURE",
-        explode=(0, 40, 90))
-    ports["pump_in"] = t + np.array([zx + 100, zy + zd / 2 - 10, L.pump_riser + 22])
-    ports["pump_out"] = t + np.array([zx + 100, zy + zd / 2 + 10, L.pump_riser + 22])
-    vx, vy, vw, vd = L.valve_zone
-    valve = box(vx, vy, 0, vx + vw, vy + vd, 8) + box(vx + 15, vy + 10, 8, vx + 45, vy + 40, 45)
-    add("valve", "NC valf + modüler braket (zarf, #50 bekliyor)", valve.translate(t.tolist()), C["ph"], "konu1",
-        "placeholder", explode=(40, -30, 60))
-    ports["valve_in"] = t + np.array([vx + 15, vy + vd / 2, 30])
-    ports["valve_out"] = t + np.array([vx + 45, vy + vd / 2, 30])
-    for key, name, (x, y, w, d, h), ex in (("sample", "Numune kabı (hazır)", L.sample, (0, -150, 0)),
-                                         ("waste", "Atık kabı (hazır)", L.waste, (0, -150, 0))):
-        cont = box(x, y, 0, x + w, y + d, h) - box(x + 2, y + 2, 2, x + w - 2, y + d - 2, h + EPS)
-        cont += box(x - 1, y - 1, h, x + w + 1, y + d + 1, h + 3)  # lid
-        cont -= zcyl(x + w / 2, y + d / 2, h - 1, 5, 6.5)  # tube hole
+    # Pump: seat + pads + cradle (Konu 1) + Kamoer body envelope; valve base + V adapter + valve envelope
+    px_, py_ = t[0] + L.pump_xy[0], t[1] + L.pump_xy[1]
+    add("pump_seat", "Pompa ped yuvası (Konu 1)", K["pump_seat"].solid.translate([px_, py_, t[2]]), C["ph"], "konu1",
+        K["pump_seat"].status, "hardware/parts/stl/pump_seat.stl", explode=(0, 0, 20))
+    pads = Manifold()
+    for x, y in K["pump_cradle"].extra["pads"]:
+        pads += zcyl(px_ + x, py_ + y, t[2] + kp.seat_riser - kp.pad_t, kp.pad_t, kp.pad_d, 20)
+    zc = t[2] + konu1_mod.cradle_z(kp)
+    add("pump_cradle", "Pompa beşiği + 4 kauçuk ped (Konu 1)", pads + K["pump_cradle"].solid.translate([px_, py_, zc]),
+        (0.86, 0.46, 0.20, 1), "konu1", K["pump_cradle"].status, "hardware/parts/stl/pump_cradle.stl",
+        explode=(0, 0, 45))
+    x0c, xf, x1c = konu1_mod.pump_cradle_layout(kp)
+    cxc = (x0c + x1c) / 2
+    az = zc + konu1_mod.pump_axis_z(kp, kp.pump_motor_d)
+    motor = Manifold.cylinder(kp.pump_motor_len, kp.pump_motor_d / 2, kp.pump_motor_d / 2, circular_segments=40) \
+        .rotate([0, 90, 0]).translate([px_ + xf - cxc - kp.pump_motor_len, py_, az])
+    head = box(px_ + xf - cxc, py_ - kp.pump_head_w / 2, az - kp.pump_head_h / 2, px_ + xf - cxc + kp.pump_head_len,
+               py_ + kp.pump_head_w / 2, az + kp.pump_head_h / 2)
+    add("pump", "Kamoer NKP-DC-S10 pompa (zarf)", motor + head, C["cam"], "buy", "MEASURE", explode=(0, 0, 90))
+    head_x1 = px_ + xf - cxc + kp.pump_head_len
+    ports["pump_in"] = np.array([head_x1, py_ - 8, az])
+    ports["pump_out"] = np.array([head_x1, py_ + 8, az])
+    ports["pump_motor_end"] = np.array([px_ + xf - cxc - kp.pump_motor_len - 3, py_, az])
+    vx_, vy_ = t[0] + L.valve_xy[0], t[1] + L.valve_xy[1]
+    vz = t[2] + kp.valve_riser + kp.valve_base_t
+    add("valve_base", "Valf tabanı + V adaptör (Konu 1)", K["valve_base"].solid.translate([vx_, vy_, t[2]])
+        + K["valve_v_adapter"].solid.translate([vx_, vy_, vz]), (0.33, 0.6, 0.86, 1), "konu1",
+        K["valve_v_adapter"].status, "hardware/parts/stl/valve_base.stl", explode=(0, 0, 25))
+    vaz = vz + 5.5 + 11 * np.sqrt(2)
+    valve = Manifold.cylinder(46, 11, 11, circular_segments=40).rotate([0, 90, 0]).translate([vx_ - 23, vy_, vaz])
+    add("valve", "NC valf (zarf, #50 bekliyor)", valve, C["cam"], "buy", "MEASURE", explode=(0, 0, 60))
+    ports["valve_in"] = np.array([vx_ - 23, vy_, vaz])
+    ports["valve_out"] = np.array([vx_ + 23, vy_, vaz])
+
+    # Containers: round jars in printed collars, lid glands for the tube and the probe
+    for key, name, (jx, jy), ex in (("sample", "Numune kabı (hazır, Ø90 yer tutucu)", L.sample_xy, (0, -150, 0)),
+                                    ("waste", "Atık kabı (hazır, Ø90 yer tutucu)", L.waste_xy, (0, -150, 0))):
+        X, Y = t[0] + jx, t[1] + jy
+        add(f"{key}_collar", "Kap yuvası (Konu 1)", K["container_collar"].solid.translate([X, Y, t[2]]),
+            (0.97, 0.86, 0.44, 1), "konu1", K["container_collar"].status, "hardware/parts/stl/container_collar.stl",
+            explode=(0, -150, -10))
+        jar = zcyl(X, Y, t[2] + 0.2, L.jar_h, kp.cont_d, 64) - zcyl(X, Y, t[2] + 2.2, L.jar_h, kp.cont_d - 4, 64)
+        jar += zcyl(X, Y, t[2] + 0.2 + L.jar_h, 3.0, kp.cont_d + 2, 64)  # lid
+        jar -= zcyl(X - 15, Y, t[2] + L.jar_h - 1, 6, 10, 24)  # tube gland hole
         if key == "sample":
-            cont -= zcyl(x + 30, y + 25, h - 1, 5, 7.0)  # temperature probe hole
-        add(key, name, cont.translate(t.tolist()), (0.85, 0.88, 0.90, 0.5), "buy", "MEASURE", explode=ex)
-        ports[key] = t + np.array([x + w / 2, y + d / 2, h + 3])
-    water = box(L.sample[0] + 2.5, L.sample[1] + 2.5, 2.5, L.sample[0] + L.sample[2] - 2.5,
-                L.sample[1] + L.sample[3] - 2.5, 50)
-    add("water", "Numune suyu", water.translate(t.tolist()), C["water"], "buy", "bought", explode=(0, -90, 0))
-    sx = L.sample[0] + 30
-    probe = zcyl(sx, L.sample[1] + 25, 15, 70, 6, 24)
-    add("probe", "DS18B20 prob + tutucu (Konu 1)", probe.translate(t.tolist()), (0.7, 0.7, 0.72, 1), "konu1",
-        "placeholder", explode=(0, -150, 80))
-    ports["probe_top"] = t + np.array([sx, L.sample[1] + 25, 85])
+            jar -= zcyl(X + 18, Y, t[2] + L.jar_h - 1, 6, 10, 24)  # probe gland hole
+        add(key, name, jar, (0.85, 0.88, 0.90, 0.5), "buy", "MEASURE", explode=ex)
+        top = t[2] + 0.2 + L.jar_h + 3.0
+        ports[key] = np.array([X - 15, Y, top])
+        if key == "sample":
+            ports["probe_top"] = np.array([X + 18, Y, top + 12])
+    glands = Manifold()
+    lid_top = t[2] + 0.2 + L.jar_h
+    for X, Y in ((t[0] + L.sample_xy[0], t[1] + L.sample_xy[1]), (t[0] + L.waste_xy[0], t[1] + L.waste_xy[1])):
+        g = K["lid_tube_gland"].solid.rotate([180, 0, 0])
+        g = g.translate([X - 15, Y, lid_top + 8.3])
+        glands += g
+    glands += K["probe_lid_gland"].solid.rotate([180, 0, 0]).translate([t[0] + L.sample_xy[0] + 18,
+                                                                         t[1] + L.sample_xy[1], lid_top + 13])
+    add("glands", "Kapak hortum/prob geçişleri (Konu 1)", glands, (0.96, 0.82, 0.25, 1), "konu1", "olcum-bekliyor",
+        "hardware/parts/stl/lid_tube_gland.stl", qty=3, explode=(0, -150, 40))
+    sx_, sy_ = t[0] + L.sample_xy[0] + 18, t[1] + L.sample_xy[1]
+    add("probe", "DS18B20 prob (paslanmaz Ø6)", zcyl(sx_, sy_, t[2] + 15, lid_top + 20 - t[2] - 15, 6, 24),
+        (0.7, 0.7, 0.72, 1), "buy", "bought", explode=(0, -150, 80))
 
-    # Tubing: sample -> valve -> pump -> cell -> waste (3 x 5 mm silicone). Routed above the
-    # containers (z >= 100 in front of the cabinet) and into the cabinet through two slots.
+    # Tubing: sample -> valve -> pump -> (behind the cabinet) -> notch -> cell in -> cell out -> notch -> waste
     up = np.array([0, 0, 1.0])
-    P_ = {p.key: p for p in parts}
-    clo, chi = _bounds(P_["cabinet"].solid)
-    s_top, w_top = ports["sample"], ports["waste"]
-    y_front = clo[1] - 12  # runs in front of the cabinet, above the containers
-    z_high = 105.0
-    side_slot = np.array([chi[0], ports["cell_in"][1] - 2, 60.0])  # cabinet right wall: tube in
-    front_slot = np.array([ports["cell_out"][0] + 30, clo[1], 60.0])  # cabinet front wall: tube out
-    ports["cabinet_slot_in"], ports["cabinet_slot_out"] = side_slot, front_slot
+    z_high = 110.0
+    back_lane = ay_ + iy / 2 + sk + 10  # 10 mm behind the cabinet
+    nz = t[2] + 10.0
+    y_front = ay_ - iy / 2 - sk - 4  # just in front of the cabinet, above the jars
     vin, vout, pin, pout = ports["valve_in"], ports["valve_out"], ports["pump_in"], ports["pump_out"]
+    s_top, w_top = ports["sample"], ports["waste"]
+    lane_x = t[0] + L.tray_inner[0] - 25  # right lane of the tray, beside pump and valve
     routes = [
-        [s_top - up * 40, s_top + up * 15, np.array([s_top[0], y_front, z_high]),
-         np.array([vin[0] - 25, y_front, z_high]), vin + np.array([-25, 0, 20]), vin],
-        [vout, vout + np.array([20, 0, 0]), pin + np.array([15, -20, 0]), pin],
-        [pout, pout + np.array([15, 0, 0]), pout + np.array([15, -20, 25]),
-         np.array([side_slot[0] + 25, side_slot[1], side_slot[2]]), side_slot,
-         np.array([ports["cell_in"][0] - 25, side_slot[1], side_slot[2]]),
-         ports["cell_in"] + np.array([-20, 0, 12]), ports["cell_in"]],
-        [ports["cell_out"], ports["cell_out"] + np.array([12, 0, 0]), ports["cell_out"] + np.array([25, 0, 25]),
-         np.array([front_slot[0], clo[1] + 25, front_slot[2]]), front_slot,
-         np.array([front_slot[0], y_front, z_high]), w_top + up * 20, w_top - up * 10],
+        [s_top - up * 60, s_top + up * 20, np.array([s_top[0], y_front, z_high]),
+         np.array([vin[0] - 25, y_front, z_high]), vin + np.array([-25, 0, 15]), vin],
+        [vout, vout + np.array([15, 0, 0]), np.array([lane_x, vout[1] + 20, vout[2] + 20]),
+         np.array([lane_x, pin[1], pin[2]]), pin],
+        [pout, np.array([lane_x, pout[1], pout[2]]), np.array([lane_x, back_lane, nz + 30]),
+         np.array([notch_x + 10, back_lane, nz]), np.array([notch_x + 10, ay_ + iy / 2 - 15, nz]),
+         np.array([notch_x + 10, ay_ + iy / 2 - 25, 45]), np.array([ports["cell_in"][0] - 20, hy, 45]),
+         ports["cell_in"] + np.array([-12, 0, 4]), ports["cell_in"]],
+        [ports["cell_out"], ports["cell_out"] + np.array([12, 0, 4]), np.array([ports["cell_out"][0] + 20, hy, 45]),
+         np.array([notch_x - 10, ay_ + iy / 2 - 25, 45]),
+         np.array([notch_x - 10, ay_ + iy / 2 - 15, nz]), np.array([notch_x - 10, back_lane, nz]),
+         np.array([t[0] + 8, back_lane, nz + 30]), np.array([t[0] + 8, back_lane, z_high]),
+         np.array([t[0] + 8, y_front, z_high]), np.array([w_top[0], y_front, z_high]), w_top + up * 20,
+         w_top - up * 30],
     ]
     tubes = Manifold()
     for r in routes:
         tubes += tube(r, 5)
     add("tubing", "Silikon hortum 3×5 mm", tubes, C["tube"], "buy", "bought", explode=(0, 0, 0))
     ports["tube_routes"] = routes
-    # Slots in the (placeholder) cabinet where the tubes pass
-    cab = P_["cabinet"]
-    cab.solid = cab.solid - box(side_slot[0] - 5, side_slot[1] - 8, side_slot[2] - 8, side_slot[0] + 5,
-                                side_slot[1] + 8, side_slot[2] + 8) \
-        - box(front_slot[0] - 8, front_slot[1] - 5, front_slot[2] - 8, front_slot[0] + 8, front_slot[1] + 5,
-              front_slot[2] + 8)
 
-    # Cables: box left-wall notches -> drip loop on the plate between tray and box -> over the tray
-    # rim -> above the containers to the pump motor end, the valve top and the probe
+    # Cables: box left-wall notches -> drip loop on the plate between tray and box -> over the tray rim
+    # (at z_high) -> to the pump motor end, the valve and the probe
     wall_x = o[0] - ep.wall
     rim_x = L.tray_x0 + tw
     cables = Manifold()
-    zx, zy, zw, zd = L.pump_zone
-    vx, vy, vw, vd = L.valve_zone
-    targets = [t + np.array([zx + 20 - 3, zy + zd / 2, L.pump_riser + 18]),
-               t + np.array([vx + 30, vy + vd / 2, 46]), ports["probe_top"]]
+    targets = [ports["pump_motor_end"], ports["valve_in"] + np.array([20, 0, 14]), ports["probe_top"]]
     routes_c = []
     for i, ((ny, _), target) in enumerate(zip(ep.notches, targets)):
         start = np.array([wall_x, o[1] + ny, o[2] + ep.notch_bottom + 2.5])
         low = np.array([(wall_x + rim_x) / 2, o[1] + ny - 10, 3.0])
         over_out = np.array([rim_x + 4, o[1] + ny - 15, z_high])
         over_in = np.array([rim_x - 10, o[1] + ny - 15, z_high])
-        if i == 2:  # probe: along the front, above the containers
-            mid = [np.array([rim_x - 10, y_front - 20, z_high + 5]), np.array([target[0], y_front - 20, z_high + 5])]
-        else:
-            mid = [np.array([target[0] - (15 if i == 0 else 0), over_in[1], z_high])]
-        r = [start + np.array([8, 0, 0]), start, start + np.array([-6, 0, -6]), low, over_out, over_in, *mid,
-             target + np.array([-(15 if i == 0 else 0), 0, 25 if i else 0]), target]
+        if i == 0:  # pump: along the right lane, then down behind the motor
+            mid = [np.array([lane_x + 12, over_in[1], z_high]), np.array([lane_x + 12, target[1] - 45, z_high]),
+                   np.array([target[0], target[1] - 45, z_high]), target + np.array([0, 0, 22])]
+        elif i == 1:
+            mid = [target + np.array([0, -30, 40]), target + np.array([0, 0, 25])]
+        else:  # probe: along the front of the cabinet, above the jars
+            mid = [np.array([rim_x - 10, y_front - 8, z_high + 5]), np.array([target[0], y_front - 8, z_high + 5]),
+                   target + np.array([0, 0, 25])]
+        r = [start + np.array([8, 0, 0]), start, start + np.array([-6, 0, -6]), low, over_out, over_in, *mid, target]
         routes_c.append(r)
         cables += tube(r, 4, 10)
     jack = np.array([o[0] + ep.jack_x, o[1] + ep.inner_y + ep.wall, o[2] + ep.jack_z])
@@ -406,7 +449,10 @@ def _overlap(a: Manifold, b: Manifold) -> float:
 
 # Pairs that touch or nest by design (glued, clamped, standing on standoffs): skipped by the overlap check
 ALLOWED_CONTACT = (("slides", "flow_cell"), ("slides", "clamp"), ("electronics", "enclosure_base"),
-                   ("slides", "holder_base"))
+                   ("slides", "holder_base"),
+                   ("glands", "probe"),  # the probe gland grips the probe (Ø6 bore, seal ring)
+                   )
+# (the explicit list grows only with a reason; see the comments where each pair is added)
 
 
 def check(L, ep, parts, ports):
@@ -431,7 +477,8 @@ def check(L, ep, parts, ports):
         rule(f"{key} outside the tray footprint", lo[0] > tray_hi[0] + 5, f"x {lo[0]:.1f} vs tray {tray_hi[0]:.1f}")
     lo, _ = _bounds(P["enclosure_base"].solid)
     rule("box floor raised off the plate", lo[2] >= 10.0, f"floor bottom at {lo[2]:.1f} mm")
-    for key in ("led_pad", "holder_base", "flow_cell", "pump_holder", "pump", "valve", "sample", "waste"):
+    for key in ("led_pad", "holder_base", "flow_cell", "pump_seat", "pump_cradle", "pump", "valve_base", "valve", "sample",
+                "waste", "sample_collar", "waste_collar", "cabinet", "cab_feet", "led_corners"):
         lo, hi = _bounds(P[key].solid)
         inside = (lo[0] >= tray_lo[0] + L.tray_wall - 0.01 and hi[0] <= tray_hi[0] - L.tray_wall + 0.01
                   and lo[1] >= tray_lo[1] + L.tray_wall - 0.01 and hi[1] <= tray_hi[1] - L.tray_wall + 0.01)
@@ -451,7 +498,7 @@ def check(L, ep, parts, ports):
         lo, hi = _bounds(P[key].solid)
         rule(f"cabinet covers {key}", (lo[:2] >= clo[:2]).all() and (hi <= chi).all())
     # Vibration: the pump and the camera holder share no part except the tray floor
-    plo, phi = _bounds(P["pump_holder"].solid + P["pump"].solid)
+    plo, phi = _bounds(P["pump_seat"].solid + P["pump_cradle"].solid + P["pump"].solid)
     hlo, hhi = _bounds(P["holder_base"].solid)
     gap = max(plo[0] - hhi[0], hlo[0] - phi[0], plo[1] - hhi[1], hlo[1] - phi[1])
     rule("pump at least 20 mm from the camera holder", gap >= 20.0, f"{gap:.1f} mm")
@@ -460,7 +507,7 @@ def check(L, ep, parts, ports):
     for key in ("sample", "waste"):
         lo, hi = _bounds(P[key].solid)
         lift = box(lo[0] + 1, lo[1] + 1, hi[2] + 0.5, hi[0] - 1, hi[1] - 1, hi[2] + 150)
-        hit = [p.key for p in solids if p.key not in (key, "probe") and _overlap(lift, p.solid) > 0.1]
+        hit = [p.key for p in solids if p.key not in (key, "probe", "glands") and _overlap(lift, p.solid) > 0.1]
         rule(f"{key} lifts out", not hit, f"blocked by {hit}")
     # Flow cell lifts out of its stops (30 mm straight up) with the carriage where it is
     lo, hi = _bounds(P["flow_cell"].solid + P["clamp"].solid)
@@ -472,8 +519,10 @@ def check(L, ep, parts, ports):
     rule("cable notches on the wall facing the tray", o[0] - ep.wall > tray_hi[0])
     rule("12 V jack at the back", o[1] + ep.inner_y + ep.wall < L.plate_y)
     # Tubes and cables don't run through anything solid (they may end at their ports)
-    obstacles = [p for p in parts if p.key in ("sample", "waste", "pump", "pump_holder", "valve", "tray", "holder_base",
-                                                 "holder_carriage", "camera", "cabinet", "led_pad", "enclosure_lid")]
+    obstacles = [p for p in parts if p.key in ("sample", "waste", "pump", "pump_seat", "pump_cradle", "valve",
+                                                 "valve_base", "tray", "holder_base", "holder_carriage", "camera",
+                                                 "cabinet", "led_pad", "enclosure_lid", "sample_collar", "waste_collar",
+                                                 "esp_adapter", "clamp")]
     for key, routes in (("tubing", ports["tube_routes"]), ("cables", ports["cable_routes"])):
         for i, r in enumerate(routes):
             inner = tube(r[1:-1], 3.0, 8) if len(r) > 3 else Manifold()  # thinner core, ends excluded
@@ -496,14 +545,9 @@ def check(L, ep, parts, ports):
 
 
 def check_konu1(konu1, parts):
-    """Compare the mechanical-parts interfaces with the envelopes used here. Returns a list of notes."""
-    notes = []
-    if not konu1:
-        return ["hardware/parts/parts.py not found: Konu 1 parts drawn as envelopes"]
-    for key, iface in sorted(konu1.items()):
-        bb = iface.get("bbox_mm") if isinstance(iface, dict) else None
-        notes.append(f"{key}: status {iface.get('status', '?') if isinstance(iface, dict) else '?'}, bbox {bb}")
-    return notes
+    """Which hardware/parts (Konu 1) parts the assembly uses, and their print status."""
+    used = [p for p in parts if p.source == "konu1"]
+    return [f"{p.key}: {p.status} ({p.file})" for p in used]
 
 
 # --- export ------------------------------------------------------------------------

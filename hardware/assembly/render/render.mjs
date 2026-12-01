@@ -37,7 +37,7 @@ const VIEWS = [
   { name: 'enclosure_exploded', glb: 'aquasentinel_exploded.glb', cam: [-0.55, -1.0, 0.8], hide: [], labels: true,
     focus: ['enclosure_base', 'enclosure_lid', 'brand_plate', 'enclosure_feet', 'electronics'], only: true, zoom: 0.85 },
   { name: 'wet_zone_detail', glb: 'aquasentinel_assembly.glb', cam: [-0.4, -1.0, 0.75], hide: ['cabinet'], labels: false,
-    focus: ['holder_base', 'flow_cell', 'holder_carriage', 'camera'], zoom: 0.8 },
+    focus: ['holder_base', 'flow_cell', 'holder_carriage', 'camera', 'esp_adapter', 'diffuser'], zoom: 0.8 },
 ];
 
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.glb': 'model/gltf-binary' };

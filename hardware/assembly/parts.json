@@ -12,13 +12,13 @@
    "status": "design",
    "file": "",
    "size_mm": [
-    650.0,
-    330.0,
+    740.0,
+    400.0,
     5.0
    ],
    "centre_mm": [
-    325.0,
-    165.0,
+    370.0,
+    200.0,
     -2.5
    ],
    "explode_mm": [
@@ -36,13 +36,13 @@
    "status": "MEASURE",
    "file": "",
    "size_mm": [
-    385.0,
-    285.0,
+    475.0,
+    355.0,
     45.0
    ],
    "centre_mm": [
-    212.5,
-    167.5,
+    257.5,
+    202.5,
     22.5
    ],
    "explode_mm": [
@@ -60,13 +60,13 @@
    "status": "design",
    "file": "hardware/assembly/stl/tray_corner.stl",
    "size_mm": [
-    418.0,
-    318.0,
+    508.0,
+    388.0,
     12.0
    ],
    "centre_mm": [
-    212.5,
-    167.5,
+    257.5,
+    202.5,
     6.0
    ],
    "explode_mm": [
@@ -89,8 +89,8 @@
     44.4
    ],
    "centre_mm": [
-    532.4,
-    101.0,
+    622.4,
+    116.0,
     34.2
    ],
    "explode_mm": [
@@ -113,8 +113,8 @@
     16.4
    ],
    "centre_mm": [
-    532.4,
-    101.0,
+    622.4,
+    116.0,
     50.6
    ],
    "explode_mm": [
@@ -137,8 +137,8 @@
     24.0
    ],
    "centre_mm": [
-    508.4,
-    40.6,
+    598.4,
+    55.6,
     29.4
    ],
    "explode_mm": [
@@ -161,8 +161,8 @@
     12.0
    ],
    "centre_mm": [
-    532.4,
-    101.0,
+    622.4,
+    116.0,
     6.0
    ],
    "explode_mm": [
@@ -185,8 +185,8 @@
     21.1
    ],
    "centre_mm": [
-    528.9,
-    99.0,
+    618.9,
+    114.0,
     25.4
    ],
    "explode_mm": [
@@ -198,20 +198,20 @@
   {
    "no": 9,
    "key": "led_pad",
-   "name": "A5 LED arka ışık paneli",
+   "name": "A5 LED arka ışık paneli (yer tutucu)",
    "qty": 1,
    "source": "buy",
    "status": "MEASURE",
    "file": "",
    "size_mm": [
     240.0,
-    175.0,
-    8.0
+    170.0,
+    6.0
    ],
    "centre_mm": [
-    150.5,
-    213.0,
-    6.0
+    197.5,
+    259.5,
+    5.0
    ],
    "explode_mm": [
     0,
@@ -221,6 +221,54 @@
   },
   {
    "no": 10,
+   "key": "led_corners",
+   "name": "LED panel köşe tutucusu (Konu 1)",
+   "qty": 4,
+   "source": "konu1",
+   "status": "numune-basilabilir",
+   "file": "hardware/parts/stl/led_corner.stl",
+   "size_mm": [
+    270.0,
+    200.0,
+    7.0
+   ],
+   "centre_mm": [
+    197.5,
+    259.5,
+    5.5
+   ],
+   "explode_mm": [
+    0,
+    0,
+    15
+   ]
+  },
+  {
+   "no": 11,
+   "key": "diffuser",
+   "name": "Difüzör çerçevesi (Konu 1)",
+   "qty": 1,
+   "source": "konu1",
+   "status": "numune-basilabilir",
+   "file": "hardware/parts/stl/diffuser_frame.stl",
+   "size_mm": [
+    128.0,
+    102.0,
+    2.0
+   ],
+   "centre_mm": [
+    197.5,
+    259.5,
+    9.0
+   ],
+   "explode_mm": [
+    0,
+    0,
+    45
+   ]
+  },
+  {
+   "no": 12,
    "key": "holder_base",
    "name": "Kamera tutucu gövdesi",
    "qty": 1,
@@ -233,8 +281,8 @@
     192.0
    ],
    "centre_mm": [
-    150.5,
-    220.0,
+    197.5,
+    260.0,
     106.0
    ],
    "explode_mm": [
@@ -244,7 +292,7 @@
    ]
   },
   {
-   "no": 11,
+   "no": 13,
    "key": "holder_carriage",
    "name": "Kamera kızağı + plaka",
    "qty": 1,
@@ -257,8 +305,8 @@
     30.0
    ],
    "centre_mm": [
-    150.5,
-    226.4,
+    197.5,
+    266.4,
     112.1
    ],
    "explode_mm": [
@@ -268,31 +316,55 @@
    ]
   },
   {
-   "no": 12,
-   "key": "camera",
-   "name": "Kamera (ESP32-CAM OV5640 ya da tablet, zarf)",
+   "no": 14,
+   "key": "esp_adapter",
+   "name": "ESP32-CAM adaptörü (Konu 1)",
    "qty": 1,
    "source": "konu1",
-   "status": "placeholder",
-   "file": "",
+   "status": "olcum-bekliyor",
+   "file": "hardware/parts/stl/esp32cam_adapter.stl",
    "size_mm": [
-    27.0,
-    40.0,
-    24.0
+    50.0,
+    42.0,
+    14.2
    ],
    "centre_mm": [
-    150.5,
-    209.5,
-    103.1
+    197.5,
+    249.5,
+    110.2
    ],
    "explode_mm": [
     0,
     0,
-    190
+    175
    ]
   },
   {
-   "no": 13,
+   "no": 15,
+   "key": "camera",
+   "name": "ESP32-CAM OV5640 kartı (zarf)",
+   "qty": 1,
+   "source": "buy",
+   "status": "MEASURE",
+   "file": "",
+   "size_mm": [
+    40.5,
+    27.0,
+    1.0
+   ],
+   "centre_mm": [
+    197.5,
+    249.5,
+    115.1
+   ],
+   "explode_mm": [
+    0,
+    0,
+    200
+   ]
+  },
+  {
+   "no": 16,
    "key": "flow_cell",
    "name": "Akış hücresi v2 (d4)",
    "qty": 1,
@@ -305,8 +377,8 @@
     5.1
    ],
    "centre_mm": [
-    150.5,
-    209.5,
+    197.5,
+    249.5,
     17.6
    ],
    "explode_mm": [
@@ -316,7 +388,7 @@
    ]
   },
   {
-   "no": 14,
+   "no": 17,
    "key": "slides",
    "name": "Lam (alt yapıştırılı, üst sökülebilir)",
    "qty": 2,
@@ -329,8 +401,8 @@
     6.1
    ],
    "centre_mm": [
-    150.5,
-    209.5,
+    197.5,
+    249.5,
     17.0
    ],
    "explode_mm": [
@@ -340,7 +412,7 @@
    ]
   },
   {
-   "no": 15,
+   "no": 18,
    "key": "clamp",
    "name": "Hücre kelepçesi",
    "qty": 1,
@@ -353,8 +425,8 @@
     3.0
    ],
    "centre_mm": [
-    150.5,
-    209.5,
+    197.5,
+    249.5,
     21.7
    ],
    "explode_mm": [
@@ -364,46 +436,142 @@
    ]
   },
   {
-   "no": 16,
+   "no": 19,
    "key": "cabinet",
-   "name": "Işık izolasyon kabini (karton/köpük levha)",
+   "name": "Işık izolasyon kabini (5 mm levha + basılı köşeler, Konu 1)",
    "qty": 1,
    "source": "konu1",
-   "status": "placeholder",
+   "status": "MEASURE",
    "file": "",
    "size_mm": [
-    250.0,
-    185.0,
-    245.0
+    310.0,
+    220.0,
+    220.0
    ],
    "centre_mm": [
-    150.5,
-    213.0,
-    124.5
+    197.5,
+    249.5,
+    112.0
    ],
    "explode_mm": [
-    -120,
+    -160,
     0,
-    360
+    380
    ]
   },
   {
-   "no": 17,
-   "key": "pump_holder",
-   "name": "Pompa ped yuvası + beşik (Konu 1)",
-   "qty": 1,
+   "no": 20,
+   "key": "cab_feet",
+   "name": "Kabin konum ayağı (Konu 1)",
+   "qty": 4,
    "source": "konu1",
-   "status": "placeholder",
-   "file": "",
+   "status": "numune-basilabilir",
+   "file": "hardware/parts/stl/cab_foot.stl",
    "size_mm": [
-    108.0,
-    90.0,
-    25.0
+    340.0,
+    250.0,
+    6.0
    ],
    "centre_mm": [
-    338.5,
-    252.5,
-    14.5
+    197.5,
+    249.5,
+    5.0
+   ],
+   "explode_mm": [
+    0,
+    0,
+    10
+   ]
+  },
+  {
+   "no": 21,
+   "key": "pump_seat",
+   "name": "Pompa ped yuvası (Konu 1)",
+   "qty": 1,
+   "source": "konu1",
+   "status": "olcum-bekliyor",
+   "file": "hardware/parts/stl/pump_seat.stl",
+   "size_mm": [
+    77.0,
+    69.0,
+    35.0
+   ],
+   "centre_mm": [
+    412.5,
+    312.5,
+    19.5
+   ],
+   "explode_mm": [
+    0,
+    0,
+    20
+   ]
+  },
+  {
+   "no": 22,
+   "key": "pump_cradle",
+   "name": "Pompa beşiği + 4 kauçuk ped (Konu 1)",
+   "qty": 1,
+   "source": "konu1",
+   "status": "olcum-bekliyor",
+   "file": "hardware/parts/stl/pump_cradle.stl",
+   "size_mm": [
+    60.0,
+    52.0,
+    29.8
+   ],
+   "centre_mm": [
+    412.5,
+    312.5,
+    38.9
+   ],
+   "explode_mm": [
+    0,
+    0,
+    45
+   ]
+  },
+  {
+   "no": 23,
+   "key": "pump",
+   "name": "Kamoer NKP-DC-S10 pompa (zarf)",
+   "qty": 1,
+   "source": "buy",
+   "status": "MEASURE",
+   "file": "",
+   "size_mm": [
+    75.0,
+    42.0,
+    42.0
+   ],
+   "centre_mm": [
+    405.0,
+    312.5,
+    57.6
+   ],
+   "explode_mm": [
+    0,
+    0,
+    90
+   ]
+  },
+  {
+   "no": 24,
+   "key": "valve_base",
+   "name": "Valf tabanı + V adaptör (Konu 1)",
+   "qty": 1,
+   "source": "konu1",
+   "status": "olcum-bekliyor",
+   "file": "hardware/parts/stl/valve_base.stl",
+   "size_mm": [
+    64.0,
+    44.0,
+    43.5
+   ],
+   "centre_mm": [
+    412.5,
+    207.5,
+    23.8
    ],
    "explode_mm": [
     0,
@@ -412,70 +580,70 @@
    ]
   },
   {
-   "no": 18,
-   "key": "pump",
-   "name": "Kamoer NKP-DC-S10 pompa (zarf)",
+   "no": 25,
+   "key": "valve",
+   "name": "NC valf (zarf, #50 bekliyor)",
    "qty": 1,
    "source": "buy",
    "status": "MEASURE",
    "file": "",
    "size_mm": [
-    80.0,
-    40.0,
-    38.0
+    46.0,
+    22.0,
+    22.0
    ],
    "centre_mm": [
-    344.5,
-    252.5,
-    48.0
+    412.5,
+    207.5,
+    48.1
    ],
    "explode_mm": [
     0,
-    40,
-    90
-   ]
-  },
-  {
-   "no": 19,
-   "key": "valve",
-   "name": "NC valf + modüler braket (zarf, #50 bekliyor)",
-   "qty": 1,
-   "source": "konu1",
-   "status": "placeholder",
-   "file": "",
-   "size_mm": [
-    60.0,
-    50.0,
-    45.0
-   ],
-   "centre_mm": [
-    327.5,
-    157.5,
-    24.5
-   ],
-   "explode_mm": [
-    40,
-    -30,
+    0,
     60
    ]
   },
   {
-   "no": 20,
+   "no": 26,
+   "key": "sample_collar",
+   "name": "Kap yuvası (Konu 1)",
+   "qty": 1,
+   "source": "konu1",
+   "status": "olcum-bekliyor",
+   "file": "hardware/parts/stl/container_collar.stl",
+   "size_mm": [
+    103.1,
+    106.8,
+    14.0
+   ],
+   "centre_mm": [
+    122.5,
+    84.2,
+    9.0
+   ],
+   "explode_mm": [
+    0,
+    -150,
+    -10
+   ]
+  },
+  {
+   "no": 27,
    "key": "sample",
-   "name": "Numune kabı (hazır)",
+   "name": "Numune kabı (hazır, Ø90 yer tutucu)",
    "qty": 1,
    "source": "buy",
    "status": "MEASURE",
    "file": "",
    "size_mm": [
-    122.0,
-    87.0,
-    78.0
+    92.0,
+    92.0,
+    83.0
    ],
    "centre_mm": [
-    92.5,
-    76.0,
-    41.0
+    122.5,
+    79.0,
+    43.7
    ],
    "explode_mm": [
     0,
@@ -484,22 +652,46 @@
    ]
   },
   {
-   "no": 21,
+   "no": 28,
+   "key": "waste_collar",
+   "name": "Kap yuvası (Konu 1)",
+   "qty": 1,
+   "source": "konu1",
+   "status": "olcum-bekliyor",
+   "file": "hardware/parts/stl/container_collar.stl",
+   "size_mm": [
+    103.1,
+    106.8,
+    14.0
+   ],
+   "centre_mm": [
+    267.5,
+    84.2,
+    9.0
+   ],
+   "explode_mm": [
+    0,
+    -150,
+    -10
+   ]
+  },
+  {
+   "no": 29,
    "key": "waste",
-   "name": "Atık kabı (hazır)",
+   "name": "Atık kabı (hazır, Ø90 yer tutucu)",
    "qty": 1,
    "source": "buy",
    "status": "MEASURE",
    "file": "",
    "size_mm": [
-    122.0,
-    87.0,
-    78.0
+    92.0,
+    92.0,
+    83.0
    ],
    "centre_mm": [
-    332.5,
-    76.0,
-    41.0
+    267.5,
+    79.0,
+    43.7
    ],
    "explode_mm": [
     0,
@@ -508,46 +700,46 @@
    ]
   },
   {
-   "no": 22,
-   "key": "water",
-   "name": "Numune suyu",
+   "no": 30,
+   "key": "glands",
+   "name": "Kapak hortum/prob geçişleri (Konu 1)",
+   "qty": 3,
+   "source": "konu1",
+   "status": "olcum-bekliyor",
+   "file": "hardware/parts/stl/lid_tube_gland.stl",
+   "size_mm": [
+    165.0,
+    20.0,
+    10.8
+   ],
+   "centre_mm": [
+    180.0,
+    79.0,
+    89.8
+   ],
+   "explode_mm": [
+    0,
+    -150,
+    40
+   ]
+  },
+  {
+   "no": 31,
+   "key": "probe",
+   "name": "DS18B20 prob (paslanmaz Ø6)",
    "qty": 1,
    "source": "buy",
    "status": "bought",
    "file": "",
    "size_mm": [
-    115.0,
-    80.0,
-    47.5
-   ],
-   "centre_mm": [
-    92.5,
-    76.0,
-    28.2
-   ],
-   "explode_mm": [
-    0,
-    -90,
-    0
-   ]
-  },
-  {
-   "no": 23,
-   "key": "probe",
-   "name": "DS18B20 prob + tutucu (Konu 1)",
-   "qty": 1,
-   "source": "konu1",
-   "status": "placeholder",
-   "file": "",
-   "size_mm": [
     6.0,
     6.0,
-    70.0
+    85.2
    ],
    "centre_mm": [
-    62.5,
-    58.5,
-    52.0
+    140.5,
+    79.0,
+    59.6
    ],
    "explode_mm": [
     0,
@@ -556,7 +748,7 @@
    ]
   },
   {
-   "no": 24,
+   "no": 32,
    "key": "tubing",
    "name": "Silikon hortum 3×5 mm",
    "qty": 1,
@@ -564,14 +756,14 @@
    "status": "bought",
    "file": "",
    "size_mm": [
-    329.7,
-    191.5,
-    92.8
+    442.0,
+    295.5,
+    103.0
    ],
    "centre_mm": [
-    237.2,
-    169.2,
-    61.1
+    249.0,
+    224.2,
+    61.0
    ],
    "explode_mm": [
     0,
@@ -580,7 +772,7 @@
    ]
   },
   {
-   "no": 25,
+   "no": 33,
    "key": "cables",
    "name": "Kablolar (pompa, valf, prob, 12 V)",
    "qty": 1,
@@ -588,14 +780,14 @@
    "status": "bought",
    "file": "",
    "size_mm": [
-    504.4,
-    271.5,
-    113.5
+    516.4,
+    321.0,
+    123.7
    ],
    "centre_mm": [
-    312.7,
-    192.2,
-    57.2
+    396.7,
+    237.5,
+    62.4
    ],
    "explode_mm": [
     0,
@@ -620,6 +812,10 @@
   [
    "slides",
    "holder_base"
+  ],
+  [
+   "glands",
+   "probe"
   ]
  ]
 }
