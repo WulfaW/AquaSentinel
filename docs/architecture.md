@@ -1,5 +1,7 @@
 # Architecture
 
+> **Status (1 Dec 2026, `main` = `c7d3003`).** Everything below is implemented in code and covered by automated tests (26 MCU safety tests / 784 checks, 90 Python tests). **None of it has been verified on the physical pump, valve or flow cell yet**: no parts are ordered, the cell is not printed and the valve and camera models are still open (#50, #51). What is verified at which level is listed in [`yarisma/iddialar.md`](yarisma/iddialar.md); the hardware tests are in [`yarisma/fiziksel-dogrulama.md`](yarisma/fiziksel-dogrulama.md).
+
 AquaSentinel splits work between the UNO Q's two processors. The design rule: **anything that keeps water safe runs on the MCU, and anything that needs compute or a network runs on Linux.** A crash on the Linux side must never leave the valve in an unsafe state.
 
 ## Components
@@ -10,12 +12,15 @@ Runs as the Python half of an Arduino App Lab app.
 
 | Module | Job |
 |---|---|
-| `capture` | Read frames from the USB camera, or from a recorded video in replay mode. Fixed exposure and focus. |
-| `tracker` | Background subtraction → blob detection → per-animal tracks. Pixel → mm calibration from a scale in the frame. |
-| `metrics` | Per time window (e.g. 10 s): mean speed (mm/s), fraction of animals active, number detected, vertical position. |
-| `anomaly` | Compares metrics with a rolling clean-water baseline (robust z-scores) and accumulates persistent deviations with a two-sided CUSUM → `LEARNING` / `NORMAL` / `WARNING` / `ALARM` / `NO_DATA`. `ALARM` latches until reset. |
-| `link` | Sends a heartbeat and the decided state to the MCU over Bridge; receives temperature and the actuator state. |
-| `telemetry` | Pushes metrics and events to Supabase. Buffers locally (SQLite) when offline. |
+| capture (`main.py`, `streamcam.py`) | Frames from the App Lab camera, or from an HTTP MJPEG / RTSP stream set by `camera_source` (today: a tablet running DroidCam; candidate: ESP32-CAM, #51), or from a recorded video in replay mode. A lost stream reconnects on the next read. |
+| `detect` | Finds the animals in each frame. `polarity="dark"`/`"light"`: difference from a background frame of the empty cell (still animals are found too). `polarity="color"`: orange-brown animals by red minus blue against the local average, no background frame; **this is the mode running on the board** (threshold 18, 20–600 px at 960×540). |
+| `track` | Greedy nearest-neighbour tracks on timestamps, so speeds stay right when the frame rate varies. Identities may swap when animals cross; all metrics are population medians. Pixel → mm with `mm_per_px` (today an estimate, calibration #53). |
+| `metrics` | Per 10 s window: median of per-animal mean speeds, fraction of animals active, animals visible, animals tracked, mean vertical position. |
+| `anomaly` | Robust z-scores (median, MAD) against a rolling clean-water baseline, accumulated by a two-sided CUSUM (k 1, warning 4, alarm 7) → `LEARNING` / `NORMAL` / `WARNING` / `ALARM` / `NO_DATA`. `ALARM` latches until reset. Learning: 30 windows by default, **180 windows (30 min) in the board's `config.json`**. Q10 temperature compensation exists but stays off until Q10 is measured. |
+| monitoring guard (`main.py`) | No new frame for 10 s, a frozen (repeated) frame, or too few animals for 30 s → monitoring lost → the heartbeat stops on purpose, so the MCU shuts the water. Windows that end within `pump_settle_s` (8 s) of a pump pulse are not judged. |
+| link (`main.py`) | Heartbeat every 2 s, `raise_alarm`, pump pulse settings; reads MCU state, pump quiet time and temperature over Bridge. |
+| `telemetry` | Pushes readings, events and snapshots to Supabase; buffers in SQLite when offline and polls dashboard commands (reset requests). |
+| `notify` | Telegram messages (set up pending, #59). |
 
 **Replay mode** matters for a remote team: the whole pipeline must run on a recorded video on any laptop, so vision work doesn't wait for the hardware.
 
@@ -24,32 +29,35 @@ Runs as the Python half of an Arduino App Lab app.
 | Job | Detail |
 |---|---|
 | State machine | `NORMAL`, `ALARM`, `FAILSAFE` (see below) |
-| Watchdog | Expects a heartbeat from Linux every 2 s; more than 6 s without one → `FAILSAFE` |
-| Actuators | Peristaltic pump (MOSFET, PWM), solenoid valve (MOSFET), buzzer |
+| Heartbeat timeout (software, not a hardware watchdog) | Expects a heartbeat from Linux every 2 s; 6 s without one → `FAILSAFE` |
+| Actuators | Peristaltic pump (D4184 MOSFET, switched fully on/off in timed pulses, **no PWM**), NC solenoid valve (D4184 MOSFET; model not chosen, #50), buzzer (BC337) |
 | Sensors | DS18B20 water temperature, reported to Linux (speed depends strongly on temperature) |
 | Local display | Onboard LED matrix: `OK` steady, warning triangle blinking fast on `ALARM`, `FAIL` blinking slowly on `FAILSAFE` ([pictures](../app/README.md#led-matrix)) |
-| Manual reset | Button to acknowledge an alarm and reopen the valve |
+| Manual reset | Button on the device: the only way out of `ALARM` / `FAILSAFE`, and only while heartbeats are fresh |
 
 ### Dashboard (Next.js + Supabase)
 
-Live charts of speed and activity against the baseline, an event log (alarms, fail-safe trips, valve actions) and device health (last heartbeat, temperature). Read-only for the public demo.
+Live charts of speed and activity against the baseline, an event log (alarms, fail-safe trips, valve actions) and device health (last heartbeat, temperature). Publicly readable; writes only through database functions. Signed-in team members (`team_members`) can **request** a reset: the board logs `REMOTE_RESET`, answers `REMOTE_RESET_ACK` and keeps the valve shut; requests expire after 10 minutes. A database job warns when the device goes silent for 5 minutes (`dashboard/supabase/offline-alert.sql`).
 
 ## Power
 
-One 12 V supply powers everything except the backlight.
+One 12 V supply powers the board and the actuators; the backlight and (today) the camera have their own power. The connection table in [`hardware/wiring/README.md`](../hardware/wiring/README.md) is the reference; the KiCad drawing is behind it.
 
 ```mermaid
 flowchart LR
-    PSU["12 V 3 A adapter"] --> JACK[DC jack]
-    JACK -->|VIN 7–24 V| BOARD[UNO Q]
-    JACK --> M1[D4184 + 1N5819] --> PUMP[Peristaltic pump]
-    JACK --> M2[D4184 + 1N5819] --> VALVE[NC solenoid valve]
-    BOARD -->|USB-C via OTG adapter, 5 V from board| CAM[USB camera]
+    PSU["12 V 3 A adapter"] --> FUSE[3 A fuse]
+    FUSE -->|VIN 7–24 V, always on| BOARD[UNO Q]
+    FUSE --> SW[Main switch: actuator branch only] --> CAP[1000 µF]
+    SW --> M1["D4184 #2 + 1N4007 + 100 nF"] --> PUMP[Peristaltic pump, D6]
+    SW --> M2["D4184 #1 + 1N4007 + 100 nF"] --> VALVE[NC solenoid valve, D5]
+    TAB[Tablet DroidCam / ESP32-CAM, own supply] -->|Wi-Fi MJPEG| BOARD
     USBPSU[USB charger] --> PAD[LED tracing pad]
 ```
 
+The main switch cuts only the pump and valve, so the Linux side is never powered off abruptly; it is also the manual stop for a hung MCU (see below). The USB-OTG camera option described next is kept for a wired camera, which is not chosen yet.
+
 - **Board:** 12 V into VIN. The datasheet says VIN goes through a 7–24 V buck converter, and its 5 V output is diode-OR'd with USB-C VBUS onto the 5 V system rail. So a PC USB cable can stay plugged in during development.
-- **Camera:** connects to the board's only USB-C port through a plain OTG adapter. No hub is needed if the port supplies 5 V in host mode. The datasheet says a protected MOSFET "can source USB VBUS from 5V_SYS when the board operates as a USB host/OTG". It doesn't explicitly confirm this when the board runs from VIN, so the team tests it on day one ([board setup guide, step 5](ekip/01-kart-kurulumu.md#5--güç-ve-kamera-testi)).
+- **Camera (option, not chosen):** a USB camera would connect to the board's only USB-C port through a plain OTG adapter. No hub is needed if the port supplies 5 V in host mode. The datasheet says a protected MOSFET "can source USB VBUS from 5V_SYS when the board operates as a USB host/OTG". It doesn't explicitly confirm this when the board runs from VIN, so the team tests it on day one ([board setup guide, step 5](ekip/01-kart-kurulumu.md#5--güç-ve-kamera-testi)).
 - **Fallback:** an externally powered USB-C hub with PD input, plus the Raspberry Pi 27 W adapter ([BOM](../hardware/bom.md#fallback-only-if-vin-power--otg-camera-fails-the-board-test)).
 - **Pump and valve:** low-side switched by D4184 MOSFET modules from 3.3 V GPIO, each with a 1N4007 flyback diode (the pump is switched on/off, not PWM). The 12 V ground and board GND are common.
 - **Backlight:** an LED tracing pad on its own USB charger. Always use the same brightness setting (e.g. maximum), because the vision pipeline assumes constant illumination.
@@ -87,7 +95,7 @@ The heartbeat from Linux catches a dead or frozen **Linux side**. It cannot catc
 
 | Decision | Choice | Why |
 |---|---|---|
-| Valve type | 12 V **normally-closed** solenoid | Loss of power or a crash closes it: fail-closed is the conservative default for a toxicity guard |
+| Valve type | 12 V **normally-closed**, direct-acting, no brass/copper (**model pending, #50**) | Loss of power or a crash closes it: fail-closed is the conservative default for a toxicity guard. If no suitable valve is found, stopping the pump is the only shut-off and the safety claims shrink accordingly |
 | Pump type | Peristaltic | Water touches only the tubing; gentle and precise flow, so the animals aren't harmed |
 | Alarm signal | Population-level metrics, not individual identities | Daphnia cross paths constantly; averaging over many animals is robust to tracking errors |
 | Temperature sensor | Included | Swimming speed rises with temperature; without it, a warm afternoon looks like an anomaly |
@@ -115,6 +123,6 @@ The board writes only through `ingest()`, which checks a per-device secret; ever
 - [ ] Flow rate through the cell (keep animals comfortable vs. respond fast): pump pulses, measured in [guide 06](ekip/06-temel-olcumler.md)
 - [ ] Number of Daphnia per cell (enough for statistics, few enough to avoid overlap): guide 06 starts with 8–10
 - [ ] Neonates (<24 h, as in OECD 202) or adults for monitoring: guide 06 uses similar-sized juveniles/adults in the cell; the OECD 202 comparison in guide 07 uses neonates in beakers
-- [ ] Final camera: lab equipment or a UVC USB microscope camera
+- [ ] Final camera: tablet (DroidCam, working today) or ESP32-CAM OV5640 (#51)
 - [ ] Does the USB-C port power the camera in host mode when the board runs from VIN? (test on arrival)
-- [ ] 2 GB or 4 GB board (not received yet)
+- [ ] Valve model (#50), and whether the safety claims cover the valve or only the pump

@@ -15,6 +15,8 @@ Güncel: **1 Aralık 2026** (son tarih ve Project Hub yayını **30 Aralık 2026
 
 Kritik yol: **sipariş → parça gelir → montaj → baseline (≥ 48 saat) → kirletici testleri → demo videosu.** Sipariş geciktikçe 30 Aralık riske girer.
 
+**Yarışma dosyaları (1 Ara):** [`docs/yarisma/`](docs/yarisma/) — doğrulanmış/doğrulanmamış iddialar (`iddialar.md`, yazıya giren her cümle buna dayanır), bilimsel yöntem, fiziksel doğrulama checklist'i, 48 sa formu, risk matrisi + FMEA, jüri S&C, takvim (sipariş **en geç 5–6 Ara**, feature freeze 14 Ara, yayın öncesi kapı 29 Ara, B planı). 1–2 Aralık'ta yedi konu (MCU, CV/CUSUM, mekanik, elektronik, kamera, dashboard, doküman) ayrı dallarda/PR'larda; birleşince `iddialar.md` ve `risk-matrisi.md` güncellenmeli.
+
 ## 2. Takım ve görevler
 
 - **WulfaW** (kullanıcı, depo sahibi): yazılım, test, tedarik. Issue: #2 sipariş, #5 kart, #11 kablolama, #43 demo videosu, #46 temiz su ölçümü, #47 kirletici testleri, #50 valf, #51 kamera, #52 eşit ışıkta baseline, #53 mm/px, #54 reset, #59 Telegram, #60 fail-safe testi.
@@ -57,7 +59,7 @@ Kritik yol: **sipariş → parça gelir → montaj → baseline (≥ 48 saat) �
 - Kart kuruldu (ssh anahtarı, Tailscale), uygulama karta yüklü ve çalışıyor (tablet kapalıyken izleme kaybı → FAILSAFE normal).
 - Dashboard: v0 tasarımı birleştirildi (PR #48, #49), yazı boyutları ve Inter/JetBrains Mono yüklendi, Next 16.4.6 (güvenlik yaması), ekip girişi ve reset akışı, Vercel canlı.
 - Güvenlik kodu ve testleri (bkz. 3), karta yükleme (`scripts/deploy_board.py`).
-- Dokümanlar: rehberler 01–08, wiring README, mimari (MCU kilitlenmesi ve watchdog notu), sipariş listesi, görev dağılımı, ChatGPT inceleme notları.
+- Dokümanlar: yarışma dosyaları `docs/yarisma/` (1 Ara), rehberler 01–08, wiring README, mimari (MCU kilitlenmesi ve watchdog notu), sipariş listesi, görev dağılımı, ChatGPT inceleme notları.
 - Hücre v2 + numuneler, oluşturma betiğine tek parça kontrolü.
 
 ## 5. Yapılacaklar (öncelik sırası)
@@ -68,7 +70,7 @@ Kritik yol: **sipariş → parça gelir → montaj → baseline (≥ 48 saat) �
 4. Robotistan ve Royal Green cevapları → #50, #51 kararı.
 5. Donanım gelince: kablolama (#11), fail-safe testi (#60), eşit ışıkta baseline (#52, rehber 06), mm/px (#53), 48 saat sızıntı (#56), temiz su ve kirletici testleri (#46, #47), demo videosu (#43).
 6. **Telegram botu (#59):** kullanıcı token'ı verip kurulumu benim yapmamı istedi (1 Aralık), henüz yapılmadı. `python scripts/telegram_setup.py` (token gizli girilir, ayarlar `~/.aquasentinel/telegram.json`, depoya girmez).
-7. Panelde seçili aralıkta veri yoksa uyarı, KiCad şemasını güncelleme (KiCad kurulu olmalı), Project Hub yazısını yeni gerçeklere göre gözden geçirme (15–21 Aralık), resmî site adresi.
+7. Panelde seçili aralıkta veri yoksa uyarı, KiCad şemasını güncelleme (KiCad kurulu olmalı), Project Hub yazısını yeni gerçeklere göre gözden geçirme (15–21 Aralık; düzeltilecek cümleler `docs/yarisma/iddialar.md` §4), resmî site adresi.
 
 ## 6. Riskler
 
