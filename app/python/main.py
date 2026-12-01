@@ -255,6 +255,15 @@ class Monitor:
         except (TimeoutError, ValueError) as err:
             log(f"MCU link error: {err}")
             return
+        # The MCU keeps an alarm through a fail-safe, but not through its own restart (RAM is
+        # cleared, it boots in FAILSAFE). While our detector still holds the alarm, repeat it, so
+        # the board shows ALARM again and nobody reopens the valve without knowing. Harmless when
+        # the MCU still has it. A human reset shows as NORMAL and is handled below.
+        if mcu_state == "FAILSAFE" and self.alarm_sent and self.detector.latched:
+            try:
+                Bridge.call("raise_alarm", timeout=2)
+            except (TimeoutError, ValueError) as err:
+                log(f"could not repeat ALARM to MCU: {err}")
         if mcu_state != self.mcu_state:
             log(f"MCU state: {mcu_state}")
             self.send_event(f"MCU_{mcu_state}")
