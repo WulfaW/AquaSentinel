@@ -91,6 +91,7 @@ RULES = [
                                                                  "PLA only for the first coupons and soak test",
                             {"walls": 4, "infill": 1.0})),
     ("camera-holder/", PartRule("camera holder", "PLA", "dry, stiff (PLA E ~3.5 GPa > PETG ~2 GPa), indoor")),
+    ("assembly/", PartRule("device frame / tray parts", "PETG", "sits in or next to the leak tray (wet zone)")),
     ("enclosure/", PartRule("electronics enclosure", "PETG", "splash zone; clear PETG lid shows the LED matrix")),
 ]
 DEFAULT_RULE = PartRule("unclassified", "PETG", "no rule yet: wet-zone parts PETG, dry stiff parts PLA")
@@ -465,6 +466,11 @@ class Assembly:
     min_gap: float = 0.2  # warn below this between parts that are not meant to touch
     notes: list = field(default_factory=list)
     worst_case: bool = False  # a tolerance corner: findings are warnings (they need a measurement), not blocking
+    stacked: bool = False  # no contact list (GLB): parts resting on each other are normal, don't warn on touching
+
+
+# Flexible things drawn as swept solids: an overlap with them is a routing question, not a collision of parts.
+SOFT = ("tubing", "tube", "hose", "cable", "wire", "water")
 
 
 def builtin_assemblies(slide_t=1.1):
@@ -559,7 +565,9 @@ def assembly_from_glb(path: Path) -> Assembly:
             print(f"  (skipped {node}: not a closed solid)", file=sys.stderr)
             continue
         parts[str(node)] = m
-    return Assembly(path.stem, parts)
+    return Assembly(path.stem, parts, stacked=True,
+                    notes=["GLB scene: no contact list, so touching parts are listed in the table but not warned; "
+                           "overlaps with tubing/cables/water are routing checks (warnings), rigid overlaps are blocking"])
 
 
 def check_fastener(a: Assembly, f):
@@ -629,8 +637,16 @@ def audit_assembly(a: Assembly):
             gap = m1.min_gap(m2, 5.0)
             allowed = frozenset((n1, n2)) in a.allowed_contact
             pairs.append((n1, n2, round(vol, 3), round(gap, 3), allowed))
-            if vol > 0.01 and not allowed:
-                blocking.append(f"{n1} and {n2} overlap by {vol:.2f} mm3")
+            soft = any(k in (n1 + n2).lower() for k in SOFT)
+            if vol > 1.0 and not allowed and soft:
+                bbx = [round(v) for v in (m1 ^ m2).bounding_box()]
+                warn.append(f"routing: {n1} passes through {n2} ({vol:.0f} mm3, x {bbx[0]}..{bbx[3]}, "
+                            f"y {bbx[1]}..{bbx[4]}, z {bbx[2]}..{bbx[5]}): fine at a port, opening or in the water; "
+                            "otherwise re-route")
+            elif vol > 0.01 and not allowed and not soft:
+                bbx = [round(v, 1) for v in (m1 ^ m2).bounding_box()]
+                blocking.append(f"{n1} and {n2} overlap by {vol:.2f} mm3 (x {bbx[0]}..{bbx[3]}, y {bbx[1]}..{bbx[4]}, "
+                                f"z {bbx[2]}..{bbx[5]})")
             elif vol > 0.5 and allowed:
                 if "glass" in n1 + n2:
                     bbx = (m1 ^ m2).bounding_box()
@@ -638,7 +654,7 @@ def audit_assembly(a: Assembly):
                                 "thicker than its seat, so it, not the plastic, takes the clamp/screw load")
                 else:
                     warn.append(f"{n1} and {n2} (meant to touch) overlap by {vol:.2f} mm3: press fit or model error")
-            elif gap < a.min_gap and vol <= 0.01 and not allowed:
+            elif gap < a.min_gap and vol <= 0.01 and not allowed and not (a.stacked and gap <= 1e-3) and not soft:
                 warn.append(f"{n1} and {n2}: " + (f"only {gap:.2f} mm apart" if gap > 1e-3 else "touching") +
                             f" (not meant to touch; want >= {a.min_gap} mm)")
     fast = []

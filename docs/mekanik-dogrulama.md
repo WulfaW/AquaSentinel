@@ -140,4 +140,19 @@ Ek tolerans bulgusu: 1,2 mm lam cepten 0,1 mm taşar; kelepçe plastiğe değil 
 
 ya da her parçası ayrı düğüm olan bir GLB sahnesi: `python hardware/audit/mech_audit.py --assembly <dosya>`.
 
-Bu bölüm, Konu 1 ve 2 dalları açıldıkça güncellenecek.
+### 7.1 Konu 2 ara denetimi (dal `claude/project-thread-v29n1o`, commit 3891544, henüz merge edilmedi)
+
+Kutu v2 (taban, kapak, marka plakası, ayak) ve tepsi köşesi: hepsi kapalı, tek gövde, taban artık z = 0'da (3. bölümdeki #2 ve #3 v1 kutusuna aitti, v2'de geçersiz). Bulgular (sahibine iletildi):
+
+| Parça | Bulgu | Öneri |
+|---|---|---|
+| `enclosure_brand_plate.stl` | Alt satır yazısı ("Daphnia biyolojik erken uyarı", 3,2 mm normal) çizgileri **0,25 mm**: 0,4 mm nozul basamaz, harfler kaybolur | ≥ 4,5 mm kalın yazı ya da çizgi ≥ 0,5 mm |
+| `enclosure_lid.stl` | Oyma RESET/POWER yazılarında harfler arası/iç boşluklar **0,25 mm** duvar bırakıyor | 5 mm yazı ya da harf aralığını aç |
+| `enclosure_base.stl` | Ön duvarda z = 31,5'te 30 mm köprü (x 150–180, muhtemelen şalter/jak açıklığı) | PETG'de sarkabilir: üst kenara 45° pah/kemer ya da yalnız oraya destek |
+| `enclosure_base.stl` | Sol duvar iç yüzünde (0,1; 105,7; 18,4) 0,09 mm yarık | Birleştir ya da ≥ 0,6 mm aç |
+| GLB montajı | **Katı parçalar arasında çakışma yok.** Kablo modeli atık kabının içinden 120 mm boyunca (x 272–392, z 55–76), pompa gövdesinin içinden ve tepsi duvarının içinden (x ≈ 403) geçiyor; hortum kabinin duvarı boyunca (x 192–276, y 120–279, z 50–74) ve tutucu tabanının arkasından (x 138–153, y 257) geçiyor | Gerçek güzergâh: kablo tepsi kenarının üstünden, kabın etrafından; kabin için hortum yarığı |
+| GLB montajı | Kelepçe – tutucu tabanı 0,10 mm (3. bölüm #1, Konu 1'de düzeltilecek) | `stop_h` 4,0 |
+
+Hortumun numune/atık kabına, pompa ve valf ağızlarına girmesi ve sıcaklık probunun suda olması beklenen temaslardır.
+
+Bu bölüm Konu 1 parçaları geldikçe güncellenecek.
