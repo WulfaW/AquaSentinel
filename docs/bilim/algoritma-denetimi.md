@@ -181,7 +181,7 @@ Pencere çıktısına yatay konum ortalaması eklendi. Kartın CSV'sine ve Supab
 
 ## 7. Testler
 
-`python -m pytest vision/tests -q`: TESTCOUNT. `python -m pyflakes app/python vision scripts` temiz. Yeni testler:
+`python -m pytest vision/tests -q`: PR #67 ile birleşmiş hâlde 117 test geçti (`vision/tests/test_science.py` içinde 14 yeni test). `python -m pyflakes app/python vision scripts` temiz. Yeni testler:
 
 - tekrar eden karelerin hızı düşürmemesi ve izleri koparmaması,
 - rastgele %40 kare kaybında hızın değişmemesi,
