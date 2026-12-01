@@ -154,26 +154,6 @@ def test_chord_speed_of_a_still_point_is_near_zero():
     assert _jittered_speed(15, 0.0, true_speed=0.0) > 4.0  # frame to frame: ~6 px/s from jitter alone
 
 
-# --- detector input quality ---------------------------------------------------------------------
-
-def _learned_detector(**kw):
-    det = AnomalyDetector(AnomalyConfig(learn_windows=10, **kw))
-    rng = np.random.default_rng(1)
-    for i in range(10):
-        det.update(WindowMetrics(i * 10.0, i * 10.0 + 10, 10, 10, 3 + rng.normal(0, 0.1), 0.8, 0.5, 150, 0.1))
-    return det
-
-
-def test_sparse_frames_are_not_judged():
-    det = _learned_detector()
-    slow = WindowMetrics(200, 210, 10, 10, 0.5, 0.1, 0.5, n_frames=30, max_gap_s=0.5)  # 3 FPS
-    holed = WindowMetrics(210, 220, 10, 10, 0.5, 0.1, 0.5, n_frames=120, max_gap_s=2.5)
-    for m in (slow, holed):
-        a = det.update(m)
-        assert a.state == State.NO_DATA and a.reason == "camera frames too sparse"
-    assert det.update(WindowMetrics(220, 230, 10, 10, 0.5, 0.1, 0.5)).state != State.NO_DATA  # 0 = unknown
-
-
 # --- CUSUM statistics ---------------------------------------------------------------------------
 
 def test_cusum_detection_delay_matches_design():

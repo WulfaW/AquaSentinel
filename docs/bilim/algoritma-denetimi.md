@@ -17,11 +17,11 @@ Eşikler (`k = 1`, uyarı 4, alarm 7, öğrenme 180 pencere, `threshold 18`, ala
 1. **28 Kasım düşüşünün tek açıklaması phototaxis değil.** Run 1'in ikinci oturumunda (11:57–12:57) görülen hayvan sayısı sabitken (~20–24) hız ve aktif oran son 20 dakikada düştü; yani bu bölümde düşüş "hayvanlar görüş alanından çıktı" ile açıklanamaz. Run 2'de (12:57–13:30) sayı 19'dan 10'a indi, ama hızdaki düşüş sayı hesaba katıldıktan sonra da sürüyor (yaklaşık −0,18 mm/s / 10 dk). Kayıtta x konumu, sıcaklık, ışık ve kamera pozlaması yok; bu yüzden neden belirlenemiyor. Ayrıntı: bölüm 3.
 2. **CUSUM yorumundaki "yılda birden çok daha az yanlış alarm" iddiası yanlıştı.** Bilinen baseline ve bağımsız pencerelerde bile 4 tek taraflı toplamın en büyüğüyle alarm (h = 7) yılda yaklaşık 1–4 kez, uyarı (h = 4) **günde ~2** kez. Pencereler arası korelasyon (28 Kasım'da gecikme-1 korelasyonu 0,2–0,5) bunu çok büyütüyor: φ = 0,3'te günde ~1 alarm, φ = 0,5'te ~9. Kod yorumu düzeltildi; eşikler değişmedi. Gerçek eşik ancak ≥ 48 saatlik temiz su kaydından `vision/baseline_report.py` ile seçilebilir. Bölüm 4.
 3. **Donmuş/tekrarlanan kareler sahte hareketsizlik üretiyordu.** Aynı resim tekrar gelince her hayvan o kare için hız 0 alıyordu, yani "hareketsizlik" kirlilik sinyaline benziyordu; donma bitince de izler kopuyordu. Artık tekrar eden kare boru hattına girmiyor. Bölüm 5.1.
-4. **Kamera takıldığında (kareler arası > 1 s) izler ve yarım pencere atılıyor**, sıralaması bozuk zaman damgaları yok sayılıyor, ve saniyede 5'ten az kare ya da 2 s'den uzun boşluk içeren pencere **yargılanmıyor (NO_DATA)**. Bölüm 5.2.
+4. **Kamera takıldığında (kareler arası > 1 s) izler ve yarım pencere atılıyor**, sıralaması bozuk zaman damgaları yok sayılıyor. Seyrek kareli pencerenin yargılanmaması tek yerde, PR #67'nin `streamhealth.py` + `main.py` kuralında (< 5 FPS ya da > 1 s boşluk); dedektöre ayrı bir kopya eklenmedi. Bölüm 5.2.
 5. **Kare-kare hız ölçümü FPS'e bağımlı olabilir.** Merkez noktası titremesi 0,3 px olsa 15 FPS'te hız ~%9, 30 FPS'te ~%30 fazla çıkıyor [SENTETİK]. Kartta FPS 9–17,5 arasında oynadı. Gerçek titreme bilinmiyor. İsteğe bağlı "kiriş hızı" (`speed_interval_s`) eklendi, **varsayılanı kapalı**: gerçek kayıtla karşılaştırılmadan açılmamalı. Bölüm 5.3.
 6. **Pencere çıktısına** `n_frames`, `max_gap_s` ve `mean_x` eklendi (CSV'ye yazılması Konu 5 / `main.py` işi). `mean_x` olmadan yan ışığa göç (phototaxis) hipotezi veriyle test edilemez.
 
-Test sonucu: 90 eski test + 14 yeni test geçti (bölüm 7).
+Test sonucu: bölüm 7.
 
 ---
 
@@ -54,7 +54,7 @@ Test sonucu: 90 eski test + 14 yeni test geçti (bölüm 7).
 - Medyan ve MAD (×1,4826) ile sağlam z; iki taraflı CUSUM, k = 1; en büyük toplam ≥ 4 uyarı, ≥ 7 alarm, alarm kilitlenir.
 - Yayılım tabanı: medyanın %5'i, aktif oran için 0,05. 28 Kasım'da gerçek MAD-σ (hız 0,46–0,69) tabanın üstündeydi, taban devreye girmedi [KAYIT].
 - Baseline yalnız sakin NORMAL pencerelerde güncelleniyor (skor < 2). Bu, yavaş toksik etkiyi yutmayı önler; ama baseline'ın kendisi trendliyse (28 Kasım'daki gibi) dedektör trendin devamını doğru olarak "değişim" diye işaretler. Bu bir hata değil, **baseline'ın durağan olmaması** sorunudur.
-- Yeni: pencerenin kare kapsamı kötüyse (bölüm 5.2) NO_DATA. Bu dedektör eşiği değil, girdi kalite kapısı.
+- Kare kapsamı kötü pencereler dedektöre hiç gelmez: `main.py` bunları `streamhealth.py` ile eler (PR #67, bölüm 5.2).
 
 ---
 
@@ -146,8 +146,8 @@ Sorun [KOD + SENTETİK]: DroidCam/ESP32 akışı donunca veya aynı kareyi tekra
 - `max_frame_gap_s = 1,0`: iki kare arası > 1 s ise izler ve yarım pencere atılır. Önceden 5 s'lik bir takılmadan sonra kapı `max_speed × 5 s` = yüzlerce piksel oluyordu, başka hayvana bağlanma mümkündü.
 - Zaman damgası öncekinden büyük değilse kare atlanır (`skipped_out_of_order`).
 - `WindowMetrics.n_frames` ve `max_gap_s`: pencerenin kaç kareden yapıldığı ve en uzun boşluğu.
-- `AnomalyConfig.min_window_fps = 5`, `max_window_gap_s = 2`: bu kapsamın altındaki pencere NO_DATA ("camera frames too sparse"). 28 Kasım'daki en düşük FPS 9,2; yani normal çalışmada devreye girmez. `n_frames = 0` (eski CSV'lerden yeniden kurulan pencereler) yargılanmaya devam eder.
-- **Güvenlik etkisi:** NO_DATA uzun sürerse `main.py` zaten "too few animals visible" ile izleme kaybı ilan edip heartbeat'i durduruyor → MCU valfi kapatır. Yani sağlıksız kamera daha önce yanlış davranış sonucu üretebilirken artık güvenli tarafa düşüyor. Alarm kilidi değişmedi (kilitliyken NO_DATA yerine ALARM döner).
+- Pencerenin yargılanıp yargılanmayacağına (< 5 FPS ya da > 1 s boşluk, `config.json`: `stream_min_fps`, `stream_max_gap_s`) **tek kaynak** `aquasentinel/streamhealth.py` ve `main.py`'dir (Konu 5, PR #67). Bu PR'ın ilk sürümündeki aynı amaçlı dedektör kapısı, iki ayrı kural olmasın diye kaldırıldı. `n_frames`/`max_gap_s` yalnızca bilgi olarak pencere çıktısında kaldı.
+- **Güvenlik etkisi:** kötü akış `stream_bad_timeout_s` (30 s) sürerse `main.py` izleme kaybı ilan edip heartbeat'i durduruyor → MCU valfi kapatır (PR #67). Bu PR'ın boru hattı korumaları buna ek olarak sahte "hız düştü" kanıtının oluşmasını engeller. Alarm kilidi değişmedi.
 
 ### 5.3 Hız ölçümü ve FPS (`track.py`, `speed_interval_s`, varsayılan 0 = kapalı)
 
@@ -181,7 +181,7 @@ Pencere çıktısına yatay konum ortalaması eklendi. Kartın CSV'sine ve Supab
 
 ## 7. Testler
 
-`python -m pytest vision/tests -q`: 104 test geçti (90 eski + 14 yeni, `vision/tests/test_science.py`). `python -m pyflakes app/python vision scripts` temiz. Yeni testler:
+`python -m pytest vision/tests -q`: TESTCOUNT. `python -m pyflakes app/python vision scripts` temiz. Yeni testler:
 
 - tekrar eden karelerin hızı düşürmemesi ve izleri koparmaması,
 - rastgele %40 kare kaybında hızın değişmemesi,
@@ -189,5 +189,4 @@ Pencere çıktısına yatay konum ortalaması eklendi. Kartın CSV'sine ve Supab
 - sırası bozuk zaman damgası, pencere kapsam alanları, `mean_x`,
 - gürültü + JPEG altında hareketsiz küçük hayvanın 0,25 mm/px'te aktif sayılmaması,
 - kare-kare hızın titremeyle FPS'e bağımlılığı (bugünkü davranışın belgelenmesi), kiriş hızının FPS'ten bağımsızlığı,
-- seyrek kareli pencerenin NO_DATA olması,
 - CUSUM: 2 SS kaymada ≤ 8 pencere, 3 SS'de ≤ 5; korelasyonun yanlış uyarıyı ≥ 10× artırması; gerçek dedektörün %30 düşüşü 5 pencere içinde yakalaması.

@@ -46,11 +46,6 @@ class AnomalyConfig:
     h_warning: float = 4.0
     h_alarm: float = 7.0
     min_tracks: int = 3
-    # Windows from a stalling camera are not judged (NO_DATA): too few frames per second, or a
-    # hole in the frames longer than this. Far outside what a working stream gave on 28 Nov 2026
-    # (9.2 to 17.5 FPS); not detector thresholds. A window with n_frames 0 (unknown) is judged.
-    min_window_fps: float = 5.0
-    max_window_gap_s: float = 2.0
     calm_score: float = 2.0  # the baseline only learns while the evidence stays below this
     rel_sigma_floor: float = 0.05  # spread is never taken as less than 5% of the median...
     abs_sigma_floor: dict = field(default_factory=lambda: {"speed": 0.0, "active_fraction": 0.05})  # ...or this
@@ -112,11 +107,6 @@ class AnomalyDetector:
         if "speed" in values:
             values["speed"] *= self.temperature_factor()
 
-        if m.n_frames:
-            duration = max(m.t_end_s - m.t_start_s, 1e-6)
-            if m.n_frames / duration < c.min_window_fps or m.max_gap_s > c.max_window_gap_s:
-                state = State.ALARM if self.latched else State.NO_DATA
-                return Assessment(state, self._score()[0], "camera frames too sparse", {})
         if m.n_tracks < c.min_tracks or any(math.isnan(v) for v in values.values()):
             state = State.ALARM if self.latched else State.NO_DATA
             return Assessment(state, self._score()[0], "too few animals measured", {})
