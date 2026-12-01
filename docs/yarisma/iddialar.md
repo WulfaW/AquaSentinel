@@ -1,6 +1,6 @@
 # Doğrulanmış ve doğrulanmamış iddialar
 
-**Güncel: 1 Aralık 2026, `main` = `c7d3003`.** Yarışma metinlerine (Project Hub, maker.robotistan, video, jüri sunumu) giren her cümle bu listedeki bir satıra dayanmalı. Bir iddia doğrulama seviyesini geçmeden metne "yapıldı" diye giremez.
+**Güncel: 1 Aralık 2026, `main` = `4912691` (Konu 1–6 PR'ları #62, #63, #65–#69 birleşti).** Yarışma metinlerine (Project Hub, maker.robotistan, video, jüri sunumu) giren her cümle bu listedeki bir satıra dayanmalı. Bir iddia doğrulama seviyesini geçmeden metne "yapıldı" diye giremez.
 
 ## Doğrulama seviyeleri
 
@@ -16,7 +16,7 @@ Bu listede şu an **hiçbir [F] satırı yok.** Parçalar sipariş edilmedi, hü
 
 ## 1. Doğrulanmış iddialar
 
-Testler bu oturumda (1 Ara 2026, `c7d3003`) yeniden koşuldu: `scripts/test-firmware.sh` → **26 test, 784 kontrol, 0 hata**; `python -m pytest -q` → **90 geçti**.
+Testler 1 Ara 2026'da birleşmelerden sonra (`4912691` + bu dal) yeniden koşuldu: `scripts/test-firmware.sh` → **32 test, 2641 kontrol, 0 hata**; `python -m pytest -q` → **118 geçti**. **Dikkat:** bu değişiklikler henüz karta yüklenmedi; kartta eski sketch çalışıyor.
 
 ### MCU güvenlik kuralları [Y]
 
@@ -28,6 +28,9 @@ Kaynak `app/sketch/safety.h`, testler `app/tests/test_safety.cpp`. Testler kural
 | 6 sn heartbeat gelmezse FAILSAFE'e geçer | [Y] | `test_safety.cpp` |
 | Pompa yalnızca NORMAL'de çalışır (ALARM ve FAILSAFE'te durur) | [Y] | `test_safety.cpp` |
 | ALARM kilitlenir; çıkış yalnızca düğme + taze heartbeat ile | [Y] | `test_safety.cpp` |
+| Alarm kilidi FAILSAFE boyunca korunur: alarm sırasında Linux donarsa, Linux dönünce kart yeniden ALARM gösterir (tek basışla fark edilmeden silinmez) | [Y] | `alarm_survives_a_linux_freeze` vb. (#69) |
+| MCU yeniden başlarsa (kilit RAM'den silinir) `main.py` alarmı tekrar gönderir | [Y] | `test_alarm_is_repeated_after_an_mcu_restart` (#69) |
+| Bridge'de reset fonksiyonu **yok**: Linux'tan ya da ağdan valfi açan kod yolu yok | [Y] | `sketch.ino`, `app/README.md` (#69) |
 | Sistem kendiliğinden valfi asla açmaz | [Y] | `test_safety.cpp` |
 | `millis()` taşması (49,7 gün) kuralları bozmaz | [Y] | `test_safety.cpp` |
 | Geçersiz pompa darbe ayarları reddedilir | [Y] | `bad_pump_settings_are_refused` |
@@ -37,12 +40,14 @@ Kaynak `app/sketch/safety.h`, testler `app/tests/test_safety.cpp`. Testler kural
 
 | İddia | Seviye | Kanıt |
 |---|---|---|
-| Panelden reset valfi açmaz; kart `REMOTE_RESET` + `REMOTE_RESET_ACK` kaydeder, `request_reset` çağrılmaz | [Y] | `app/python/main.py`, `vision/tests/test_app_main.py` |
+| Panelden reset valfi açmaz; kart `REMOTE_RESET` + `REMOTE_RESET_ACK` kaydeder, istek MCU'ya hiç ulaşmaz | [Y] | `app/python/main.py`, `vision/tests/test_app_main.py` |
 | Kamera 10 sn görüntü vermezse, görüntü donarsa ya da 30 sn yeterli hayvan görünmezse heartbeat bilerek kesilir | [Y] | `main.py`, `test_app_main.py` (taklit kamera/MCU ile) |
 | Pompa durduktan sonra `window_s + pump_settle_s` (10 + 8 = 18 sn) dolmadan biten pencereler yargılanmaz | [Y] | `main.py`, `test_app_main.py` |
+| Akış sağlığı: < 5 FPS ya da > 1 sn boşluk içeren pencere yargılanmaz (`STREAM_UNUSABLE`), 30 sn sürerse izleme kaybı; kare zamanı = geliş anı; okuma 5 sn'de zaman aşımı | [Y] | `streamhealth.py`, `streamcam.py`, `test_streamcam.py` (#67, #68); sahte MJPEG sunucusuna karşı, gerçek kamerayla değil ([`camera-stream-tests.md`](../camera-stream-tests.md)). Eşikler geçici |
 | İnternet yokken telemetri SQLite tamponunda bekler, tespit ve valf kararı internete bağlı değildir | [Y] | `aquasentinel/telemetry.py`, `test_telemetry.py` |
 | Telemetri (ölçüm, olay) yalnızca cihaz sırrıyla `ingest()` üzerinden yazılır; tek başka yazma yolu, giriş yapmış ekip üyesinin `request_reset` RPC'siyle reset **isteği** kaydetmesidir (valfi açmaz) | [Y] | `dashboard/supabase/schema.sql`, `schema.test.mjs` (CI `npm run test:sql`) |
-| Depo geçmişinde bilinen anahtar desenleri yok | [Y] | CI `scripts/check-secrets.sh` (değerleri yazdırmaz). Konu 6 ayrıca denetliyor. |
+| Depo geçmişinde gerçek bir sır yok; anahtar döndürme gerekmiyor | [Y] | CI `scripts/check-secrets.sh` + Konu 6 denetimi ([`SECURITY-AUDIT.md`](../../dashboard/supabase/SECURITY-AUDIT.md), #62) |
+| Sunum modu panelde reset düğmesini hiç göstermez | [Y] | #63 |
 
 ### Görüntü işleme ve dedektör [S]
 
@@ -55,7 +60,7 @@ Kaynak `app/sketch/safety.h`, testler `app/tests/test_safety.cpp`. Testler kural
 
 Project Hub taslağındaki "ALARM 4:31'de", "beş bağımsız 24 saatlik koşuda yanlış alarm yok" ve "simüle 48 saatte günde ~3 yanlış alarm" sayıları **simülasyondur** ve metinde öyle etiketli kalmalı. Bu sayılar bu oturumda betikle yeniden üretilmedi; Konu 2 sentetik FP/FN testlerini yeniden çalıştırıyor.
 
-**Düzeltme (Konu 2, PR #68, `docs/bilim/algoritma-denetimi.md`):** `anomaly.py` yorumundaki "bağımsız gürültüde yılda birden çok daha az yanlış alarm" iddiası yanlış. Bağımsız pencerelerde beklenen yaklaşık yılda 1–4 alarm ve günde ~2 uyarı; 28 Kasım verisindeki pencere korelasyonuyla (φ ≈ 0,3) günde ~1 alarm. Bu yüzden yazıda **yanlış alarm oranı için hiçbir sayı simülasyondan alınmaz**; eşikler değişmedi, oran ancak ≥ 48 sa temiz su kaydından ölçülür (D1/D2).
+**Düzeltme (Konu 2, PR #68, `docs/bilim/algoritma-denetimi.md`):** `anomaly.py` yorumundaki "bağımsız gürültüde yılda birden çok daha az yanlış alarm" iddiası yanlış. Bağımsız pencerelerde beklenen yaklaşık yılda 1–4 alarm ve günde ~2 uyarı; 28 Kasım verisindeki pencere korelasyonuyla (φ ≈ 0,3) günde ~1 alarm. Sentetik çalışma: [`docs/bilim/cusum-calismasi.md`](../bilim/cusum-calismasi.md) [S]. Bu yüzden yazıda **yanlış alarm oranı için hiçbir sayı simülasyondan "bizim sistemin oranı" diye verilmez**; eşikler değişmedi, oran ancak ≥ 48 sa temiz su kaydından ölçülür (D1/D2).
 
 ### Kartta çalışma [K]
 
@@ -80,15 +85,18 @@ Her satırın testi [`fiziksel-dogrulama.md`](fiziksel-dogrulama.md) listesinded
 
 | İddia | Neden doğrulanmadı | Kim değiştiriyor / ilgili issue |
 |---|---|---|
+| 1 Ara birleşmeleri (#67–#69) kartta çalışıyor | Henüz yüklenmedi | `scripts/deploy_board.py` |
 | Alarm ve FAILSAFE'te valf gerçekten kapanır, su durur | Valf modeli seçilmedi (#50); valf alınmazsa yalnızca pompa durur | #50, #60, Konu 4 |
-| Linux çökerse / uygulama kapanırsa ≤ 6 sn'de pompa durur | Aktüatör bağlı değil | #60, Konu 1 fault injection planı |
+| Linux çökerse / uygulama kapanırsa ≤ 6 sn'de pompa durur | Aktüatör bağlı değil | #60, [`mcu-fault-injection-plan.md`](../mcu-fault-injection-plan.md) |
+| D4184 modülleri 3,3 V kapı sinyaliyle tam iletimde | AOD4184A veri sayfası Rds(on)'u yalnızca 4,5 V ve 10 V için veriyor; modüldeki MOSFET bilinmiyor | #11, `hardware/wiring/README.md` kontrol E5 (#65) |
 | Elektrik kesilince valf kapalı kalır (NC) | Valf yok | #50, #60 |
 | MCU açılırken 10 kΩ pull-down'lar MOSFET'leri kapalı tutar | Devre kurulmadı | #11, Konu 4 |
-| MCU kilitlenirse sistem güvenli kalır | **Donanım watchdog'u yok** (bkz. `docs/architecture.md`); yalnızca bloklamayan döngü + elle şalter | Konu 1 araştırıyor |
+| MCU kilitlenirse sistem güvenli kalır | **Donanım watchdog'u yok** (Konu 1 yeniden araştırdı, 1 Ara: sketch için API yok; saf Zephyr Bridge'i kaldırıyor). Kilitlenme NORMAL'deyken olursa valf açık kalabilir. Önlem: bloklamayan döngü, elle ana şalter, Linux'ta `MCU link error` logu | T10, [`mcu-fault-injection-plan.md`](../mcu-fault-injection-plan.md) |
 | Pompa kalkışı kartı resetlemez (1000 µF) | Ölçülmedi | #11, Konu 4 |
 | DS18B20 UNO Q'da okunur | Forumda bilinen sorun; denenmedi | #11 |
 | Kamera USB-C OTG ile kart VIN'den beslenirken çalışır | Kamera seçilmedi; şu an tablet Wi-Fi | #51, Konu 5 |
-| Akış hücresi v2 sızdırmaz, üst cam sökülebilir | Hiç basılmadı | #55, #56, Konu 3 |
+| Akış hücresi v2 sızdırmaz, üst cam sökülebilir | Hiç basılmadı. Bağımsız STL denetimi ([`mekanik-denetim.md`](../mekanik-denetim.md), #66): 8 STL kapalı ve tek parça [Y]; `coupon_frame_fit` hatası düzeltildi; **piyasadaki 76 × 26 mm lamlar 75,4 × 25,4 mm cebe girmez** → elinizdeki lamı ölçüp `stl/v2/` ya da `stl/v2/slide_76x26/` seçin; dikenler havada başlıyor (bilinen risk) | #55, #56 |
+| Kamera tutucusu 22–155 mm ayarlanır ve rijit | Tasarlandı (`hardware/camera-holder/`, #66), basılmadı | #57 |
 | Basılı malzeme (PLA/PETG) ve silikon Daphnia'ya zararsız | 48 sa bekletme testi yapılmadı | #56 |
 | Hayvanlar hücrede günlerce sağlıklı kalır | Denenmedi; kültür şu an stresli | #3, #46 |
 | `mm_per_px = 0.25` | Tahmin; derinliğe göre ~1,5× değişir | #53 |
@@ -114,7 +122,8 @@ Her satırın testi [`fiziksel-dogrulama.md`](fiziksel-dogrulama.md) listesinded
 | "upper slide sits in a pocket" | v2'de üst cam sökülebilir, contalı + kelepçeli | v2'yi anlat (basılıp denendikten sonra) |
 | "The camera plugs straight into the board's USB-C port through an OTG adapter" / "USB kamera" | Şu an tablet (DroidCam MJPEG); ESP32-CAM aday (#51) | Seçilen kamerayı yaz |
 | "boş hücreye göre ne kadar koyu olduğundan bulur" (TR) | Kartta `polarity="color"` (renk farkı) çalışıyor | Kalibre edilen modu yaz |
-| "26 tests ... 90 Python tests" | Bugün doğru; Konu 1/2/5/6 PR'ları sayıyı değiştirecek | Yayından önce son sayıyı yaz |
+| "26 tests ... 90 Python tests", "26 testle sınanır" | 1 Ara itibarıyla 32 MCU testi (2641 kontrol), 118 Python testi | Yayından önce son sayıyı yaz |
+| "panelden de sıfırlama istenebilir" / reset açıklamaları | Doğru ama eksik: artık MCU'da reset fonksiyonu hiç yok ve alarm FAILSAFE'te kilitli kalıyor | Bu iki noktayı ekle |
 
 ## Güncelleme kuralı
 

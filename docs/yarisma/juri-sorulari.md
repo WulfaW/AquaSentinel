@@ -21,13 +21,13 @@ C: Cihazın durumunu panel olmadan gösterir: OK, yanıp sönen uyarı üçgeni 
 ## Güvenlik
 
 **S: Linux donarsa ne olur?**
-C: MCU 2 sn'de bir heartbeat bekler; 6 sn (üç kaçan) gelmezse FAILSAFE'e geçer: pompa durur, valf kapanır, FAIL yanıp söner. Bu kural 26 testlik bir C++ test setiyle dizüstünde sınanıyor (784 kontrol). Gerçek donanımda "uygulamayı durdur" ve "fişi çek" testleri `[DOLDUR: tarih, ölçülen süre]`.
+C: MCU 2 sn'de bir heartbeat bekler; 6 sn (üç kaçan) gelmezse FAILSAFE'e geçer: pompa durur, valf kapanır, FAIL yanıp söner. Bu kurallar 32 testlik bir C++ test setiyle dizüstünde sınanıyor (2641 kontrol). Alarm sırasında Linux donarsa alarm unutulmaz: kilit FAILSAFE boyunca korunur ve Linux dönünce kart yeniden ALARM gösterir. Gerçek donanımda "uygulamayı durdur" ve "fişi çek" testleri `[DOLDUR: tarih, ölçülen süre]`.
 
 **S: Peki MCU'nun kendisi kilitlenirse?**
-C: Dürüst cevap: şu an buna karşı **donanım watchdog'umuz yok**. UNO Q'nun resmî belgelerinde sketch tarafında watchdog desteği bulamadık; Zephyr çekirdeğinde açmak, kart üzerindeki yükleyici yazılımını yeniden derlemeyi gerektiriyor ve bunu kart elimizdeyken riske atmak istemedik. Bunun yerine: MCU döngüsü hiçbir yerde beklemez (sıcaklık okuma, düğme, matris hepsi bloklamasız), çıkışlar her döngüde yeniden yazılır ve pompa/valf hattında elle **ana şalter** ve sigorta var. `[GÜNCELLE: Konu 1 araştırmasının sonucu]`
+C: Dürüst cevap: şu an buna karşı **donanım watchdog'umuz yok**. UNO Q'nun resmî belgelerinde sketch tarafında watchdog desteği bulamadık; Zephyr çekirdeğinde açmak, kart üzerindeki yükleyici yazılımını yeniden derlemeyi gerektiriyor ve bunu kart elimizdeyken riske atmak istemedik. Bunun yerine: MCU döngüsü hiçbir yerde beklemez (sıcaklık okuma, düğme, matris hepsi bloklamasız), çıkışlar her döngüde yeniden yazılır ve pompa/valf hattında elle **ana şalter** ve sigorta var. Zephyr'in kendisi bu işlemci için watchdog sürücüsü listeliyor, ama yalnızca saf Zephyr yazılımı için; o yazılım Arduino yükleyicisinin yerini alıyor ve Linux ile haberleştiğimiz Bridge'i kaldırıyor. Bu yüzden kullanamadık. Kilitlenme NORMAL'deyken olursa valf açık kalabilir; bunu kalan en büyük risk olarak açıkça yazıyoruz.
 
 **S: Uzaktan, internetten valfi açabilir misiniz?**
-C: Hayır, bilerek. Panelden giriş yapmış bir ekip üyesi reset **isteyebilir**; kart bunu kaydeder ve onaylar, ama valfi açmaz. Ağ üzerinden suyun güvenli olup olmadığını bilmek mümkün değil, o yüzden valfi yalnızca cihazdaki fiziksel düğme açar. Uzaktan istekler 10 dk sonra geçersiz olur. Bu davranış otomatik testle sınanıyor; canlı test `[DOLDUR]`.
+C: Hayır, bilerek. Panelden giriş yapmış bir ekip üyesi reset **isteyebilir**; kart bunu kaydeder ve onaylar, ama valfi açmaz. Mikrodenetleyicide reset için uzaktan çağrılabilecek bir fonksiyon hiç yok; olan tek yol cihazdaki düğme. Ağ üzerinden suyun güvenli olup olmadığını bilmek mümkün değil, o yüzden valfi yalnızca cihazdaki fiziksel düğme açar. Uzaktan istekler 10 dk sonra geçersiz olur. Bu davranış otomatik testle sınanıyor; canlı test `[DOLDUR]`.
 
 **S: Sistem kendiliğinden yeniden açılır mı?**
 C: Hiçbir koşulda. Açılışta FAILSAFE'tedir; ALARM kilitlenir. Çıkmak için hem Linux'un çalışıyor olması (taze heartbeat) hem bir insanın düğmeye basması gerekir.

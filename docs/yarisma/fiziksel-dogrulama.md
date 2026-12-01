@@ -3,7 +3,8 @@
 Yazılım testleri geçti diye donanım doğrulanmış sayılmaz. Bu liste, [`iddialar.md`](iddialar.md) §3'teki her iddianın **gerçek donanımda** nasıl kanıtlanacağını sıralar. Bir satır ancak "Kanıt" sütunu dolunca işaretlenir.
 
 - Sıra önemli: **G** (güvenlik) satırları, hayvan ve su sisteme girmeden önce geçmelidir.
-- Ayrıntılı arıza enjeksiyonu (MCU kilitlenmesi, Linux çökmesi, yeniden başlatma, enerji kesintisi, bağlantı kaybı, bayat komut) **Konu 1'in fault injection planında** yazılıyor; o PR birleşince G bölümündeki ilgili satırlar o plana bağlanacak. Burada yalnızca yarışma için kanıtlanması gereken asgari set var.
+- Ayrıntılı arıza enjeksiyonu (T1–T10: MCU kilitlenmesi, Linux çökmesi, yeniden başlatma, enerji kesintisi, bağlantı kaybı, bayat komut): [`docs/mcu-fault-injection-plan.md`](../mcu-fault-injection-plan.md). Kamera akışı testleri: [`docs/camera-stream-tests.md`](../camera-stream-tests.md). Elektrik kontrolleri (E1–E…): [`hardware/wiring/README.md`](../../hardware/wiring/README.md) ve [rehber 09](../ekip/09-elektronik-montaj.md). Burada yalnızca yarışma için kanıtlanması gereken asgari set var.
+- **Önce:** 1 Ara birleşmelerini karta yükleyin (`scripts/deploy_board.py`) ve commit'i her forma yazın; yoksa eski davranış ölçülür.
 - Kablolama adımları: [rehber 03](../ekip/03-kablolama.md); hücre: [rehber 04](../ekip/04-akis-hucresi.md).
 
 Durum: `[ ]` yapılmadı · `[x]` geçti · `[!]` kaldı (not yaz, silme).
@@ -19,6 +20,8 @@ Durum: `[ ]` yapılmadı · `[x]` geçti · `[!]` kaldı (not yaz, silme).
 | G5 | Düğme + taze heartbeat → NORMAL, valf açılır, pompa darbeleri başlar | Düğmesiz açılmaz | Video | #60 | [ ] |
 | G6 | Uygulamayı durdur (`docker stop` / App Lab stop) | ≤ 6 sn'de pompa durur, valf kapanır, FAIL | Kronometreli video, 3 tekrar | #60 | [ ] |
 | G7 | Linux'u yeniden başlat (`sudo reboot`) | Valf açılış boyunca kapalı, açılınca da FAILSAFE'te kalır | Video | #60 | [ ] |
+| G7a | ALARM varken uygulamayı durdur, sonra başlat | FAILSAFE olur; Linux dönünce yeniden **ALARM** (düğmeye basmadan NORMAL'e dönmez) | Video | #60 | [ ] |
+| G7b | ALARM varken MCU'yu yeniden başlat (sketch yeniden yükle) | Açılış FAILSAFE, ardından `main.py` alarmı tekrar gönderir → ALARM | Video + log | #60 | [ ] |
 | G8 | 12 V fişini çek, geri tak | Kesintide valf kapanır (NC), geri gelince FAILSAFE | Video | #60 | [ ] |
 | G9 | Kamera akışını kes (tablet/ESP32 kapat) | Valf/pompa **≤ 20 sn** içinde kapanır (10 sn kamera zaman aşımı + 6 sn heartbeat + döngü ve heartbeat aralığı payı); ayrıca iki ara süre ayrı yazılır: kesme → logda "monitoring lost", log → FAIL | Kronometreli video + log | #60 | [ ] |
 | G10 | Kamerayı dondur (aynı kareyi tekrarla ya da lensi kapat) | Donma algılanır, valf kapanır | Video + log | #60 | [ ] |
@@ -28,6 +31,7 @@ Durum: `[ ]` yapılmadı · `[x]` geçti · `[!]` kaldı (not yaz, silme).
 | G14 | Pompa kalkışında 12 V çökmesi kartı resetlemez | 50 ardışık darbe, kart açık kalır | Log (uptime) | #11 | [ ] |
 | G15 | MOSFET ve valf ısınması: valf 1 sa açık | **Elle dokunmadan** ölçülür (multimetrenin termokupl probu ya da IR termometre): MOSFET modülü ve bobin, üreticinin verdiği sınırın altında; sınır bilinmiyorsa 60 °C üstü "kaldı" sayılır | Ölçüm tablosu | #11 | [ ] |
 | G16 | Ana şalter kapalı → pompa ve valf durur, kart açık kalır | Elle kesme çalışır | Video | #11 | [ ] |
+| G16b | Pompa çalışırken D4184 #2 OUT+/OUT− gerilimi (3,3 V kapı sürüşü) | ≥ 11 V, modül serin | Multimetre değeri | #11 (kontrol E5) | [ ] |
 | G17 | MCU kilitlenmesi (test sketch'inde sonsuz döngü, **ayrı test uygulamasıyla**) | Ne olduğu gözlenir ve yazılır (watchdog yok; beklenen: çıkışlar son durumda kalır → şalter gerekir) | Not | Konu 1 | [ ] |
 
 **Valf alınmazsa** (#50): G3, G6–G13'teki "valf kapanır" ölçütü "pompa durur ve hücreye su gelmez" olur ve iddia buna göre daraltılır.
@@ -36,12 +40,13 @@ Durum: `[ ]` yapılmadı · `[x]` geçti · `[!]` kaldı (not yaz, silme).
 
 | # | Test | Geçme ölçütü | Kanıt | Issue | Durum |
 |---|---|---|---|---|---|
+| M0 | Elinizdeki cam lamı kumpasla ölç (uzunluk, genişlik, kalınlık) ve STL setini seç | 75 × 25 → `stl/v2/`; 76 × 26 → `stl/v2/slide_76x26/` | Ölçüm + seçilen klasör | #55 | [ ] |
 | M1 | 4 numune (`coupon_*`) basıldı, ölçüldü | Cam cebi, mesh slotu, diken, kulak/somun ölçüleri tutar | Foto + kumpas | #55 | [ ] |
 | M2 | Hücre v2 (4 ve/veya 5 mm) + kelepçe basıldı | Çatlak, delaminasyon yok; diken sağlam | Foto | #10, #55 | [ ] |
 | M3 | Üst cam takıp sök, 5 kez | Cam kırılmaz, conta yerinde kalır | Not | #55 | [ ] |
 | M4 | Suyla 48 sa sızıntı (hayvansız) | Damla yok, kâğıt havlu kuru | [48 sa formu](dayanim-testi-48s.md) | #56 | [ ] |
 | M5 | Pompa darbesiyle 1 sa | Hortum çıkmaz, kabarcık birikmez | Video | #56 | [ ] |
-| M6 | Kamera tutucusu: 50–150 mm ayar, 1 sa sonra odak kaymaz | Aynı mm/px (± %2) | İki fotoğraf + cetvel | #57, Konu 3 | [ ] |
+| M6 | Kamera tutucusu (`hardware/camera-holder/`, 22–155 mm): kamera yüksekliğinde sabitlenir, 1 sa sonra odak kaymaz | Aynı mm/px (± %2) | İki fotoğraf + cetvel | #57 | [ ] |
 
 ## B · Biyoloji
 

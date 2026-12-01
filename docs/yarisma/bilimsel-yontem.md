@@ -4,7 +4,7 @@ Bu belge jüriye ve yazıya giden **yöntem çerçevesidir**: ne soruyoruz, neyi
 
 - Temiz su ölçümü: [`docs/ekip/06-temel-olcumler.md`](../ekip/06-temel-olcumler.md) (#46, #52)
 - Kirletici ve OECD 202 karşılaştırması: [`docs/ekip/07-kirletici-testleri.md`](../ekip/07-kirletici-testleri.md) (#47)
-- **Bekliyor:** Konu 2 (bilimsel algoritma) ayrıntılı temiz su baseline ve kontrollü karşılaştırma protokolünü, 28 Kasım analizini ve sentetik CUSUM FP/FN testlerini ayrı PR olarak hazırlıyor. O PR birleşince bu belgeden ona bağlantı verilecek ve çelişen yer olursa **o protokol geçerlidir.**
+- Ayrıntılı temiz su baseline ve kontrollü karşılaştırma protokolü: [`docs/bilim/deney-protokolu.md`](../bilim/deney-protokolu.md); algoritma denetimi ve 28 Kasım analizi: [`docs/bilim/algoritma-denetimi.md`](../bilim/algoritma-denetimi.md); sentetik CUSUM çalışması: [`docs/bilim/cusum-calismasi.md`](../bilim/cusum-calismasi.md) (Konu 2, #68). Çelişen yer olursa **deney protokolü geçerlidir.**
 
 Bu belgede gerçek bir ölçüm sonucu yoktur (bkz. [`iddialar.md`](iddialar.md)).
 

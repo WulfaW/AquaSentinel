@@ -14,16 +14,14 @@ Teslim ve yayın: **30 Aralık 2026** (Arduino UNO Q Türkiye İnovasyon Proje Y
 
 Sistem mimarisi: [`docs/architecture.md`](../architecture.md). Laboratuvar adımları: [`docs/ekip/`](../ekip/) rehberleri 01–08.
 
-## Bu dosyalarda olmayanlar (başka çalışmalarda)
+## İlgili ayrıntılı belgeler (1 Aralık çalışmaları)
 
-1–2 Aralık'ta paralel yürüyen konuların çıktıları kendi PR'larında gelir; birleşince buradan bağlantı verilecek:
-
-- MCU arıza enjeksiyonu (fault injection) test planı ve watchdog araştırması: Konu 1
-- Ayrıntılı temiz su baseline protokolü, 28 Kasım analizi, sentetik CUSUM FP/FN testleri: Konu 2
-- Hücre v2 bağımsız denetimi, numune başarısızlığında alternatifler, kamera tutucusu, mekanik entegrasyon: Konu 3
-- BOM/kablolama denetimi, PWM temizliği, görselli montaj rehberi: Konu 4
-- Kamera akışı (DroidCam/ESP32-CAM), FPS ve gecikme: Konu 5
-- Supabase/RLS denetimi, sunum modu: Konu 6
+- MCU senaryo denetimi, fault injection test planı, watchdog araştırması: [`docs/mcu-fault-injection-plan.md`](../mcu-fault-injection-plan.md) (#69)
+- Algoritma denetimi ve 28 Kasım analizi: [`docs/bilim/algoritma-denetimi.md`](../bilim/algoritma-denetimi.md); deney protokolü: [`docs/bilim/deney-protokolu.md`](../bilim/deney-protokolu.md); CUSUM çalışması: [`docs/bilim/cusum-calismasi.md`](../bilim/cusum-calismasi.md) (#68)
+- Hücre v2 bağımsız denetimi ve alternatifler: [`docs/mekanik-denetim.md`](../mekanik-denetim.md); mekanik yerleşim: [`docs/mekanik-entegrasyon.md`](../mekanik-entegrasyon.md); kamera tutucusu: [`hardware/camera-holder/`](../../hardware/camera-holder/) (#66)
+- Kablolama denetimi ve görselli montaj rehberi: [`hardware/wiring/README.md`](../../hardware/wiring/README.md), [rehber 09](../ekip/09-elektronik-montaj.md) (#65)
+- Kamera akışı testleri: [`docs/camera-stream-tests.md`](../camera-stream-tests.md) (#67)
+- Supabase/RLS güvenlik denetimi: [`dashboard/supabase/SECURITY-AUDIT.md`](../../dashboard/supabase/SECURITY-AUDIT.md) (#62); sunum modu (#63)
 
 ## Kural
 

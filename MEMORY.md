@@ -6,7 +6,7 @@ Güncel: **1 Aralık 2026** (son tarih ve Project Hub yayını **30 Aralık 2026
 
 | Alan | ~% | Not |
 |---|---|---|
-| Yazılım | 85–90 | Görüntü işleme, dedektör, MCU güvenliği, Supabase, dashboard, reset, 90 Python testi + 784 MCU kontrolü, CI yeşil, karta yüklü (1 Ara). Kalan: gerçek baseline, mm/px kalibrasyonu, Telegram |
+| Yazılım | 85–90 | Görüntü işleme, dedektör, MCU güvenliği, Supabase, dashboard, reset, 118 Python testi + 2641 MCU kontrolü (32 test), CI yeşil, karta yüklü (1 Ara). Kalan: gerçek baseline, mm/px kalibrasyonu, Telegram |
 | Donanım ve sipariş | 15 | BOM v3 ve fiyatlar kesin; **hiçbir şey sipariş edilmedi**; çek kayıp; valf ve kamera kararları açık |
 | 3B / mekanik | 35 | Hücre v2 + 4 numune tasarlandı ve doğrulandı; **hiçbir şey basılmadı** |
 | Biyoloji ve ölçüm | 10 | Kültür var ama **zorda** (bkz. 6); temiz su baseline'ı ve kirletici testleri yok |
@@ -38,7 +38,7 @@ Kritik yol: **sipariş → parça gelir → montaj → baseline (≥ 48 saat) �
 - Linux: donmuş kare, kamera yok 10 sn, hayvan yok 30 sn → izleme kaybı → heartbeat durur → FAILSAFE.
 - **Donanım watchdog'u bilerek yok:** resmî UNO Q belgelerinde sketch tarafında desteği yok, `wdt_*` çağırmak yükleyiciyi yeniden derlemeyi gerektirir. Yerine: bloklamayan döngü, ana şalter ve sigorta. Karta erişince `loader/llext_exports.c` ve belgelere bakılabilir.
 
-**Reset (#54, 30 Kas, `538dbab`):** panelden reset valfi **açmaz**; kart kaydeder ve onaylar (`REMOTE_RESET`, `REMOTE_RESET_ACK`), vanayı yalnızca **cihazdaki düğme** açar (düğmeden sonra dedektör kanıtı temizlenir). Neden: ağdan suyun güvenli olduğu doğrulanamaz. Karta yüklendi; canlı test henüz yapılmadı. Sketch'teki `request_reset` Bridge fonksiyonu duruyor ama çağrılmıyor.
+**Reset (#54, 30 Kas, `538dbab`):** panelden reset valfi **açmaz**; kart kaydeder ve onaylar (`REMOTE_RESET`, `REMOTE_RESET_ACK`), vanayı yalnızca **cihazdaki düğme** açar (düğmeden sonra dedektör kanıtı temizlenir). Neden: ağdan suyun güvenli olduğu doğrulanamaz. Karta yüklendi; canlı test henüz yapılmadı. **1 Ara (#69):** sketch'teki `request_reset` Bridge fonksiyonu **kaldırıldı** (Linux'tan valf açan hiçbir yol yok); alarm kilidi FAILSAFE boyunca korunur, MCU yeniden başlarsa `main.py` alarmı tekrar gönderir. Supabase'deki `request_reset` RPC'si ayrı bir şeydir: panelden isteği kaydeder.
 
 **Elektrik:** 12 V 3 A → 3 A sigorta → kart VIN (hep açık) ve ana şalter (**yalnızca pompa/valf hattı**: Linux aniden kesilmez) → 3× D4184 (valf D5, pompa D6, 1 yedek). Diyot 1N4007 (pompa PWM'siz aç/kapa sürülüyor; Schottky gereksiz). 100 nF, 1000 µF, buzzer transistörüne 10 kΩ taban pull-down. KiCad resmi bu eklemelerden geride; tablo doğru (`hardware/wiring/README.md`).
 
@@ -69,6 +69,7 @@ Kritik yol: **sipariş → parça gelir → montaj → baseline (≥ 48 saat) �
 3. **Kerem: 4 numuneyi bas** (`coupon_*`), fotoğrafla; sonuca göre ölçü düzelt; sonra hücre + kelepçe.
 4. Robotistan ve Royal Green cevapları → #50, #51 kararı.
 5. Donanım gelince: kablolama (#11), fail-safe testi (#60), eşit ışıkta baseline (#52, rehber 06), mm/px (#53), 48 saat sızıntı (#56), temiz su ve kirletici testleri (#46, #47), demo videosu (#43).
+5b. **1 Ara birleşmelerini karta yükle** (`scripts/deploy_board.py`): #69 (reset RPC'si yok, alarm kilidi), #67/#68 (akış sağlığı) kartta henüz yok; kart hâlâ eski sketch'i çalıştırıyor.
 6. **Telegram botu (#59):** kullanıcı token'ı verip kurulumu benim yapmamı istedi (1 Aralık), henüz yapılmadı. `python scripts/telegram_setup.py` (token gizli girilir, ayarlar `~/.aquasentinel/telegram.json`, depoya girmez).
 7. Panelde seçili aralıkta veri yoksa uyarı, KiCad şemasını güncelleme (KiCad kurulu olmalı), Project Hub yazısını yeni gerçeklere göre gözden geçirme (15–21 Aralık; düzeltilecek cümleler `docs/yarisma/iddialar.md` §4), resmî site adresi.
 
@@ -82,7 +83,7 @@ Kritik yol: **sipariş → parça gelir → montaj → baseline (≥ 48 saat) �
 ## 7. Bilgiler (gizli değil)
 
 - Kart: `arduino@192.168.0.140` (ssh anahtarı), uygulama `~/ArduinoApps/aquasentinel`, konteyner `aquasentinel-main-1`, `data/config.json` kartta (deploy ayarları korur: eşik, polarity, kamera kaynağı, `learn_windows`, `mm_per_px`). Cihaz adı `lab-1`; cihaz sırrı bu bilgisayarda `~/.aquasentinel/`, depoda yok.
-- Supabase proje `aqlsjwmlqecarfrqvooz`, tablo `team_members`, RPC `request_reset`. Vercel: `aquasentinel-wulfas-projects.vercel.app`.
+- Supabase proje `aqlsjwmlqecarfrqvooz`, tablo `team_members`, RPC `request_reset` (yalnızca isteği kaydeder; MCU'da karşılığı yok). Vercel: `aquasentinel-wulfas-projects.vercel.app`.
 - Git yazarı bu bilgisayarda "Khan-Doruk". Kullanıcı WulfaW.
 
 ## 8. Açık sorular
