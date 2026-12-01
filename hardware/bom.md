@@ -11,9 +11,9 @@ One of each main part: only cheap consumables (resistors, diodes) come in packs.
 | # | Item | Qty | Product | Unit TL | Purpose | Status |
 |---|---|---|---|---|---|---|
 | 1 | Arduino UNO Q | 1 | Competition kit (4 GB, ABX00173) | kit | Main board | received |
-| 2 | Peristaltic pump | 1 | [12V Peristaltik Sıvı Pompası, Silikon Tüp, NKP-DC-S10 (Kamoer)](https://www.robotistan.com/12v-peristaltik-sivi-pompasi-silikon-tup-nkp-dc-s10g): 12 V, 5 W (≈0.42 A), ≥80 ml/min, 3/5 mm tube | 426.52 | Move sample water through the flow cell; MOSFET #2 (D6), PWM | to order (was out of stock on 8 Nov, check) |
-| 3 | MOSFET driver module | 3 | [D4184 Mosfet Kontrol Modülü](https://www.robotistan.com/d4184-mosfet-kontrol-modulu): input 2.5–20 V (3.3 V logic OK), load up to 36 V / 10 A | 51.85 | #1 valve (D5), #2 pump (D6), #3 spare | to order |
-| 4 | Flyback diode | 1 pack of 10 | [1N4007 diyot paketi](https://www.robotistan.com/1n4007-1000v-1a-aksiyel-tipli-diyot-paketi-10-adet): 1000 V, 1 A; 2 used, one across the pump and one across the valve | 0.93 | Absorbs the coil's turn-off spike. The faster 1N5819 Schottky is nicer for the PWM-driven pump, but its page shows no stock | to order |
+| 2 | Peristaltic pump | 1 | [12V Peristaltik Sıvı Pompası, Silikon Tüp, NKP-DC-S10 (Kamoer)](https://www.robotistan.com/12v-peristaltik-sivi-pompasi-silikon-tup-nkp-dc-s10g): 12 V, 5 W (≈0.42 A), ≥80 ml/min, 3/5 mm tube | 426.52 | Move sample water through the flow cell; MOSFET #2 (D6), switched on/off (no PWM). Current not on the product page: measure it (wiring check E6) | to order (was out of stock on 8 Nov, check) |
+| 3 | MOSFET driver module | 3 | [D4184 Mosfet Kontrol Modülü](https://www.robotistan.com/d4184-mosfet-kontrol-modulu): sold as 3.3 V-logic compatible, load up to 36 V / 10 A (seller's claim; the page itself has no data table, and the AOD4184A datasheet specifies on-resistance only from 4.5 V gate: check E5/E7 in the [wiring checks](wiring/README.md#physical-checks-still-open)) | 51.85 | #1 valve (D5), #2 pump (D6), #3 spare | to order |
+| 4 | Flyback diode | 1 pack of 10 | [1N4007 diyot paketi](https://www.robotistan.com/1n4007-1000v-1a-aksiyel-tipli-diyot-paketi-10-adet): 1000 V, 1 A; 2 used, one across the pump and one across the valve | 0.93 | Absorbs the coil's turn-off spike. Both loads are switched on/off a few times a minute (no PWM), so the slow 1N4007 is enough | to order |
 | 5 | DC barrel jack | 1 | [Klemens çıkışlı DC female jack](https://www.robotistan.com/klemens-cikisli-dc-female-barrel-jack-dc-female-barrel-to-wire-jack): 5.5×2.1 mm, center-positive | 9.88 | 12 V input | to order |
 | 6 | Temperature probe | 1 | [Su geçirmez DS18B20](https://www.robotistan.com/su-gecirmez-ds18b20-dijital-isi-sensoru): 3.0–5.5 V, stainless 6×30 mm, 1 m | 69.13 | Water temperature (D2) | to order. OneWire support on the UNO Q is a [known risk](wiring/README.md#design-notes); fallback is a waterproof 10 kΩ NTC probe |
 | 7 | Resistor 4.7 kΩ | 1 pack | [1/4W 4.7K direnç paketi](https://www.robotistan.com/14w-4k7-direnc-paketi-10-adet) | 0.25 | DS18B20 pull-up | to order |
@@ -47,10 +47,10 @@ The voucher is 50 USD (≈ 2,500 TL at the central bank's 6 Nov rate; check its 
 | 26 | Mesh | small piece | Nylon or stainless, ~200 µm opening (~70–80 mesh) | Keep Daphnia in the cell | to order |
 | 27 | Glass microscope slides | 2+ | — | Flow cell windows | to find |
 | 29 | Fuse | 3 | [5×20 mm 3 A cam sigorta](https://www.robotistan.com/5x20mm-16), 1.48 TL; inline holder not sold by Robotistan (find elsewhere or use a fuse-holder terminal block) | 12 V line, right after the barrel jack | to order |
-| 30 | Main switch | 1 | [KCD4 geniş ışıklı anahtar 10A](https://www.robotistan.com/kcd4-genis-isikli-anahtar-sari-10a), 18.52 TL (rocker). Robotistan's 16 mm E-stops are sold out | Cut all power by hand, in the 12 V line | to order |
+| 30 | Main switch | 1 | [KCD4 geniş ışıklı anahtar 10A](https://www.robotistan.com/kcd4-genis-isikli-anahtar-sari-10a), 18.52 TL (rocker). Robotistan's 16 mm E-stops are sold out | Cut the **pump and valve** by hand (actuator branch only; the board stays powered so Linux is never cut). Lamp voltage and pinout are not on the page: wire only the two switching pins ([note](wiring/README.md#design-notes)) | to order |
 | 31 | Terminal blocks | 6 | [KF2EDGV 5.08 mm 2-pin](https://www.robotistan.com/kf2edgv-508-2p), 8.09 TL | Pump, valve, supply, buzzer connections | to order |
 | 32 | Schottky diode | — | **Dropped:** Robotistan has no 3 A Schottky in stock (only 10 A+ TO-220 parts); the 1N4007 in row 4 stays | — | dropped |
-| 33 | 100 nF capacitors | 1 pack | Ceramic 50 V, one across each motor/coil terminal pair | Switching noise | to find |
+| 33 | 100 nF capacitors | 1 pack | Ceramic 50 V, one across each motor/coil terminal pair; 2 used | Switching noise | to find |
 | 34 | Wire | 2 m each | 0.5–0.75 mm² red/black stranded; not found at Robotistan, any local electronics/hardware shop | Wiring | to find |
 | 35 | Sample + waste containers | 2 | Food-safe, with lids; waste lower than the cell outlet | Sample in, waste out | to find |
 | 36 | Spill tray | 1 | Any shallow tray under the whole rig | Catch leaks away from electronics | to find |
@@ -68,6 +68,13 @@ The voucher is 50 USD (≈ 2,500 TL at the central bank's 6 Nov rate; check its 
 
 Power layout and the reasoning behind it: [docs/architecture.md](../docs/architecture.md#power).
 
+## Review 1 Dec (no parts added or removed)
+
+- Pump: "PWM" removed; it is switched on/off. Diode note: 1N4007 is enough without PWM.
+- Main switch: it cuts only the pump/valve branch, as in the wiring table (the row said "all power").
+- Seller claims that are **not verified** and get a physical check in [`wiring/README.md`](wiring/README.md#physical-checks-still-open): pump current (5 W ≈ 0.42 A), D4184 full turn-on at 3.3 V, KCD4 lamp voltage.
+- Still undecided, so not treated as fixed anywhere in the wiring: valve model (#50) and camera (#51).
+
 ## Changes from v2 (29 Nov)
 
 - From the independent review: spare MOSFET module, fuse, e-stop, terminal blocks, wire, containers, spill tray, camera mount, perfboard, enclosure (rows 29–39).
@@ -82,4 +89,4 @@ Power layout and the reasoning behind it: [docs/architecture.md](../docs/archite
 - Buzzer driver (BC337), 1 kΩ and 10 kΩ resistors and a 1000 µF capacitor now come from Robotistan.
 - Button: the red 16 mm one is out of stock, the yellow one is the same 16 mm momentary model.
 - Power supply: 3 A from another supplier (Robotistan only has 2 A in stock).
-- The capacitor is row 19 of [`wiring/README.md`](wiring/README.md)'s connection table. The KiCad schematic and the Turkish build guide (`docs/ekip/03-kablolama.md`) still show 1N5819 and no capacitor.
+- The capacitor is row 19 of [`wiring/README.md`](wiring/README.md)'s connection table. Since 1 Dec the KiCad schematic (v2) and the Turkish guides (03, 09) show 1N4007 and all capacitors.
