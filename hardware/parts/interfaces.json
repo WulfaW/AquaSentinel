@@ -671,13 +671,13 @@
    "bbox_mm": [
     128.0,
     102.0,
-    2.0
+    1.2
    ],
    "seat": "LED panelin üstü, kamera tutucu tabanının altı; pencere optik eksende",
    "mount_holes": [],
    "hardware": "1–2 kat aydınger kâğıdı, bant",
-   "volume_cm3": 13.88,
-   "solid_pla_g": 17.2,
+   "volume_cm3": 12.81,
+   "solid_pla_g": 15.9,
    "optical_axis_y": -10.0,
    "note": "Hücreyi 1,2 mm yükseltir: mm/px kalibrasyonunu çerçeve takılıyken yapın"
   },

@@ -721,7 +721,7 @@ def build_diffuser_frame(p: Params):
     fx, fy = hp.base_x - 2, (hp.base_y1 - hp.base_y0) - 2
     m = rbox(fx, fy, 1.2, r=3, y=yc)
     m -= rbox(70, 34, 1.2 + 2 * EPS, r=2, z=-EPS)  # centred on the optical axis (x = y = 0)
-    m += rbox(fx, fy, 2.0, r=3, y=yc) - rbox(fx - 6, fy - 6, 2.2, r=2, y=yc, z=-0.1)  # stiffening rim
+    # flat on purpose: the holder base sits on the whole frame, so any rim would tilt or lift it
     return m.translate([0, -yc, 0]), yc
 
 
@@ -1090,6 +1090,7 @@ def check_all(p: Params, parts):
     # diffuser frame window under the cavity
     df = by["diffuser_frame"].solid
     ay = by["diffuser_frame"].extra["optical_axis_y"]
+    assert abs(bbox(df)[1][2] - 1.2) < 1e-6, "diffuser frame must be a flat 1.2 mm plate (the holder base rests on it)"
     assert not is_solid_at(df, (0, ay, 0.6)) and not is_solid_at(df, (24.8, ay + 7.0, 0.6)), "diffuser window does not clear the cavity"
 
 

@@ -24,7 +24,7 @@
 | 18 | `tablet_leg_top.stl` (r1) | Tablet rafı ayağı: top (10 mm) | 4 | PLA | olcum-bekliyor | M18 | 31.0 | 40 × 40 × 35 |
 | 19 | `tablet_stop.stl` (r1) | Tablet konum durdurucu (L) | 2 | PLA | olcum-bekliyor | M16 | 5.7 | 50 × 50 × 9 |
 | 20 | `led_corner.stl` (r1) | LED panel köşe yuvası | 4 | PLA | numune-basilabilir | M19 | 2.5 | 45 × 45 × 7 |
-| 21 | `diffuser_frame.stl` (r1) | Difüzör çerçevesi (aydınger/yağlı kâğıt) | 1 | PLA | numune-basilabilir | - | 17.2 | 128 × 102 × 2 |
+| 21 | `diffuser_frame.stl` (r1) | Difüzör çerçevesi (aydınger/yağlı kâğıt) | 1 | PLA | numune-basilabilir | - | 15.9 | 128 × 102 × 1.2 |
 | 22 | `cab_corner_top.stl` (r1) | Işık kabini üst köşe açısı (3 yönlü, dıştan) | 4 | PLA | numune-basilabilir | M18 | 2.6 | 20 × 20 × 20 |
 | 23 | `cab_edge_clip.stl` (r1) | Işık kabini dikey kenar açısı (dıştan, 40 mm) | 8 | PLA | numune-basilabilir | M18 | 3.7 | 20 × 20 × 40 |
 | 24 | `cab_foot.stl` (r1) | Işık kabini konum ayağı (kabin üstten geçer) | 4 | PLA | numune-basilabilir | M19 | 2.1 | 40 × 40 × 6 |
@@ -34,7 +34,7 @@
 | 28 | `scale_target_d5.stl` (r1) | Ölçek referansı (5 mm hücre yerine) | 1 | PLA | numune-basilabilir | M21 | 9.1 | 81.4 × 31.4 × 4.6 |
 | 29 | `flow_cell_alt_d5.stl` (r1) | Alternatif akış hücresi, hazır M5 bağlantılı (5 mm) | 1 | PETG (PLA yalnız deneme) | olcum-bekliyor | M20 | 18.7 | 109.4 × 49.4 × 12 |
 
-**Toplam (tüm adetler, dolu üst sınır):** 633 g PLA.
+**Toplam (tüm adetler, dolu üst sınır):** 632 g PLA.
 
 ## Parça ayrıntıları
 
