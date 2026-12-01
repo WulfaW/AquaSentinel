@@ -26,20 +26,25 @@ def test_fake_mcu_follows_the_safety_rules():
     mcu.press_button()
     assert mcu.state == 2  # no heartbeat yet: refused
     mcu.call("heartbeat")
-    mcu.call("raise_alarm")
-    assert mcu.state == 2  # no alarm out of fail-safe
     mcu.press_button()
     assert mcu.state == 0
     mcu.call("raise_alarm")
     assert mcu.state == 1
     clock.t = 5.0
     mcu.call("heartbeat")
-    mcu.call("request_reset")  # dashboard reset while Linux is alive
-    assert mcu.state == 0
+    with pytest.raises(ValueError):
+        mcu.call("request_reset")  # no such RPC: nothing on Linux reopens the valve
+    assert mcu.state == 1
     clock.t = 15.0
-    assert mcu.call("get_state") == 2  # 10 s without a heartbeat
+    assert mcu.call("get_state") == 2  # 6 s without a heartbeat
     mcu.call("heartbeat")
-    assert mcu.state == 2  # Linux back: still closed until a human resets
+    assert mcu.call("get_state") == 1  # Linux back: the latched alarm shows again
+    mcu.press_button()
+    assert mcu.state == 0
+    clock.t = 30.0
+    assert mcu.call("get_state") == 2
+    mcu.call("heartbeat")
+    assert mcu.call("get_state") == 2  # no alarm latched: a plain fail-safe until a human resets
 
 
 def test_freeze_drops_heartbeats_until_failsafe():

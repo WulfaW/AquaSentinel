@@ -1,7 +1,7 @@
 // AquaSentinel: the rules that keep the water safe, without any hardware.
 //
 // The sketch feeds this the time (millis()) and what happened (heartbeat, alarm
-// request, reset request, button); it says what the valve, pump and buzzer must
+// request, reset button); it says what the valve, pump and buzzer must
 // do. Plain C++ with no Arduino headers, so the same rules are tested on a laptop
 // (app/tests/test_safety.cpp) and run on the STM32.
 //
@@ -33,24 +33,37 @@ class Safety {
     return heartbeatSeen_ && (uint32_t)(now - lastHeartbeat_) < HEARTBEAT_TIMEOUT_MS;
   }
 
-  // The detector on Linux asks to close the water. Only from NORMAL: a fail-safe
-  // already has the valve closed and must stay a fail-safe.
-  void raiseAlarm() {
-    if (state_ == NORMAL) state_ = ALARM;
+  // The detector on Linux asks to close the water. The alarm is latched and kept
+  // through a fail-safe: if Linux freezes during an alarm, or the alarm arrives while
+  // the MCU is still in its boot fail-safe, the board shows ALARM again (continuous
+  // buzzer, alarm picture) as soon as Linux is back, instead of a fail-safe that one
+  // press would clear without anyone knowing an alarm happened. The valve is closed
+  // in both states, so this never opens anything.
+  void raiseAlarm(uint32_t now) {
+    alarmLatched_ = true;
+    if (heartbeatFresh(now)) state_ = ALARM;
   }
 
-  // A human pressed the button on the device. Leaving ALARM or FAILSAFE always
-  // needs this, and only works while Linux is alive. (The Bridge RPC `request_reset`
-  // still exists but main.py no longer calls it for a dashboard request.)
-  bool requestReset(uint32_t now) {
+  bool alarmLatched() const { return alarmLatched_; }
+
+  // A human pressed the button on the device: the only way out of ALARM or FAILSAFE,
+  // and only while Linux is alive. Clears the alarm latch. There is deliberately no
+  // Bridge RPC for this: nothing on Linux or the network can reopen the valve (#54).
+  bool buttonReset(uint32_t now) {
     if (!heartbeatFresh(now)) return false;
     state_ = NORMAL;
+    alarmLatched_ = false;
     return true;
   }
 
-  // Every loop(): no fresh heartbeat means Linux crashed, froze or rebooted.
+  // Every loop(): no fresh heartbeat means Linux crashed, froze or rebooted. With
+  // Linux alive again, a latched alarm takes over from the fail-safe (still closed).
   void tick(uint32_t now) {
-    if (state_ != FAILSAFE && !heartbeatFresh(now)) state_ = FAILSAFE;
+    if (!heartbeatFresh(now)) {
+      state_ = FAILSAFE;
+    } else if (state_ == FAILSAFE && alarmLatched_) {
+      state_ = ALARM;
+    }
   }
 
   // Pump in pulses: on for on_ms out of every period_ms (the full pump flow would wash the
@@ -89,6 +102,7 @@ class Safety {
  private:
   // Boot into FAILSAFE: water stays shut off until Linux is alive and a human resets.
   State state_ = FAILSAFE;
+  bool alarmLatched_ = false;  // lost on an MCU restart; main.py sends the alarm again
   uint32_t lastHeartbeat_ = 0;
   bool heartbeatSeen_ = false;
   uint32_t pumpOnMs_ = 0;
