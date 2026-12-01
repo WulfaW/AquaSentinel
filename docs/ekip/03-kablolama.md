@@ -8,7 +8,9 @@ Teknik ayrıntılar ve şema: [`hardware/wiring/README.md`](../../hardware/wirin
 
 ![Bağlantı şeması](../../hardware/wiring/kicad/aquasentinel.png)
 
-> **Şemada henüz yok, ama bu rehberde var:** 3 A sigorta, ana şalter, 100 nF kondansatörler ve buzzer transistörünün taban pull-down direnci. Çelişirse **bu rehber ve [`hardware/wiring/README.md`](../../hardware/wiring/README.md) tablosu geçerlidir**, şema onlara göre sonra güncellenecek.
+> Şema v2 (1 Aralık) sigortayı, ana şalteri, 1000 µF ve 100 nF kondansatörleri, 1N4007 diyotları ve buzzer transistörünün taban pull-down direncini gösterir. Çelişki görürseniz **[`hardware/wiring/README.md`](../../hardware/wiring/README.md) tablosu geçerlidir**.
+>
+> Bu rehber breadboard üzerinde **parça testi** içindir. Testler geçince kalıcı montaj, ölçümler ve resimli anlatım: **[09 · Elektronik montaj](09-elektronik-montaj.md)**.
 
 Yazdırmak için: [PDF](../../hardware/wiring/kicad/aquasentinel.pdf)
 
@@ -50,7 +52,7 @@ Yazdırmak için: [PDF](../../hardware/wiring/kicad/aquasentinel.pdf)
 | **D6** | 2 numaralı MOSFET modülünün sinyal girişi | Pompa |
 | **D7** | 1 kΩ → transistör | Buzzer |
 
-**D0 ve D1'i kullanmayın.**
+**D0, D1 ve D3'ü kullanmayın** (D0/D1 seri port, D3 5 V'a dayanıklı değil).
 
 > D4184 modüllerinin üzerindeki yazılar markaya göre değişir. Genellikle: güç girişi `DC+ DC−` (veya `VIN+ VIN−`), yük çıkışı `OUT+ OUT−`, sinyal girişi `PWM` (veya `TRIG`) ve `GND`. Modülünüzün fotoğrafını Issue'ya ekleyin; emin olamadığınız yerde birlikte bakalım.
 
@@ -71,6 +73,8 @@ Sonra App Lab'da **AquaSentinel hardware test** uygulamasını açıp **Run**'a 
 > Bu uygulama henüz gerçek kartta denenmedi. Derleme veya çalıştırma hatası çıkarsa hata mesajını Issue'ya yapıştırın.
 
 ## Adım 1 · 12 V güç dağıtımı
+
+![12 V güç dağıtımı](../../hardware/wiring/images/01-guc-dagitimi.png)
 
 1. DC jakın **+** vidasından çıkan kabloyu **3 A sigortadan** geçirin. Sigortanın çıkışından iki kablo ayrılır: biri kartın **VIN** pinine (hep açık), diğeri **ana şalterin** girişine.
 2. Şalterin çıkışından iki kablo çıkar: 1 numaralı modülün **güç +** girişine ve 2 numaralı modülün **güç +** girişine.

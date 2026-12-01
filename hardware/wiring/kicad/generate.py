@@ -27,25 +27,28 @@ PROJECT = "aquasentinel"
 NS = uuid.UUID("6f1c2d8e-3b1a-4d2e-9a77-a9a5e2c1d0f1")  # fixed, so the file is the same every run
 ROOT_UUID = str(uuid.uuid5(NS, "root"))
 G = 2.54
-POWER_NETS = ("+12V", "+5V", "+3V3", "GND")
+POWER_NETS = ("+12V", "+12V_SW", "+5V", "+3V3", "GND")
 
 # net -> pins ("REF.PIN" by pin name). Mirrors hardware/wiring/README.md.
 NETS = {
-    "+12V": ["J1.+", "A1.VIN", "U1.DC+", "U2.DC+"],
-    "GND": ["J1.-", "A1.GND", "U1.DC-", "U2.DC-", "U1.GND", "U2.GND", "R1.2", "R2.2", "Q1.E", "SW1.2", "U3.GND"],
+    "+12V_IN": ["J1.+", "F1.1"],                       # jack to fuse
+    "+12V": ["F1.2", "A1.VIN", "SW2.1"],                # after the fuse: board (always on) and main switch
+    "+12V_SW": ["SW2.2", "U1.DC+", "U2.DC+", "C1.+"],   # after the main switch: pump and valve only
+    "GND": ["J1.-", "A1.GND", "U1.DC-", "U2.DC-", "U1.GND", "U2.GND", "R1.2", "R2.2", "Q1.E", "SW1.2", "U3.GND",
+            "C1.-", "R5.2"],
     "+5V": ["A1.5V", "BZ1.+"],
     "+3V3": ["A1.3V3", "U3.VDD", "R4.1"],
     "TEMP": ["A1.D2", "U3.DQ", "R4.2"],
     "BTN": ["A1.D4", "SW1.1"],
-    "VALVE": ["A1.D5", "U1.PWM", "R1.1"],
-    "PUMP": ["A1.D6", "U2.PWM", "R2.1"],
+    "VALVE": ["A1.D5", "U1.SIG", "R1.1"],
+    "PUMP": ["A1.D6", "U2.SIG", "R2.1"],
     "BUZZ": ["A1.D7", "R3.1"],
-    "BUZZ_BASE": ["R3.2", "Q1.B"],
+    "BUZZ_BASE": ["R3.2", "Q1.B", "R5.1"],
     "BUZZ_LOW": ["BZ1.-", "Q1.C"],
-    "VALVE_COIL+": ["U1.OUT+", "K1.1", "D1.K"],
-    "VALVE_COIL-": ["U1.OUT-", "K1.2", "D1.A"],
-    "PUMP_MOTOR+": ["U2.OUT+", "M1.+", "D2.K"],
-    "PUMP_MOTOR-": ["U2.OUT-", "M1.-", "D2.A"],
+    "VALVE_COIL+": ["U1.OUT+", "K1.1", "D1.K", "C2.1"],
+    "VALVE_COIL-": ["U1.OUT-", "K1.2", "D1.A", "C2.2"],
+    "PUMP_MOTOR+": ["U2.OUT+", "M1.+", "D2.K", "C3.1"],
+    "PUMP_MOTOR-": ["U2.OUT-", "M1.-", "D2.A", "C3.2"],
 }
 
 
@@ -151,7 +154,7 @@ SYMBOLS = {
                  top=[("1", "VIN", "power_in", -5.08), ("2", "5V", "power_out", 0), ("3", "3V3", "power_out", 5.08)],
                  bottom=[("4", "GND", "power_in", 0)]),
     "D4184": box("D4184", "U", 12.7, 7.62,
-                 [("3", "PWM", "input", 0)],
+                 [("3", "SIG", "input", 0)],
                  [("5", "OUT+", "passive", 2.54), ("6", "OUT-", "passive", -2.54)],
                  top=[("1", "DC+", "power_in", 0)],
                  bottom=[("2", "DC-", "power_in", 0), ("4", "GND", "passive", 5.08)], fields="above_right"),
@@ -163,9 +166,9 @@ SYMBOLS = {
     "R": SymbolDef("R", "R", [rect(-1.016, 2.54, 1.016, -2.54, "none")],
                    [Pin("1", "1", "passive", 0, 3.81, 270, 1.27), Pin("2", "2", "passive", 0, -3.81, 90, 1.27)],
                    show_pin_names=False, fields="right"),
-    "D_Schottky": SymbolDef("D_Schottky", "D", [
+    "D": SymbolDef("D", "D", [
         line((1.27, 1.27), (1.27, -1.27), (-1.27, 0), (1.27, 1.27)),
-        line((-1.905, 0.635), (-1.905, 1.27), (-1.27, 1.27), (-1.27, -1.27), (-0.635, -1.27), (-0.635, -0.635))],
+        line((-1.27, 1.27), (-1.27, -1.27))],
         [Pin("1", "K", "passive", -3.81, 0, 0), Pin("2", "A", "passive", 3.81, 0, 180)], show_pin_names=False),
     "NPN": SymbolDef("NPN", "Q", [
         circle(1.27, 0, 2.794), line((0.635, 1.905), (0.635, -1.905), width=0.508),
@@ -186,12 +189,27 @@ SYMBOLS = {
     "Motor": SymbolDef("Motor", "M", [circle(0, 0, 2.54), text("M", 0, 0, 1.6)],
                        [Pin("1", "+", "passive", 0, 5.08, 270), Pin("2", "-", "passive", 0, -5.08, 90)],
                        show_pin_names=False, fields="right"),
+    "Fuse": SymbolDef("Fuse", "F", [rect(-1.905, 0.762, 1.905, -0.762, "none"), line((-1.905, 0), (1.905, 0))],
+                      [Pin("1", "1", "passive", -3.81, 0, 0, 1.905), Pin("2", "2", "passive", 3.81, 0, 180, 1.905)],
+                      show_pin_names=False),
+    "Switch": SymbolDef("Switch", "SW", [circle(-2.032, 0, 0.508), circle(2.032, 0, 0.508),
+                                         line((-1.651, 0.254), (2.032, 1.778))],
+                        [Pin("1", "1", "passive", -5.08, 0, 0), Pin("2", "2", "passive", 5.08, 0, 180)],
+                        show_pin_names=False),
+    "C": SymbolDef("C", "C", [line((-2.032, 0.508), (2.032, 0.508), width=0.508),
+                              line((-2.032, -0.508), (2.032, -0.508), width=0.508)],
+                   [Pin("1", "1", "passive", 0, 3.81, 270, 3.302), Pin("2", "2", "passive", 0, -3.81, 90, 3.302)],
+                   show_pin_names=False, fields="right"),
+    "C_pol": SymbolDef("C_pol", "C", [rect(-2.032, 0.889, 2.032, 0.381, "none"),
+                                      rect(-2.032, -0.381, 2.032, -0.889, "outline"), text("+", -1.6, 1.8)],
+                       [Pin("1", "+", "passive", 0, 3.81, 270, 2.921), Pin("2", "-", "passive", 0, -3.81, 90, 2.921)],
+                       show_pin_names=False, fields="right"),
     "Button": SymbolDef("Button", "SW", [circle(-2.032, 0, 0.508), circle(2.032, 0, 0.508),
                                          line((-1.524, 1.27), (2.032, 1.27)), line((0, 1.27), (0, 2.54))],
                         [Pin("1", "1", "passive", -5.08, 0, 0), Pin("2", "2", "passive", 5.08, 0, 180)],
                         show_pin_names=False),
 }
-for net, shape in {"+12V": "up", "+5V": "up", "+3V3": "up", "GND": "down"}.items():
+for net, shape in {"+12V": "up", "+12V_SW": "up", "+5V": "up", "+3V3": "up", "GND": "down"}.items():
     graphics = ([line((0, 0), (0, 1.27)), line((-0.762, 1.27), (0, 2.54), (0.762, 1.27), (-0.762, 1.27))]
                 if shape == "up" else
                 [line((0, 0), (0, -1.27), (1.27, -1.27), (0, -2.54), (-1.27, -1.27), (0, -1.27))])
@@ -230,43 +248,52 @@ class Part:
 
 PARTS = [
     Part("J1", "DC_jack", "12V DC in", 17 * G, 30 * G),
+    Part("F1", "Fuse", "3A fuse (5x20)", 14 * G, 20 * G),
+    Part("SW2", "Switch", "Main switch (pump+valve)", 26 * G, 20 * G),
+    Part("C1", "C_pol", "1000uF 25V", 76 * G, 33 * G),
     Part("A1", "UNO_Q", "Arduino UNO Q", 46 * G, 38 * G),
     Part("U1", "D4184", "D4184 (valve)", 82 * G, 20 * G),
     Part("R1", "R", "10k", 68 * G, 28 * G),
-    Part("K1", "Solenoid_valve", "12V normally-closed valve", 100 * G, 16 * G),
-    Part("D1", "D_Schottky", "1N5819", 100 * G, 30 * G),
+    Part("K1", "Solenoid_valve", "12V NC valve (model TBD)", 100 * G, 16 * G),
+    Part("D1", "D", "1N4007", 100 * G, 30 * G),
+    Part("C2", "C", "100nF", 116 * G, 20 * G),
     Part("U2", "D4184", "D4184 (pump)", 82 * G, 46 * G),
     Part("R2", "R", "10k", 68 * G, 54 * G),
     Part("M1", "Motor", "12V peristaltic pump", 100 * G, 42 * G),
-    Part("D2", "D_Schottky", "1N5819", 100 * G, 56 * G),
+    Part("D2", "D", "1N4007", 100 * G, 56 * G),
+    Part("C3", "C", "100nF", 116 * G, 46 * G),
     Part("U3", "DS18B20_probe", "DS18B20 probe", 12 * G, 48 * G),
     Part("R4", "R", "4.7k", 24 * G, 44 * G),
     Part("SW1", "Button", "Reset button", 24 * G, 62 * G),
     Part("BZ1", "Buzzer", "5V active buzzer", 52 * G, 60 * G),
     Part("Q1", "NPN", "BC337", 51 * G, 68 * G),
     Part("R3", "R", "1k", 46 * G, 64 * G),
+    Part("R5", "R", "10k", 46 * G, 71.5 * G),
 ]
 PART = {p.ref: p for p in PARTS}
 
 # Nets that get a PWR_FLAG (driven by the external 12 V supply, not by a part pin).
-FLAGS = {"+12V": (7 * G, 24 * G), "GND": (7 * G, 36 * G)}
-# Short connections drawn as wires instead of labels: net -> (path through these points, label point).
-# Each path starts and ends on a pin; the label sits on one of its corners.
+FLAGS = {"+12V": (7 * G, 24 * G), "+12V_SW": (33 * G, 24 * G), "GND": (7 * G, 36 * G)}
+# Short connections drawn as wires instead of labels: net -> (paths through these points, label point).
+# Each path starts on a pin or on a corner of an earlier path (a junction) and ends on a pin;
+# the label sits on one of the corners.
 DIRECT = {
-    "BUZZ_LOW": ([(52 * G, 62 * G), (52 * G, 64 * G), (52 * G, 66 * G)], (52 * G, 64 * G), 0),
-    "BUZZ_BASE": ([(46 * G, 65.5 * G), (46 * G, 68 * G), (49 * G, 68 * G)], (46 * G, 68 * G), 180),
+    "BUZZ_LOW": ([[(52 * G, 62 * G), (52 * G, 64 * G), (52 * G, 66 * G)]], (52 * G, 64 * G), 0),
+    "BUZZ_BASE": ([[(46 * G, 65.5 * G), (46 * G, 68 * G), (49 * G, 68 * G)], [(46 * G, 68 * G), (46 * G, 70 * G)]],
+                  (46 * G, 68 * G), 180),
 }
 NOTES_AT = (32 * G, 6 * G)
 
 NOTES = [
-    "AquaSentinel wiring v1 - matches hardware/wiring/README.md (connection table)",
-    "D5 HIGH = valve open (normally-closed solenoid: no power = water off)",
-    "D6 HIGH = pump on. 10k pull-downs keep valve and pump off while the MCU boots",
-    "1N5819 across each load: stripe (K) to OUT+",
-    "D4184 terminal names vary: DC+/DC- or VIN+/VIN- (power), OUT+/OUT- (load), PWM/TRIG (signal)",
+    "AquaSentinel wiring v2 - matches hardware/wiring/README.md (connection table)",
+    "F1 3 A fuse right after the jack. VIN is always on; SW2 (main switch) cuts only +12V_SW (pump, valve)",
+    "D5 HIGH = valve open (normally-closed: no power = water off). D6 HIGH = pump on (on/off, no PWM)",
+    "10k pull-downs on D5/D6 keep valve and pump off while the MCU boots; R5 keeps the buzzer off",
+    "1N4007 and 100 nF across each load: stripe (K) to OUT+. C1 1000 uF at the modules' power input",
+    "D4184 terminal names vary: DC+/DC- or VIN+/VIN- (power), OUT+/OUT- (load), PWM/TRIG (signal = SIG)",
     "Buzzer from 5V through the NPN: base current ~2.6 mA with 1k",
     "D4 has the MCU's internal pull-up: pressed = LOW. Avoid D0/D1 (UART)",
-    "One common ground for the supply, the board and both modules",
+    "Star ground: supply -, board GND and both modules' DC- meet at one terminal",
 ]
 
 
@@ -291,6 +318,7 @@ class Drawing:
     labels: list = field(default_factory=list)      # (net, x, y, angle)
     power: list = field(default_factory=list)       # (net, x, y, rot, ref, direction it points)
     texts: list = field(default_factory=list)
+    junctions: list = field(default_factory=list)   # (x, y) where three wires meet
 
 
 def build():
@@ -325,8 +353,11 @@ def build():
             else:
                 angle = {(1, 0): 0, (-1, 0): 180, (0, -1): 90, (0, 1): 270}[(dx, dy)]
                 d.labels.append((net, x1, y1, angle))
-    for net, (path, (lx, ly), angle) in DIRECT.items():
-        d.wires += list(zip(path, path[1:]))
+    for net, (paths, (lx, ly), angle) in DIRECT.items():
+        for path in paths:
+            d.wires += list(zip(path, path[1:]))
+            if path is not paths[0]:
+                d.junctions.append(path[0])
         d.labels.append((net, lx, ly, angle))
     for i, (net, (x, y)) in enumerate(FLAGS.items(), 1):
         pwr += 1
@@ -378,9 +409,9 @@ def nets_from_drawing(d):
 
 def write(d, path=OUT):
     out = [f'(kicad_sch (version 20231120) (generator "aquasentinel_generate") (generator_version "8.0") '
-           f'(uuid "{ROOT_UUID}") (paper "A4")',
-           '(title_block (title "AquaSentinel - wiring") (date "2026-11-12") (rev "v1") '
-           '(company "AquaSentinel team") (comment 1 "Arduino UNO Q, 12 V supply, valve, pump, DS18B20, buzzer, button") '
+           f'(uuid "{ROOT_UUID}") (paper "A3")',
+           '(title_block (title "AquaSentinel - wiring") (date "2026-12-01") (rev "v2") '
+           '(company "AquaSentinel team") (comment 1 "Arduino UNO Q, 12 V supply, fuse, main switch, valve, pump, DS18B20, buzzer, button") '
            '(comment 2 "Generated by hardware/wiring/kicad/generate.py; edit the script, not this file"))',
            "(lib_symbols " + " ".join(s.sexpr() for s in SYMBOLS.values()) + ")"]
     for lib_id, ref, value, x, y, rot, numbers in d.instances:
@@ -422,6 +453,8 @@ def write(d, path=OUT):
     for i, ((x1, y1), (x2, y2)) in enumerate(d.wires):
         out.append(f'(wire (pts (xy {num(x1)} {num(y1)}) (xy {num(x2)} {num(y2)})) (stroke (width 0) (type default)) '
                    f'(uuid "{uid("wire", i)}"))')
+    for i, (x, y) in enumerate(d.junctions):
+        out.append(f'(junction (at {num(x)} {num(y)}) (diameter 0) (color 0 0 0 0) (uuid "{uid("junction", i)}"))')
     for i, (net, x, y, angle) in enumerate(d.labels):
         justify = "left" if angle in (0, 90) else "right"
         out.append(f'(label "{net}" (at {num(x)} {num(y)} {angle}) (fields_autoplaced yes) '
