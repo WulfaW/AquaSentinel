@@ -201,9 +201,102 @@ def report(strict: bool) -> int:
     print(f"- trap depth 2.6 mm vs nut {M3_NUT_H} mm: nut sits 0.2 mm inside, the cell stands on its bottom glass anyway")
     print()
 
+    named_risks(blocking)
+
     if blocking:
         print("BLOCKING: " + "; ".join(blocking))
     return 1 if (strict and blocking) else 0
+
+
+# ---- the four named risks (1 Dec brief): numbers with their assumptions, not pass/fail on a printer ----
+E_GPA = {"PLA": 3.5, "PETG": 2.0, "glass": 70.0}  # datasheet-typical; printed parts are often 10-30 % lower
+CORD_FORCE = (0.1, 0.3, 0.5)  # N per mm of cord at 20-35 % squeeze: ASSUMED range for a 0.8 mm, 40-60 Shore A cord
+
+
+def gasket_stack():
+    """Cord squeeze over the print and glass tolerances. Space for the cord = groove depth + (pocket depth -
+    slide thickness) while the clamp sits on the rim; if the slide is thicker than the pocket the clamp sits on
+    the glass and the space is the groove depth alone."""
+    rows = []
+    for g in (0.4, 0.5, 0.6):  # printed groove depth (nominal 0.5, +-0.1 = half a layer either way)
+        for pk in (1.0, 1.1, 1.2):  # printed pocket depth (nominal 1.1)
+            for t in (1.0, 1.1, 1.2):  # slide thickness
+                for cord in (0.75, 0.8, 0.85):  # cord diameter tolerance (assumed +-0.05)
+                    space = g + max(0.0, pk - t)
+                    sq = max(0.0, (cord - space) / cord)
+                    rows.append((g, pk, t, cord, sq))
+    return rows
+
+
+def clamp_bending(p_t, material, f, span=48.0, strip_w=15.1, glass_w=25.0, glass_t=1.0):
+    """Mid-span lift of the clamp + top slide between the screw lines (x = +-24) under the cord's push.
+
+    Two clamp strips (window edge to plate edge, 15.1 mm wide) and the slide bend together; both screw-line
+    support cases are given (simply supported = upper bound, built-in = lower bound)."""
+    ei = 2 * E_GPA[material] * 1e3 * strip_w * p_t ** 3 / 12 + E_GPA["glass"] * 1e3 * glass_w * glass_t ** 3 / 12
+    q = 2 * f  # both long sides of the groove push up
+    return 5 * q * span ** 4 / (384 * ei), q * span ** 4 / (384 * ei)
+
+
+def named_risks(blocking):
+    print("## The four named risks (1 Dec brief)\n")
+
+    print("### 1. Barb stem wall 0.7 mm\n")
+    D, d = 3.0, 1.6
+    z = math.pi * (D ** 4 - d ** 4) / (32 * D)
+    for label, strength in (("in-layer (barb horizontal, as in v2)", 40.0), ("across layers (a vertical barb)", 15.0)):
+        m = strength * z
+        print(f"- {label}: section modulus {z:.2f} mm3, assumed printed strength {strength:.0f} MPa -> breaks at "
+              f"~{m:.0f} N mm, i.e. **~{m / 10:.0f} N sideways at the barb tip** (10 mm lever)")
+    print("- The horizontal v2 barbs bend along the layers (the strong direction); a vertical barb (e.g. in a new "
+          "part) would be about 2.5 x weaker. Push the tube on straight; a sideways tug of a few newtons on the "
+          "tube can snap a PLA barb. `coupon_barb`: 10 bends with the tube on is the acceptance test.\n")
+
+    print("### 2. Plastic over the outlet bore (0.6 mm rule, 0.66 mm measured above)\n")
+    print("- 0.66 mm = 3.3 layers at 0.2 mm: the slicer makes it 3 solid layers (100 % infill, no sparse infill "
+          "possible). Leak path if a layer is under-extruded: bore -> groove -> outside the seal. It is the only "
+          "place where water pressure and a 3-layer skin meet. Acceptance: dry bore test (guide step 3) shows no "
+          "damp groove; if it fails, print at 0.15 mm layers (4 layers) before changing the model.\n")
+
+    print("### 3. 0.8 mm cord squeeze over the tolerance stack\n")
+    rows = gasket_stack()
+    sqs = [r[4] for r in rows]
+    leak = [r for r in rows if r[4] < 0.10]
+    hard = [r for r in rows if r[4] > 0.40]
+    nominal = [r for r in rows if r[0] == 0.5 and r[1] == 1.1 and r[3] == 0.8]
+    print("- Nominal (groove 0.5, pocket 1.1, cord 0.8): slide 1.0 / 1.1 / 1.2 mm -> "
+          + " / ".join(f"{100 * r[4]:.0f} %" for r in nominal))
+    print(f"- Over groove 0.4-0.6, pocket 1.0-1.2, slide 1.0-1.2, cord 0.75-0.85 ({len(rows)} combinations): "
+          f"{100 * min(sqs):.0f}-{100 * max(sqs):.0f} % squeeze; **{len(leak)} combinations under 10 % "
+          f"(likely leak)**, {len(hard)} over 40 %.")
+    worst = sorted(leak, key=lambda r: r[4])[:3]
+    for g, pk, t, cord, sq in worst:
+        print(f"  - groove {g}, pocket {pk}, slide {t}, cord {cord}: {100 * sq:.0f} %")
+    print("- Conclusion: half a layer of print error decides between sealed and leaking. The design can't fix that; "
+          "measuring can: on `coupon_frame_fit` measure pocket and groove depth with the slide and a feeler/paper, "
+          "then pick cord 0.8 or 1.0 mm (or one or two 0.1 mm tape shims under the slide edge), so the squeeze "
+          "lands in 15-30 %. The clamp bending below reduces the squeeze further in the middle.\n")
+
+    print("### 4. 2 mm clamp (5 mm cell) vs 3 mm clamp (4 mm cell): lift in the middle under the cord's push\n")
+    print("Two clamp strips + the 1.0 mm top slide bending together over the 48 mm between screw lines. The cord "
+          f"force per mm is **assumed** ({', '.join(str(f) for f in CORD_FORCE)} N/mm): not measured. Range = "
+          "built-in ... simply supported ends.\n")
+    print("| clamp | material | " + " | ".join(f"f = {f} N/mm" for f in CORD_FORCE) + " |")
+    print("|---|---|" + "---|" * len(CORD_FORCE))
+    for t in (2.0, 3.0):
+        for mat in ("PLA", "PETG"):
+            cells = []
+            for f in CORD_FORCE:
+                hi, lo = clamp_bending(t, mat, f)
+                cells.append(f"{lo:.2f}-{hi:.2f} mm")
+            print(f"| {t:g} mm | {mat} | " + " | ".join(cells) + " |")
+    hi2, _ = clamp_bending(2.0, "PETG", 0.3)
+    print(f"\nThe nominal cord compression is 0.2-0.3 mm. A {hi2:.2f} mm lift (2 mm PETG clamp, 0.3 N/mm, "
+          "simply supported) would take a large part of it in the middle of the long sides, which is where a leak "
+          "would start. The 3 mm clamp cuts the lift by about 40 %. **Recommendation:** print the 4 mm cell + 3 mm clamp "
+          "first (as the guide says); for the 5 mm cell use a 3 mm clamp with M3 x 10 screws (the README fallback). "
+          "Acceptance: with the clamp tightened, a 0.05 mm feeler/thin paper must not slide between clamp and glass "
+          "at mid-length; 10 min flow + paper towel shows no damp spot on the long sides.\n")
 
 
 if __name__ == "__main__":
