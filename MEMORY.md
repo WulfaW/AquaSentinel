@@ -89,3 +89,14 @@ Kritik yol: **sipariş → parça gelir → montaj → baseline (≥ 48 saat) �
 ## 8. Açık sorular
 
 Dorukhan'ın rolü · valf (Royal Green) · kamera ve çek (Robotistan) · resmî site adresi (`-jet` mi `-wulfas-projects` mı) · kirletici testleri nerede yapılacak.
+
+## 9. Oturum devri (1 Aralık 2026)
+
+Bulut (Claude Projects) oturumu bitti, local Claude Code'a geçildi. **Ayrıntılı devir: [`PROJECT_HANDOFF.md`](PROJECT_HANDOFF.md)** (merge edilen PR'lar #62–#71, #73–#75 ve commit'leri, testler, doğrulanmamışlar, görevler).
+
+- **İlk iş:** yalnızca taslak PR #72'yi (Kerem üretim paketi, dal `claude/project-thread-ygspex` @ `9162c81`) güncel main'e göre tamamla; sonra 1 Ara birleşmelerini karta yükle.
+- **Mekanik tasarım donduruldu.** Yeni parça/yeniden tasarım yok; yalnız ölçüme göre parametre güncellemesi ve üretim paketi.
+- **Filament:** varsayılan PLA (hücre dahil); PETG yalnız PLA numunesi sızdırırsa (ChatGPT'nin PETG önerisi bütçe dışı, reddedildi).
+- **Çalışma tercihleri:** token tasarrufu (paralel çok ajan açma), Ponytail kullan, Codex ile bağımsız denetim, mevcut tasarımları yeniden üretme, doğrulanmamışı kesin gibi sunma.
+- **Supabase:** 1 Ara şema güncellemesi canlıda (doğrulandı). Kullanıcı: yeni kullanıcı kaydını kapatmayı doğrulamalı.
+- **CUSUM:** mevcut eşiklerle tahmini ~1 yanlış alarm/gün [SİM]; eşik ≥ 48 sa temiz su kaydıyla belirlenecek. 28 Kas düşüşünün nedeni belirsiz (yalnız phototaxis değil); açık soru: 11:45–11:57 arası ne değişti.
