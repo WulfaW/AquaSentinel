@@ -140,7 +140,7 @@ Ek tolerans bulgusu: 1,2 mm lam cepten 0,1 mm taşar; kelepçe plastiğe değil 
 
 ya da her parçası ayrı düğüm olan bir GLB sahnesi: `python hardware/audit/mech_audit.py --assembly <dosya>`.
 
-### 7.1 Konu 2 ara denetimi (dal `claude/project-thread-v29n1o`, commit 3891544, henüz merge edilmedi)
+### 7.1 Konu 2 ara denetimi (dal `claude/project-thread-v29n1o`, commit 3891544; PR #75 olarak merge edildi)
 
 Kutu v2 (taban, kapak, marka plakası, ayak) ve tepsi köşesi: hepsi kapalı, tek gövde, taban artık z = 0'da (3. bölümdeki #2 ve #3 v1 kutusuna aitti, v2'de geçersiz). Bulgular (sahibine iletildi):
 
@@ -170,4 +170,12 @@ Hortumun numune/atık kabına, pompa ve valf ağızlarına girmesi ve sıcaklık
 | `flow_cell_alt_d4/d5` | Ø4,2 (M5 kılavuz) 6 mm derin, altında 1,1 mm taban; basılabilir | Diş sızdırmazlığı fiziksel test |
 | `cab_foot`, `led_corner` | 0,02 mm yarık | Düşük |
 
-Bu bölüm düzeltmeler geldikçe güncellenecek.
+### 7.3 Son durum (main, #74 ve #75 merge edildikten sonra)
+
+7.1 ve 7.2'deki bulguların hepsi düzeltildi ve yeniden denetlendi. Konu 1 @89c9992 ve Konu 2 @0c26b1b: bloklayıcı yok. Kabin ile LED köşeleri arasındaki çakışma (890 mm³) de giderildi. Main'de `mech_audit.py --strict --regen --assembly hardware/assembly/aquasentinel_assembly.glb` 0 bloklayıcıyla geçiyor: 60 STL ve montaj, bütün STL'ler jeneratörleriyle aynı. Montajda katı parçalar arasında çakışma yok. Kalan uyarılar ölçüm bekliyor, tasarım hatası değil:
+
+- Bez ile kap kapağı arası 0,06 mm (kapak kalınlığı ölçülünce kontrol edilecek).
+- Kelepçe ile cam arası 0,1 mm (kordon payı).
+- Kutu tabanında 22 mm köprü.
+
+CI her PR'da bu denetimi çalıştırıyor, yani yeni bir parça ya da montaj değişikliği aynı kontrollerden geçmeden main'e giremiyor.

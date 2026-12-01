@@ -41,7 +41,7 @@ jobs:
           pip install opencv-python-headless numpy matplotlib pytest pyflakes manifold3d trimesh python-docx openpyxl
 
       - name: Lint
-        run: python -m pyflakes app/python vision scripts hardware/flow-cell hardware/camera-holder hardware/wiring hardware/enclosure hardware/audit docs/images
+        run: python -m pyflakes app/python vision scripts hardware/flow-cell hardware/camera-holder hardware/parts hardware/wiring hardware/enclosure hardware/assembly hardware/audit docs/images
 
       - name: Tests
         run: python -m pytest vision/tests -q
@@ -58,15 +58,21 @@ jobs:
       - name: Camera holder model builds and passes its geometry checks
         run: python hardware/camera-holder/camera_holder.py --out "$RUNNER_TEMP/holder"
 
+      - name: Mechanical parts build and pass their geometry and fit checks
+        run: python hardware/parts/parts.py --out "$RUNNER_TEMP/parts"
+
       - name: Enclosure model builds and passes its geometry checks
         run: python hardware/enclosure/enclosure.py --out "$RUNNER_TEMP/enclosure"
 
       - name: Every printable STL and assembly passes the independent mechanical audit
-        run: python hardware/audit/mech_audit.py --strict --regen --out "$RUNNER_TEMP/mech-audit.md"
+        run: python hardware/audit/mech_audit.py --strict --regen --assembly hardware/assembly/aquasentinel_assembly.glb --out "$RUNNER_TEMP/mech-audit.md"
 
       - name: Mechanical audit report
         if: always()
         run: cat "$RUNNER_TEMP/mech-audit.md" >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Device assembly builds and passes its integration checks
+        run: python hardware/assembly/assembly.py --out "$RUNNER_TEMP/assembly" --no-glb
 
   dashboard:
     name: Dashboard

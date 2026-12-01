@@ -4,12 +4,20 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 
 ## Parts
 
+### `assembly/stl/tray_corner.stl`
+
+- Role: device frame / tray parts. Material: **PETG** (sits in or next to the leak tray (wet zone)).
+- Closed solid: yes; bodies: 1; size 42.0 x 42.0 x 12.0 mm; 5.2 cm3; first layer 1060.9 mm2.
+- Thinnest wall 4.0 mm, thinnest skin 3.0 mm, narrowest in-plane gap/slot 3.39 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 3 × Ø3.39 (M3 clearance, depth 3.0).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 6.5 g, 2.14 m, ≈ 4.9 TL (solid 6.6 g).
+
 ### `camera-holder/stl/holder_base.stl`
 
 - Role: camera holder. Material: **PLA** (dry, stiff (PLA E ~3.5 GPa > PETG ~2 GPa), indoor).
-- Closed solid: yes; bodies: 1; size 130.0 x 105.0 x 192.0 mm; 116.18 cm3; first layer 12386.0 mm2.
+- Closed solid: yes; bodies: 1; size 130.0 x 105.0 x 192.0 mm; 115.95 cm3; first layer 12386.0 mm2.
 - Thinnest wall 4.0 mm, thinnest skin 4.0 mm, narrowest in-plane gap/slot 14.0 mm (rays from every face; spots under 0.3 mm2 ignored).
-- Filament (PLA, 3 walls, 20 % infill): ≈ 87.5 g, 29.35 m, ≈ 65.1 TL (solid 144.1 g).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 87.3 g, 29.25 m, ≈ 64.9 TL (solid 143.8 g).
 
 ### `camera-holder/stl/holder_carriage.stl`
 
@@ -22,9 +30,9 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 ### `camera-holder/stl/slide_76x26/holder_base.stl`
 
 - Role: camera holder. Material: **PLA** (dry, stiff (PLA E ~3.5 GPa > PETG ~2 GPa), indoor).
-- Closed solid: yes; bodies: 1; size 130.0 x 105.5 x 192.0 mm; 116.18 cm3; first layer 12386.0 mm2.
+- Closed solid: yes; bodies: 1; size 130.0 x 105.5 x 192.0 mm; 115.95 cm3; first layer 12386.0 mm2.
 - Thinnest wall 4.0 mm, thinnest skin 4.0 mm, narrowest in-plane gap/slot 14.0 mm (rays from every face; spots under 0.3 mm2 ignored).
-- Filament (PLA, 3 walls, 20 % infill): ≈ 87.6 g, 29.35 m, ≈ 65.1 TL (solid 144.1 g).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 87.3 g, 29.26 m, ≈ 64.9 TL (solid 143.8 g).
 
 ### `camera-holder/stl/slide_76x26/holder_carriage.stl`
 
@@ -37,21 +45,37 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 ### `enclosure/stl/enclosure_base.stl`
 
 - Role: electronics enclosure. Material: **PETG** (splash zone; clear PETG lid shows the LED matrix).
-- Closed solid: yes; bodies: 1; size 174.8 x 98.8 x 40.4 mm; 96.87 cm3; first layer 17270.2 mm2.
-- Thinnest wall 1.6 mm, thinnest skin 2.4 mm, narrowest in-plane gap/slot 0.08 mm (rays from every face; spots under 0.3 mm2 ignored).
-- Vertical holes: 8 × Ø2.6 (M3 pilot (self-tapping / tapped), depth 7.5).
-- Filament (PETG, 3 walls, 20 % infill): ≈ 123.0 g, 40.27 m, ≈ 91.5 TL (solid 123.0 g).
-- ⚠️ lowest point at z = -2.400, not 0: slicers drop it onto the bed, but the generator should export it on the bed like the other parts
-- ⚠️ unsupported reach up to 7.0 mm at z = 15.3 (x -2.4..0.0, y 39.0..52.6): a bridge of up to 14 mm or a cantilever; > 10 mm cantilever needs support
-- ⚠️ slit 0.08 mm wide at (164.7, 88.0, 1.0): prints fused shut (harmless if the two features are meant to merge, otherwise widen it)
+- Closed solid: yes; bodies: 1; size 204.8 x 138.8 x 44.4 mm; 130.46 cm3; first layer 24069.2 mm2.
+- Thinnest wall 1.6 mm, thinnest skin 2.0 mm, narrowest in-plane gap/slot 1.4 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 8 × Ø2.6 (M3 pilot (self-tapping / tapped), depth 7.5); 4 × Ø3.4 (M3 clearance, depth 4.0).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 165.7 g, 54.24 m, ≈ 123.2 TL (solid 165.7 g).
+- ⚠️ unsupported reach up to 11.0 mm at z = 35.3 (x 154.2..175.8, y -2.4..0.0): a bridge of up to 22 mm or a cantilever; > 10 mm cantilever needs support
+
+### `enclosure/stl/enclosure_brand_plate.stl`
+
+- Role: electronics enclosure. Material: **PETG** (splash zone; clear PETG lid shows the LED matrix).
+- Closed solid: yes; bodies: 1; size 128.0 x 24.0 x 4.0 mm; 10.03 cm3; first layer 3053.9 mm2.
+- Thinnest wall 0.79 mm, thinnest skin 1.4 mm, narrowest in-plane gap/slot 0.14 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 2 × Ø3.4 (M3 clearance, depth 1.5); 2 × Ø5.99 (not a fastener size, depth 1.5).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 12.7 g, 4.17 m, ≈ 9.5 TL (solid 12.7 g).
+- ⚠️ 1 thin wall area(s) under 0.8 mm, thinnest 0.79 mm at (-14.4, 1.8, 3.7)
+- ⚠️ slit 0.14 mm wide at (1.2, -6.5, 3.3): prints fused shut (harmless if the two features are meant to merge, otherwise widen it)
+
+### `enclosure/stl/enclosure_foot.stl`
+
+- Role: electronics enclosure. Material: **PETG** (splash zone; clear PETG lid shows the LED matrix).
+- Closed solid: yes; bodies: 1; size 10.0 x 10.0 x 12.0 mm; 0.83 cm3; first layer 69.3 mm2.
+- Thinnest wall 3.29 mm, thinnest skin 12.0 mm, narrowest in-plane gap/slot 3.39 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 1 × Ø3.4 (M3 clearance, depth 12.0).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 1.1 g, 0.35 m, ≈ 0.8 TL (solid 1.1 g).
 
 ### `enclosure/stl/enclosure_lid.stl`
 
 - Role: electronics enclosure. Material: **PETG** (splash zone; clear PETG lid shows the LED matrix).
-- Closed solid: yes; bodies: 1; size 180.4 x 104.4 x 12.4 mm; 52.43 cm3; first layer 18544.2 mm2.
-- Thinnest wall 1.6 mm, thinnest skin 0.6 mm, narrowest in-plane gap/slot 2.0 mm (rays from every face; spots under 0.3 mm2 ignored).
-- Vertical holes: 9 × Ø2.0 (not a fastener size, depth 2.5); 4 × Ø3.4 (M3 clearance, depth 2.5); 1 × Ø4.99 (not a fastener size, depth 2.5); 1 × Ø16.18 (16 mm panel button, depth 2.5).
-- Filament (PETG, 3 walls, 20 % infill): ≈ 66.6 g, 21.8 m, ≈ 49.5 TL (solid 66.6 g).
+- Closed solid: yes; bodies: 1; size 210.4 x 122.4 x 16.4 mm; 70.93 cm3; first layer 25258.5 mm2.
+- Thinnest wall 0.93 mm, thinnest skin 0.6 mm, narrowest in-plane gap/slot 0.73 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 9 × Ø2.0 (not a fastener size, depth 2.5); 4 × Ø3.4 (M3 clearance, depth 2.5); 1 × Ø4.99 (not a fastener size, depth 2.5); 1 × Ø5.19 (not a fastener size, depth 0.5); 1 × Ø16.18 (16 mm panel button, depth 2.5).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 90.1 g, 29.49 m, ≈ 67.0 TL (solid 90.1 g).
 
 ### `flow-cell/stl/flow_cell_d3.5.stl` (v1, superseded by v2)
 
@@ -197,10 +221,237 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 - ⚠️ 4 floating layer pieces (printed in mid-air) from z = 0.3 mm: needs support there or a different orientation
 - ⚠️ 28 thin wall area(s) under 0.8 mm, thinnest 0.70 mm at (-48.5, -1.1, 3.0)
 
+### `parts/stl/cab_corner_top.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 20.0 x 20.0 x 20.0 mm; 2.11 cm3; first layer 391.0 mm2.
+- Thinnest wall 2.0 mm, thinnest skin 2.0 mm, narrowest in-plane gap/slot 3.37 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 1 × Ø3.38 (M3 clearance, depth 2.0).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 2.6 g, 0.88 m, ≈ 1.9 TL (solid 2.6 g).
+
+### `parts/stl/cab_edge_clip.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 20.0 x 20.0 x 40.0 mm; 2.97 cm3; first layer 76.0 mm2.
+- Thinnest wall 2.0 mm, thinnest skin 8.39 mm, narrowest in-plane gap/slot 3.37 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 3.7 g, 1.23 m, ≈ 2.7 TL (solid 3.7 g).
+
+### `parts/stl/cab_foot.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 40.0 x 40.0 x 6.0 mm; 1.67 cm3; first layer 397.8 mm2.
+- Thinnest wall 3.0 mm, thinnest skin 3.0 mm, narrowest in-plane gap/slot 3.37 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 2 × Ø3.38 (M3 clearance, depth 3.0).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 2.1 g, 0.69 m, ≈ 1.5 TL (solid 2.1 g).
+
+### `parts/stl/cab_grommet.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 58.0 x 26.0 x 6.99 mm; 6.21 cm3; first layer 1325.9 mm2.
+- Thinnest wall 2.67 mm, thinnest skin 2.0 mm, narrowest in-plane gap/slot 4.0 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 7.0 g, 2.34 m, ≈ 5.2 TL (solid 7.7 g).
+
+### `parts/stl/container_collar.stl`
+
+- Role: wet-zone part. Material: **PETG** (touches water/tubing or sits in the leak tray).
+- Closed solid: yes; bodies: 1; size 103.06 x 106.8 x 14.0 mm; 10.6 cm3; first layer 914.9 mm2.
+- Thinnest wall 2.4 mm, thinnest skin 3.0 mm, narrowest in-plane gap/slot 3.37 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 3 × Ø3.38 (M3 clearance, depth 3.0).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 13.5 g, 4.41 m, ≈ 10.0 TL (solid 13.5 g).
+
+### `parts/stl/diffuser_frame.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 128.0 x 102.0 x 1.2 mm; 12.81 cm3; first layer 10671.5 mm2.
+- Thinnest wall 24.0 mm, thinnest skin 1.2 mm, narrowest in-plane gap/slot 34.0 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 15.9 g, 5.32 m, ≈ 11.8 TL (solid 15.9 g).
+
+### `parts/stl/esp32cam_adapter.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 50.0 x 42.0 x 14.4 mm; 7.54 cm3; first layer 1581.7 mm2.
+- Thinnest wall 1.3 mm, thinnest skin 1.6 mm, narrowest in-plane gap/slot 2.55 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 2 × Ø2.57 (M3 pilot (self-tapping / tapped), depth 3.0).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 9.4 g, 3.14 m, ≈ 7.0 TL (solid 9.4 g).
+
+### `parts/stl/flow_cell_alt_d4.stl`
+
+- Role: alternative flow cell (water contact). Material: **PETG** (water contact; natural/uncoloured).
+- Closed solid: yes; bodies: 1; size 109.4 x 49.4 x 12.0 mm; 13.01 cm3; first layer 2333.6 mm2.
+- Thinnest wall 1.0 mm, thinnest skin 1.1 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 2 × Ø1.6 (not a fastener size, depth 3.0); 4 × Ø3.4 (M3 clearance, depth 2.5); 2 × Ø4.19 (M3 heat-set insert or M5 tap drill (4.2), depth 6.0); 4 × hex AF 5.9 (M3 nut trap (AF 5.9 vs nut 5.5: +0.40), depth 2.5).
+- Filament (PETG, 4 walls, 100 % infill): ≈ 16.5 g, 5.41 m, ≈ 12.3 TL (solid 16.5 g).
+
+### `parts/stl/flow_cell_alt_d5.stl`
+
+- Role: alternative flow cell (water contact). Material: **PETG** (water contact; natural/uncoloured).
+- Closed solid: yes; bodies: 1; size 109.4 x 49.4 x 12.0 mm; 15.06 cm3; first layer 2333.6 mm2.
+- Thinnest wall 1.0 mm, thinnest skin 1.1 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 2 × Ø1.6 (not a fastener size, depth 3.0); 4 × Ø3.4 (M3 clearance, depth 3.5); 2 × Ø4.19 (M3 heat-set insert or M5 tap drill (4.2), depth 6.0); 4 × hex AF 5.9 (M3 nut trap (AF 5.9 vs nut 5.5: +0.40), depth 2.5).
+- Filament (PETG, 4 walls, 100 % infill): ≈ 19.1 g, 6.26 m, ≈ 14.2 TL (solid 19.1 g).
+
+### `parts/stl/led_corner.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 45.0 x 45.0 x 7.0 mm; 2.04 cm3; first layer 427.8 mm2.
+- Thinnest wall 3.0 mm, thinnest skin 3.0 mm, narrowest in-plane gap/slot 3.37 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 2 × Ø3.38 (M3 clearance, depth 3.0).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 2.5 g, 0.85 m, ≈ 1.9 TL (solid 2.5 g).
+
+### `parts/stl/lid_tube_gland.stl`
+
+- Role: wet-zone part. Material: **PETG** (touches water/tubing or sits in the leak tray).
+- Closed solid: yes; bodies: 1; size 20.0 x 20.0 x 6.1 mm; 0.87 cm3; first layer 289.4 mm2.
+- Thinnest wall 1.02 mm, thinnest skin 2.4 mm, narrowest in-plane gap/slot 1.2 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 1 × Ø1.58 (not a fastener size, depth 6.0); 1 × Ø5.28 (not a fastener size, depth 3.0).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 1.1 g, 0.36 m, ≈ 0.8 TL (solid 1.1 g).
+
+### `parts/stl/probe_lid_gland.stl`
+
+- Role: wet-zone part. Material: **PETG** (touches water/tubing or sits in the leak tray).
+- Closed solid: yes; bodies: 1; size 20.0 x 20.0 x 10.7 mm; 1.97 cm3; first layer 279.3 mm2.
+- Thinnest wall 1.31 mm, thinnest skin 0.55 mm, narrowest in-plane gap/slot 1.2 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 1 × Ø1.58 (not a fastener size, depth 7.0); 1 × Ø6.38 (not a fastener size, depth 7.5).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 2.5 g, 0.82 m, ≈ 1.9 TL (solid 2.5 g).
+- ⚠️ 4 thin skin area(s) under 0.6 mm, thinnest 0.55 mm at (4.8, 1.6, 0.0)
+
+### `parts/stl/probe_rim_clip.stl`
+
+- Role: wet-zone part. Material: **PETG** (touches water/tubing or sits in the leak tray).
+- Closed solid: yes; bodies: 1; size 14.0 x 19.7 x 17.0 mm; 2.49 cm3; first layer 125.6 mm2.
+- Thinnest wall 1.2 mm, thinnest skin 2.05 mm, narrowest in-plane gap/slot 0.06 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 1 × Ø6.39 (not a fastener size, depth 17.0).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 3.2 g, 1.04 m, ≈ 2.4 TL (solid 3.2 g).
+- ⚠️ slit 0.06 mm wide at (-3.9, 2.8, 5.7): prints fused shut (harmless if the two features are meant to merge, otherwise widen it)
+
+### `parts/stl/pump_cradle.stl`
+
+- Role: wet-zone part. Material: **PETG** (touches water/tubing or sits in the leak tray).
+- Closed solid: yes; bodies: 1; size 60.0 x 52.0 x 28.0 mm; 23.62 cm3; first layer 2455.6 mm2.
+- Thinnest wall 1.2 mm, thinnest skin 2.8 mm, narrowest in-plane gap/slot 4.6 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 2 × Ø10.58 (not a fastener size, depth 1.0).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 24.0 g, 7.86 m, ≈ 17.9 TL (solid 30.0 g).
+- ⚠️ unsupported reach up to 5.3 mm at z = 1.3 (x 16.9..27.1, y -23.1..-12.9): a bridge of up to 11 mm or a cantilever; > 10 mm cantilever needs support
+
+### `parts/stl/pump_seat.stl`
+
+- Role: wet-zone part. Material: **PETG** (touches water/tubing or sits in the leak tray).
+- Closed solid: yes; bodies: 1; size 77.0 x 69.0 x 35.0 mm; 54.4 cm3; first layer 4914.9 mm2.
+- Thinnest wall 2.4 mm, thinnest skin 1.2 mm, narrowest in-plane gap/slot 2.5 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 2 × Ø3.38 (M3 clearance, depth 2.5); 1 × Ø5.99 (not a fastener size, depth 2.5); 8 × Ø10.58 (not a fastener size, depth 1.0).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 51.2 g, 16.76 m, ≈ 38.1 TL (solid 69.1 g).
+- ⚠️ unsupported reach up to 5.3 mm at z = 1.3 (x 20.9..31.1, y -17.1..-6.9): a bridge of up to 11 mm or a cantilever; > 10 mm cantilever needs support
+
+### `parts/stl/scale_target_d4.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 81.4 x 31.4 x 3.98 mm; 6.53 cm3; first layer 2519.6 mm2.
+- Thinnest wall 2.02 mm, thinnest skin 1.21 mm, narrowest in-plane gap/slot 0.98 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 1 × Ø0.99 (not a fastener size, depth 1.0); 4 × Ø1.99 (not a fastener size, depth 1.0).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 8.1 g, 2.72 m, ≈ 6.0 TL (solid 8.1 g).
+
+### `parts/stl/scale_target_d5.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 81.4 x 31.4 x 4.6 mm; 7.32 cm3; first layer 2519.6 mm2.
+- Thinnest wall 2.02 mm, thinnest skin 1.21 mm, narrowest in-plane gap/slot 0.98 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 1 × Ø0.99 (not a fastener size, depth 1.0); 4 × Ø1.99 (not a fastener size, depth 1.0).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 9.1 g, 3.04 m, ≈ 6.7 TL (solid 9.1 g).
+
+### `parts/stl/tablet_leg_foot.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 34.0 x 34.0 x 26.0 mm; 10.07 cm3; first layer 1123.7 mm2.
+- Thinnest wall 3.35 mm, thinnest skin 4.0 mm, narrowest in-plane gap/slot 3.37 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 2 × Ø3.38 (M3 clearance, depth 4.0).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 8.1 g, 2.72 m, ≈ 6.0 TL (solid 12.5 g).
+
+### `parts/stl/tablet_leg_spacer_10.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 18.0 x 18.0 x 15.99 mm; 3.18 cm3; first layer 255.1 mm2.
+- Thinnest wall 4.85 mm, thinnest skin 9.6 mm, narrowest in-plane gap/slot 8.3 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 3.2 g, 1.06 m, ≈ 2.4 TL (solid 3.9 g).
+
+### `parts/stl/tablet_leg_spacer_20.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 18.0 x 18.0 x 25.99 mm; 6.42 cm3; first layer 255.1 mm2.
+- Thinnest wall 4.85 mm, thinnest skin 19.6 mm, narrowest in-plane gap/slot 8.3 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 4.9 g, 1.65 m, ≈ 3.7 TL (solid 8.0 g).
+
+### `parts/stl/tablet_leg_spacer_40.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 18.0 x 18.0 x 45.99 mm; 12.9 cm3; first layer 255.1 mm2.
+- Thinnest wall 4.85 mm, thinnest skin 39.6 mm, narrowest in-plane gap/slot 8.3 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 8.5 g, 2.84 m, ≈ 6.3 TL (solid 16.0 g).
+
+### `parts/stl/tablet_leg_top.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 40.0 x 40.0 x 35.0 mm; 24.98 cm3; first layer 255.1 mm2.
+- Thinnest wall 3.0 mm, thinnest skin 4.01 mm, narrowest in-plane gap/slot 3.37 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 1 × Ø3.38 (M3 clearance, depth 4.0).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 15.0 g, 5.01 m, ≈ 11.1 TL (solid 31.0 g).
+
+### `parts/stl/tablet_stop.stl`
+
+- Role: dry part (camera, light, cabinet). Material: **PLA** (dry, indoor, stiffness matters more).
+- Closed solid: yes; bodies: 1; size 50.0 x 50.0 x 9.0 mm; 4.62 cm3; first layer 956.4 mm2.
+- Thinnest wall 2.8 mm, thinnest skin 3.0 mm, narrowest in-plane gap/slot 3.39 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Filament (PLA, 3 walls, 20 % infill): ≈ 5.7 g, 1.92 m, ≈ 4.3 TL (solid 5.7 g).
+
+### `parts/stl/tube_clip_1.stl`
+
+- Role: wet-zone part. Material: **PETG** (touches water/tubing or sits in the leak tray).
+- Closed solid: yes; bodies: 1; size 10.62 x 24.8 x 8.0 mm; 0.79 cm3; first layer 105.1 mm2.
+- Thinnest wall 1.8 mm, thinnest skin 2.34 mm, narrowest in-plane gap/slot 0.12 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 1.0 g, 0.33 m, ≈ 0.7 TL (solid 1.0 g).
+- ⚠️ slit 0.12 mm wide at (2.2, 2.4, 2.7): prints fused shut (harmless if the two features are meant to merge, otherwise widen it)
+
+### `parts/stl/tube_clip_3.stl`
+
+- Role: wet-zone part. Material: **PETG** (touches water/tubing or sits in the leak tray).
+- Closed solid: yes; bodies: 1; size 10.62 x 45.4 x 8.0 mm; 1.77 cm3; first layer 228.4 mm2.
+- Thinnest wall 1.8 mm, thinnest skin 2.34 mm, narrowest in-plane gap/slot 0.12 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 2.3 g, 0.74 m, ≈ 1.7 TL (solid 2.3 g).
+- ⚠️ slit 0.12 mm wide at (2.2, 12.7, 2.7): prints fused shut (harmless if the two features are meant to merge, otherwise widen it)
+
+### `parts/stl/tube_clip_edge.stl`
+
+- Role: wet-zone part. Material: **PETG** (touches water/tubing or sits in the leak tray).
+- Closed solid: yes; bodies: 1; size 14.5 x 13.87 x 8.0 mm; 0.79 cm3; first layer 99.2 mm2.
+- Thinnest wall 1.8 mm, thinnest skin 8.0 mm, narrowest in-plane gap/slot 0.12 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 1.0 g, 0.33 m, ≈ 0.7 TL (solid 1.0 g).
+- ⚠️ slit 0.12 mm wide at (3.6, 0.6, 5.3): prints fused shut (harmless if the two features are meant to merge, otherwise widen it)
+
+### `parts/stl/valve_base.stl`
+
+- Role: wet-zone part. Material: **PETG** (touches water/tubing or sits in the leak tray).
+- Closed solid: yes; bodies: 1; size 64.0 x 44.0 x 25.0 mm; 21.78 cm3; first layer 2667.1 mm2.
+- Thinnest wall 2.4 mm, thinnest skin 2.4 mm, narrowest in-plane gap/slot 3.37 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Vertical holes: 15 × Ø3.38 (M3 clearance, depth 2.5); 2 × hex AF 5.9 (M3 nut trap (AF 5.9 vs nut 5.5: +0.40), depth 2.0 < nut 2.4: nut stands proud, depth 2.0); 13 × hex AF 5.9 (M3 nut trap (AF 5.9 vs nut 5.5: +0.40), depth 2.5); 2 × hex AF 5.9 (M3 nut trap (AF 5.9 vs nut 5.5: +0.40), depth 0.5 < nut 2.4: nut stands proud, depth 0.5).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 21.7 g, 7.1 m, ≈ 16.1 TL (solid 27.7 g).
+
+### `parts/stl/valve_strap_adapter.stl`
+
+- Role: wet-zone part. Material: **PETG** (touches water/tubing or sits in the leak tray).
+- Closed solid: yes; bodies: 1; size 40.0 x 40.0 x 6.0 mm; 4.71 cm3; first layer 1458.2 mm2.
+- Thinnest wall 2.0 mm, thinnest skin 3.0 mm, narrowest in-plane gap/slot 2.6 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 6.0 g, 1.96 m, ≈ 4.4 TL (solid 6.0 g).
+
+### `parts/stl/valve_v_adapter.stl`
+
+- Role: wet-zone part. Material: **PETG** (touches water/tubing or sits in the leak tray).
+- Closed solid: yes; bodies: 1; size 40.0 x 40.0 x 18.5 mm; 11.21 cm3; first layer 1514.0 mm2.
+- Thinnest wall 1.7 mm, thinnest skin 3.0 mm, narrowest in-plane gap/slot 3.39 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Filament (PETG, 3 walls, 20 % infill): ≈ 12.6 g, 4.13 m, ≈ 9.4 TL (solid 14.2 g).
+
 ## Filament, one of each current part (75 × 25 slide set, without v1 and 76 × 26 copies)
 
-- PLA: ≈ 118 g, ≈ 88 TL at 743.79 TL/kg
-- PETG: ≈ 229 g, ≈ 170 TL at 743.79 TL/kg
+- PETG: ≈ 491 g, ≈ 365 TL at 743.79 TL/kg
+- PLA: ≈ 224 g, ≈ 166 TL at 743.79 TL/kg
 
 ## Assemblies: interference, gaps, screws
 
@@ -213,7 +464,7 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 | holder_base | bottom_glass | -0.0 | 0.0 | yes |
 | holder_base | cell_d4 | 0.0 | 0.3 |  |
 | holder_base | top_glass | 0.0 | 3.5 |  |
-| holder_base | clamp_d4 | 0.0 | 0.1 |  |
+| holder_base | clamp_d4 | 0.0 | 1.1 |  |
 | holder_base | carriage_low | 0.0 | 0.3 | yes |
 | holder_base | carriage_high | 0.0 | 0.3 | yes |
 | bottom_glass | cell_d4 | 0.0 | 0.0 | yes |
@@ -228,7 +479,6 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 - clamp screw (-24,+19.7): M3 x 8; material around the shank: clamp_d4 0.0-3.0, cell_d4 3.0-5.5; nut engagement 2.4 of 2.4 mm, tip at z = 5.20
 - clamp screw (+24,-19.7): M3 x 8; material around the shank: clamp_d4 0.0-3.0, cell_d4 3.0-5.5; nut engagement 2.4 of 2.4 mm, tip at z = 5.20
 - clamp screw (+24,+19.7): M3 x 8; material around the shank: clamp_d4 0.0-3.0, cell_d4 3.0-5.5; nut engagement 2.4 of 2.4 mm, tip at z = 5.20
-- ⚠️ holder_base and clamp_d4: only 0.10 mm apart (not meant to touch; want >= 0.2 mm)
 
 ### Flow cell v2 d5 on the camera holder (bottom slide 1.1, top slide 1.1 mm)
 
@@ -238,8 +488,8 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 |---|---|---|---|---|
 | holder_base | bottom_glass | -0.0 | 0.0 | yes |
 | holder_base | cell_d5 | 0.0 | 0.3 |  |
-| holder_base | top_glass | 0.0 | 3.5 |  |
-| holder_base | clamp_d5 | 0.0 | 1.1 |  |
+| holder_base | top_glass | 0.0 | 3.64 |  |
+| holder_base | clamp_d5 | 0.0 | 2.1 |  |
 | holder_base | carriage_low | 0.0 | 0.3 | yes |
 | holder_base | carriage_high | 0.0 | 0.3 | yes |
 | bottom_glass | cell_d5 | 0.0 | 0.0 | yes |
@@ -263,7 +513,7 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 | holder_base | bottom_glass | -0.0 | 0.0 | yes |
 | holder_base | cell_d4 | 0.0 | 0.3 |  |
 | holder_base | top_glass | 0.0 | 3.5 |  |
-| holder_base | clamp_d4 | 0.0 | 0.0 |  |
+| holder_base | clamp_d4 | 0.0 | 1.0 |  |
 | holder_base | carriage_low | 0.0 | 0.3 | yes |
 | holder_base | carriage_high | 0.0 | 0.3 | yes |
 | bottom_glass | cell_d4 | 0.0 | 0.0 | yes |
@@ -278,7 +528,6 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 - clamp screw (-24,+19.7): M3 x 8; material around the shank: clamp_d4 0.0-3.0, cell_d4 3.0-5.5; nut engagement 2.4 of 2.4 mm, tip at z = 5.10
 - clamp screw (+24,-19.7): M3 x 8; material around the shank: clamp_d4 0.0-3.0, cell_d4 3.0-5.5; nut engagement 2.4 of 2.4 mm, tip at z = 5.10
 - clamp screw (+24,+19.7): M3 x 8; material around the shank: clamp_d4 0.0-3.0, cell_d4 3.0-5.5; nut engagement 2.4 of 2.4 mm, tip at z = 5.10
-- ⚠️ holder_base and clamp_d4: touching (not meant to touch; want >= 0.2 mm)
 - ⚠️ top_glass and clamp_d4 overlap by 64.00 mm3 (0.10 mm deep): the glass is thicker than its seat, so it, not the plastic, takes the clamp/screw load
 
 ### Flow cell v2 d5 on the camera holder (bottom slide 1.0, top slide 1.2 mm), tolerance corner
@@ -289,8 +538,8 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 |---|---|---|---|---|
 | holder_base | bottom_glass | -0.0 | 0.0 | yes |
 | holder_base | cell_d5 | 0.0 | 0.3 |  |
-| holder_base | top_glass | 0.0 | 3.5 |  |
-| holder_base | clamp_d5 | 0.0 | 1.0 |  |
+| holder_base | top_glass | 0.0 | 3.614 |  |
+| holder_base | clamp_d5 | 0.0 | 2.0 |  |
 | holder_base | carriage_low | 0.0 | 0.3 | yes |
 | holder_base | carriage_high | 0.0 | 0.3 | yes |
 | bottom_glass | cell_d5 | 0.0 | 0.0 | yes |
@@ -312,19 +561,110 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 
 | part A | part B | overlap mm3 | min gap mm | meant to touch |
 |---|---|---|---|---|
-| enclosure_base | enclosure_lid | 0.0 | 0.0 | yes |
+| enclosure_base | enclosure_lid | -0.0 | 0.0 | yes |
 | enclosure_base | uno_q_pcb | -0.0 | 0.0 | yes |
 
 (pairs more than 5 mm apart are left out)
 
 - lid screw (2.5,2.5): M3 x 10; material around the shank: enclosure_lid 0.0-2.4, enclosure_base 2.4-10.0
-- lid screw (167.5,2.5): M3 x 10; material around the shank: enclosure_lid 0.0-2.4, enclosure_base 2.4-10.0
-- lid screw (2.5,91.5): M3 x 10; material around the shank: enclosure_lid 0.0-2.4, enclosure_base 2.4-10.0
-- lid screw (167.5,91.5): M3 x 10; material around the shank: enclosure_lid 0.0-2.4, enclosure_base 2.4-10.0
+- lid screw (197.5,2.5): M3 x 10; material around the shank: enclosure_lid 0.0-2.4, enclosure_base 2.4-10.0
+- lid screw (2.5,109.5): M3 x 10; material around the shank: enclosure_lid 0.0-2.4, enclosure_base 2.4-10.0
+- lid screw (197.5,109.5): M3 x 10; material around the shank: enclosure_lid 0.0-2.4, enclosure_base 2.4-10.0
 - UNO Q screw (15.0,10.5): M3 x 6; material around the shank: uno_q_pcb 0.0-1.6, enclosure_base 1.6-6.0
 - UNO Q screw (16.2,58.8): M3 x 6; material around the shank: uno_q_pcb 0.0-1.6, enclosure_base 1.6-6.0
 - UNO Q screw (67.0,15.6): M3 x 6; material around the shank: uno_q_pcb 0.0-1.6, enclosure_base 1.6-6.0
 - UNO Q screw (67.0,43.6): M3 x 6; material around the shank: uno_q_pcb 0.0-1.6, enclosure_base 1.6-6.0
+
+### aquasentinel_assembly
+
+- GLB scene: no contact list, so touching parts are listed in the table but not warned; overlaps with tubing/cables/water are routing checks (warnings), rigid overlaps are blocking
+
+| part A | part B | overlap mm3 | min gap mm | meant to touch |
+|---|---|---|---|---|
+| 33_cables | 32_tubing | 0.0 | 1.166 |  |
+| 33_cables | 31_probe | 58.778 | 0.0 |  |
+| 33_cables | 30_glands | 0.0 | 2.325 |  |
+| 33_cables | 25_valve | 0.0 | 3.0 |  |
+| 33_cables | 23_pump | 0.0 | 1.0 |  |
+| 33_cables | 05_enclosure_lid | 0.0 | 1.5 |  |
+| 33_cables | 04_enclosure_base | 0.077 | 0.0 |  |
+| 33_cables | 01_base_plate | 0.0 | 0.5 |  |
+| 32_tubing | 30_glands | 54.602 | 0.0 |  |
+| 32_tubing | 29_waste | 0.0 | 2.457 |  |
+| 32_tubing | 27_sample | 0.0 | 2.457 |  |
+| 32_tubing | 25_valve | 6.012 | 0.0 |  |
+| 32_tubing | 23_pump | 0.0 | 0.0 |  |
+| 32_tubing | 19_cabinet | 0.0 | 1.5 |  |
+| 32_tubing | 16_flow_cell | 1.217 | 0.0 |  |
+| 32_tubing | 12_holder_base | 0.0 | 0.728 |  |
+| 32_tubing | 11_diffuser | 0.0 | 4.728 |  |
+| 32_tubing | 09_led_pad | 0.0 | 3.928 |  |
+| 31_probe | 30_glands | 0.0 | 0.186 |  |
+| 31_probe | 27_sample | 0.0 | 1.983 |  |
+| 30_glands | 29_waste | 0.0 | 0.057 |  |
+| 30_glands | 27_sample | 0.0 | 0.057 |  |
+| 29_waste | 28_waste_collar | 0.0 | 0.725 |  |
+| 29_waste | 02_tray | 0.0 | 0.2 |  |
+| 29_waste | 01_base_plate | 0.0 | 2.2 |  |
+| 28_waste_collar | 19_cabinet | 0.0 | 1.85 |  |
+| 28_waste_collar | 02_tray | -0.0 | 0.0 |  |
+| 28_waste_collar | 01_base_plate | 0.0 | 2.0 |  |
+| 27_sample | 26_sample_collar | 0.0 | 0.725 |  |
+| 27_sample | 02_tray | 0.0 | 0.2 |  |
+| 27_sample | 01_base_plate | 0.0 | 2.2 |  |
+| 26_sample_collar | 19_cabinet | 0.0 | 1.85 |  |
+| 26_sample_collar | 02_tray | -0.0 | 0.0 |  |
+| 26_sample_collar | 01_base_plate | 0.0 | 2.0 |  |
+| 25_valve | 24_valve_base | 0.0 | 0.0 |  |
+| 24_valve_base | 02_tray | 0.0 | 0.0 |  |
+| 24_valve_base | 01_base_plate | 0.0 | 2.0 |  |
+| 23_pump | 22_pump_cradle | 0.0 | 0.0 |  |
+| 23_pump | 21_pump_seat | 0.0 | 2.5 |  |
+| 22_pump_cradle | 21_pump_seat | 0.0 | 0.0 |  |
+| 21_pump_seat | 02_tray | -0.0 | 0.0 |  |
+| 21_pump_seat | 01_base_plate | 0.0 | 2.0 |  |
+| 20_cab_feet | 19_cabinet | 0.0 | 0.0 |  |
+| 20_cab_feet | 02_tray | 0.0 | 0.0 |  |
+| 20_cab_feet | 01_base_plate | 0.0 | 2.0 |  |
+| 19_cabinet | 02_tray | 0.0 | 0.0 |  |
+| 19_cabinet | 01_base_plate | 0.0 | 2.0 |  |
+| 18_clamp | 17_slides | 0.0 | 0.1 |  |
+| 18_clamp | 16_flow_cell | 0.0 | 0.0 |  |
+| 18_clamp | 12_holder_base | 0.0 | 1.1 |  |
+| 17_slides | 16_flow_cell | 0.0 | 0.0 |  |
+| 17_slides | 12_holder_base | 0.0 | 0.0 |  |
+| 17_slides | 11_diffuser | 0.0 | 4.0 |  |
+| 16_flow_cell | 12_holder_base | 0.0 | 0.3 |  |
+| 15_camera | 14_esp_adapter | 0.0 | 0.0 |  |
+| 14_esp_adapter | 13_holder_carriage | -0.0 | 0.0 |  |
+| 13_holder_carriage | 12_holder_base | 0.0 | 0.3 |  |
+| 12_holder_base | 11_diffuser | 0.0 | 0.0 |  |
+| 12_holder_base | 09_led_pad | 0.0 | 1.2 |  |
+| 11_diffuser | 09_led_pad | 0.0 | 0.0 |  |
+| 10_led_corners | 09_led_pad | -0.0 | 0.0 |  |
+| 10_led_corners | 02_tray | 0.0 | 0.0 |  |
+| 10_led_corners | 01_base_plate | 0.0 | 2.0 |  |
+| 09_led_pad | 02_tray | 0.0 | 0.0 |  |
+| 09_led_pad | 01_base_plate | 0.0 | 2.0 |  |
+| 08_electronics | 04_enclosure_base | 0.0 | 0.0 |  |
+| 07_enclosure_feet | 04_enclosure_base | 0.0 | 0.0 |  |
+| 07_enclosure_feet | 01_base_plate | 0.0 | 0.0 |  |
+| 06_brand_plate | 04_enclosure_base | 0.0 | 0.0 |  |
+| 05_enclosure_lid | 04_enclosure_base | 0.0 | 0.0 |  |
+| 03_tray_corners | 02_tray | 0.0 | 0.5 |  |
+| 03_tray_corners | 01_base_plate | 0.0 | 0.0 |  |
+| 02_tray | 01_base_plate | 0.0 | 0.0 |  |
+
+(pairs more than 5 mm apart are left out)
+
+- ⚠️ routing: 33_cables passes through 31_probe (59 mm3, x 138..142, y 77..81, z 97..102): fine at a port, opening or in the water; otherwise re-route
+- ⚠️ routing: 32_tubing passes through 30_glands (55 mm3, x 107..255, y 76..82, z 84..90): fine at a port, opening or in the water; otherwise re-route
+- ⚠️ routing: 32_tubing passes through 25_valve (6 mm3, x 390..436, y 205..210, z 46..51): fine at a port, opening or in the water; otherwise re-route
+- ⚠️ routing: 32_tubing passes through 16_flow_cell (1 mm3, x 147..248, y 248..251, z 16..18): fine at a port, opening or in the water; otherwise re-route
+- ⚠️ 31_probe and 30_glands: only 0.19 mm apart (not meant to touch; want >= 0.2 mm)
+- ⚠️ 30_glands and 29_waste: only 0.06 mm apart (not meant to touch; want >= 0.2 mm)
+- ⚠️ 30_glands and 27_sample: only 0.06 mm apart (not meant to touch; want >= 0.2 mm)
+- ⚠️ 18_clamp and 17_slides: only 0.10 mm apart (not meant to touch; want >= 0.2 mm)
 
 ## Camera geometry (camera holder)
 
@@ -367,7 +707,38 @@ For a 66° lens (a common ESP32-CAM default, **not confirmed for the planned mod
 - `camera-holder/stl/slide_76x26/holder_base.stl`: same 
 - `camera-holder/stl/slide_76x26/holder_carriage.stl`: same 
 - `enclosure/stl/enclosure_base.stl`: same 
+- `enclosure/stl/enclosure_brand_plate.stl`: same 
+- `enclosure/stl/enclosure_foot.stl`: same 
 - `enclosure/stl/enclosure_lid.stl`: same 
+- `parts/stl/cab_corner_top.stl`: same 
+- `parts/stl/cab_edge_clip.stl`: same 
+- `parts/stl/cab_foot.stl`: same 
+- `parts/stl/cab_grommet.stl`: same 
+- `parts/stl/container_collar.stl`: same 
+- `parts/stl/diffuser_frame.stl`: same 
+- `parts/stl/esp32cam_adapter.stl`: same 
+- `parts/stl/flow_cell_alt_d4.stl`: same 
+- `parts/stl/flow_cell_alt_d5.stl`: same 
+- `parts/stl/led_corner.stl`: same 
+- `parts/stl/lid_tube_gland.stl`: same 
+- `parts/stl/probe_lid_gland.stl`: same 
+- `parts/stl/probe_rim_clip.stl`: same 
+- `parts/stl/pump_cradle.stl`: same 
+- `parts/stl/pump_seat.stl`: same 
+- `parts/stl/scale_target_d4.stl`: same 
+- `parts/stl/scale_target_d5.stl`: same 
+- `parts/stl/tablet_leg_foot.stl`: same 
+- `parts/stl/tablet_leg_spacer_10.stl`: same 
+- `parts/stl/tablet_leg_spacer_20.stl`: same 
+- `parts/stl/tablet_leg_spacer_40.stl`: same 
+- `parts/stl/tablet_leg_top.stl`: same 
+- `parts/stl/tablet_stop.stl`: same 
+- `parts/stl/tube_clip_1.stl`: same 
+- `parts/stl/tube_clip_3.stl`: same 
+- `parts/stl/tube_clip_edge.stl`: same 
+- `parts/stl/valve_base.stl`: same 
+- `parts/stl/valve_strap_adapter.stl`: same 
+- `parts/stl/valve_v_adapter.stl`: same 
 
 ## Blocking findings
 

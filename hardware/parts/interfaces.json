@@ -1,0 +1,1198 @@
+{
+ "version": 1,
+ "units": "mm",
+ "frame": "installed: origin = footprint centre, z = 0 on the seat face, +x = water flow / device right, +y = back",
+ "note": "Placeholder dimensions are guesses until the listed measurements are taken (MEASUREMENTS). Nothing here is production-ready.",
+ "screws": "Everything that screws to the base board uses M3 (Ø3.4 hole, nut under the board).",
+ "parts": {
+  "pump_cradle": {
+   "title": "Pompa beşiği (Kamoer NKP-DC-S10)",
+   "group": "pompa",
+   "stl": "stl/pump_cradle.stl",
+   "qty": 1,
+   "material": "PLA",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M01",
+    "M02",
+    "M03",
+    "M05"
+   ],
+   "bbox_mm": [
+    60.0,
+    52.0,
+    28.0
+   ],
+   "seat": "4 kauçuk ped üstünde, pump_seat içinde serbest (vida yok)",
+   "mount_holes": [],
+   "hardware": "2 × kablo bağı 3,6 mm (motoru V'lere bağlar), 4 × kauçuk ped",
+   "volume_cm3": 23.62,
+   "solid_pla_g": 29.3,
+   "pads": [
+    [
+     -22.0,
+     -18.0
+    ],
+    [
+     -22.0,
+     18.0
+    ],
+    [
+     22.0,
+     -18.0
+    ],
+    [
+     22.0,
+     18.0
+    ]
+   ],
+   "motor_axis_z_for_d": {
+    "20": 26.1,
+    "24": 29.0,
+    "28": 31.8,
+    "32": 34.6,
+    "36": 37.5
+   }
+  },
+  "pump_seat": {
+   "title": "Pompa ped yuvası (25 mm yükselti, tepsi içi)",
+   "group": "pompa",
+   "stl": "stl/pump_seat.stl",
+   "qty": 1,
+   "material": "PLA",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M03",
+    "M04",
+    "M05"
+   ],
+   "bbox_mm": [
+    77.0,
+    69.0,
+    35.0
+   ],
+   "seat": "tepsi tabanına oturur; altında 4 kaymaz ped yuvası (aynı ped) — tepsi delinmez. İsteğe bağlı 2 × M3 delik taban levhası için",
+   "mount_holes": [
+    {
+     "x": -26.5,
+     "y": 0.0,
+     "d": 3.4,
+     "screw": "M3 (isteğe bağlı)"
+    },
+    {
+     "x": 26.5,
+     "y": 0.0,
+     "d": 3.4,
+     "screw": "M3 (isteğe bağlı)"
+    }
+   ],
+   "hardware": "4 + 4 kauçuk ped (üstte beşik, altta kaymaz)",
+   "volume_cm3": 54.4,
+   "solid_pla_g": 67.5,
+   "outer_xy": [
+    77.0,
+    69.0
+   ],
+   "riser": 25.0
+  },
+  "valve_base": {
+   "title": "Modüler valf tabanı (M3 ızgara, 20 mm bacak)",
+   "group": "valf",
+   "stl": "stl/valve_base.stl",
+   "qty": 1,
+   "material": "PLA",
+   "status": "numune-basilabilir",
+   "needs": [
+    "M05"
+   ],
+   "bbox_mm": [
+    64.0,
+    44.0,
+    25.0
+   ],
+   "seat": "tepsi içinde 4 bacak üstünde (bacak altında kaymaz ped yuvası)",
+   "mount_holes": [
+    {
+     "x": -20.0,
+     "y": -10.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    },
+    {
+     "x": -20.0,
+     "y": 0.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    },
+    {
+     "x": -20.0,
+     "y": 10.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    },
+    {
+     "x": -10.0,
+     "y": -10.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    },
+    {
+     "x": -10.0,
+     "y": 0.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    },
+    {
+     "x": -10.0,
+     "y": 10.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    },
+    {
+     "x": 0.0,
+     "y": -10.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    },
+    {
+     "x": 0.0,
+     "y": 0.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    },
+    {
+     "x": 0.0,
+     "y": 10.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    },
+    {
+     "x": 10.0,
+     "y": -10.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    },
+    {
+     "x": 10.0,
+     "y": 0.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    },
+    {
+     "x": 10.0,
+     "y": 10.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    },
+    {
+     "x": 20.0,
+     "y": -10.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    },
+    {
+     "x": 20.0,
+     "y": 0.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    },
+    {
+     "x": 20.0,
+     "y": 10.0,
+     "d": 3.4,
+     "screw": "M3, somun alttan altıgen yuvaya"
+    }
+   ],
+   "hardware": "Kullanılan ızgara deliği başına 1 × M3 somun + 1 × M3 × 8–10 vida",
+   "volume_cm3": 21.78,
+   "solid_pla_g": 27.0
+  },
+  "valve_v_adapter": {
+   "title": "Valf adaptörü: V-blok (yuvarlak gövde Ø10–32)",
+   "group": "valf",
+   "stl": "stl/valve_v_adapter.stl",
+   "qty": 1,
+   "material": "PLA",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M06"
+   ],
+   "bbox_mm": [
+    40.0,
+    40.0,
+    18.5
+   ],
+   "seat": "valve_base üstüne 2 × M3 (oluklu, ±5 mm kaydırılabilir)",
+   "mount_holes": [],
+   "hardware": "2 × M3 × 10 + 2 × somun (tabanda), 2 × kablo bağı",
+   "volume_cm3": 11.21,
+   "solid_pla_g": 13.9
+  },
+  "valve_strap_adapter": {
+   "title": "Valf adaptörü: düz plaka + kablo bağı (köşeli gövde)",
+   "group": "valf",
+   "stl": "stl/valve_strap_adapter.stl",
+   "qty": 1,
+   "material": "PLA",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M06"
+   ],
+   "bbox_mm": [
+    40.0,
+    40.0,
+    6.0
+   ],
+   "seat": "valve_base üstüne 2 × M3",
+   "mount_holes": [],
+   "hardware": "2 × M3 × 8 + 2 × somun, 2 × kablo bağı",
+   "volume_cm3": 4.71,
+   "solid_pla_g": 5.8
+  },
+  "tube_clip_1": {
+   "title": "Hortum klipsi, tekli (3 × 5 mm silikon)",
+   "group": "hortum",
+   "stl": "stl/tube_clip_1.stl",
+   "qty": 6,
+   "material": "PLA",
+   "status": "numune-basilabilir",
+   "needs": [
+    "M07"
+   ],
+   "bbox_mm": [
+    8.0,
+    24.8,
+    10.62
+   ],
+   "seat": "taban levhasına / yükseltiye 2 × M3 (veya çift taraflı bant)",
+   "mount_holes": [
+    {
+     "x": 0.0,
+     "y": -7.9,
+     "d": 3.4,
+     "screw": "M3"
+    },
+    {
+     "x": 0.0,
+     "y": 7.9,
+     "d": 3.4,
+     "screw": "M3"
+    }
+   ],
+   "hardware": "2 × M3 × 8 + somun (ya da çift taraflı köpük bant)",
+   "volume_cm3": 0.79,
+   "solid_pla_g": 1.0
+  },
+  "tube_clip_3": {
+   "title": "Hortum klipsi, üçlü tarak",
+   "group": "hortum",
+   "stl": "stl/tube_clip_3.stl",
+   "qty": 2,
+   "material": "PLA",
+   "status": "numune-basilabilir",
+   "needs": [
+    "M07"
+   ],
+   "bbox_mm": [
+    8.0,
+    45.4,
+    10.62
+   ],
+   "seat": "taban levhasına 2 × M3",
+   "mount_holes": [
+    {
+     "x": 0.0,
+     "y": -18.200000000000003,
+     "d": 3.4,
+     "screw": "M3"
+    },
+    {
+     "x": 0.0,
+     "y": 18.200000000000003,
+     "d": 3.4,
+     "screw": "M3"
+    }
+   ],
+   "hardware": "2 × M3 × 8 + somun",
+   "volume_cm3": 1.77,
+   "solid_pla_g": 2.2
+  },
+  "tube_clip_edge": {
+   "title": "Hortum klipsi, tepsi kenarına geçmeli",
+   "group": "hortum",
+   "stl": "stl/tube_clip_edge.stl",
+   "qty": 4,
+   "material": "PLA",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M07",
+    "M08"
+   ],
+   "bbox_mm": [
+    8.0,
+    13.87,
+    14.5
+   ],
+   "seat": "tepsi duvarının üst kenarına bastırılarak takılır (delik yok)",
+   "mount_holes": [],
+   "hardware": "",
+   "volume_cm3": 0.79,
+   "solid_pla_g": 1.0
+  },
+  "container_collar": {
+   "title": "Numune / atık kabı yuvası (bilezik)",
+   "group": "kaplar",
+   "stl": "stl/container_collar.stl",
+   "qty": 2,
+   "material": "PLA",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M09"
+   ],
+   "bbox_mm": [
+    103.06,
+    106.8,
+    14.0
+   ],
+   "seat": "tepsi tabanı veya taban levhası; 3 × M3 kulak isteğe bağlı",
+   "mount_holes": [
+    {
+     "x": 0.0,
+     "y": 53.15,
+     "d": 3.4,
+     "screw": "M3 (isteğe bağlı)"
+    },
+    {
+     "x": -46.03,
+     "y": -26.58,
+     "d": 3.4,
+     "screw": "M3 (isteğe bağlı)"
+    },
+    {
+     "x": 46.03,
+     "y": -26.58,
+     "d": 3.4,
+     "screw": "M3 (isteğe bağlı)"
+    }
+   ],
+   "hardware": "(isteğe bağlı) 3 × M3 × 8 + somun",
+   "volume_cm3": 10.6,
+   "solid_pla_g": 13.1,
+   "container_d": 90.0
+  },
+  "lid_tube_gland": {
+   "title": "Kapak hortum geçişi (havalandırma delikli)",
+   "group": "kaplar",
+   "stl": "stl/lid_tube_gland.stl",
+   "qty": 2,
+   "material": "PLA",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M07",
+    "M10"
+   ],
+   "bbox_mm": [
+    20.0,
+    20.0,
+    6.1
+   ],
+   "seat": "kapakta Ø10 mm delik; flanş kapağın üstünde",
+   "mount_holes": [],
+   "hardware": "",
+   "volume_cm3": 0.87,
+   "solid_pla_g": 1.1,
+   "lid_hole": 10.0
+  },
+  "probe_lid_gland": {
+   "title": "DS18B20 prob tutucu (kapak geçişi, M3 sıkma vidalı)",
+   "group": "kaplar",
+   "stl": "stl/probe_lid_gland.stl",
+   "qty": 1,
+   "material": "PLA",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M10",
+    "M12"
+   ],
+   "bbox_mm": [
+    20.0,
+    20.0,
+    10.7
+   ],
+   "seat": "numune kabı kapağında Ø10 mm delik",
+   "mount_holes": [],
+   "hardware": "1 × M3 × 8 + 1 × somun (sıkma vidası)",
+   "volume_cm3": 1.97,
+   "solid_pla_g": 2.4
+  },
+  "probe_rim_clip": {
+   "title": "DS18B20 prob tutucu (kapaksız kap kenarı klipsi)",
+   "group": "kaplar",
+   "stl": "stl/probe_rim_clip.stl",
+   "qty": 1,
+   "material": "PLA",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M11",
+    "M12"
+   ],
+   "bbox_mm": [
+    14.0,
+    19.7,
+    17.0
+   ],
+   "seat": "kap ağzına geçer",
+   "mount_holes": [],
+   "hardware": "1 × M3 × 10 + 1 × somun",
+   "volume_cm3": 2.49,
+   "solid_pla_g": 3.1
+  },
+  "esp32cam_adapter": {
+   "title": "ESP32-CAM OV5640 adaptörü (kamera tutucu plakasına)",
+   "group": "kamera",
+   "stl": "stl/esp32cam_adapter.stl",
+   "qty": 1,
+   "material": "PLA",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M13",
+    "M14",
+    "M15"
+   ],
+   "bbox_mm": [
+    50.0,
+    42.0,
+    14.4
+   ],
+   "seat": "camera-holder taşıyıcı plakasının ÜSTÜ; 2–4 × M3, oluklar ±5 mm",
+   "mount_holes": [
+    {
+     "x": -10.0,
+     "y": -10.0,
+     "d": 3.4,
+     "screw": "M3 × 10 + somun, oluk x yönünde ±5"
+    },
+    {
+     "x": -10.0,
+     "y": 10.0,
+     "d": 3.4,
+     "screw": "M3 × 10 + somun, oluk x yönünde ±5"
+    },
+    {
+     "x": 10.0,
+     "y": -10.0,
+     "d": 3.4,
+     "screw": "M3 × 10 + somun, oluk x yönünde ±5"
+    },
+    {
+     "x": 10.0,
+     "y": 10.0,
+     "d": 3.4,
+     "screw": "M3 × 10 + somun, oluk x yönünde ±5"
+    }
+   ],
+   "hardware": "2–4 × M3 × 10 + somun, 1 kablo bağı (kartı raylarda tutar)",
+   "volume_cm3": 7.54,
+   "solid_pla_g": 9.4
+  },
+  "tablet_leg_foot": {
+   "title": "Tablet rafı ayağı: foot (20 mm)",
+   "group": "kamera",
+   "stl": "stl/tablet_leg_foot.stl",
+   "qty": 4,
+   "material": "PLA",
+   "status": "numune-basilabilir",
+   "needs": [],
+   "bbox_mm": [
+    34.0,
+    34.0,
+    26.0
+   ],
+   "seat": "üst üste geçmeli; ayak taban levhasına 2 × M3",
+   "mount_holes": [
+    {
+     "x": -12,
+     "y": -12,
+     "d": 3.4,
+     "screw": "M3"
+    },
+    {
+     "x": 12,
+     "y": 12,
+     "d": 3.4,
+     "screw": "M3"
+    }
+   ],
+   "hardware": "",
+   "volume_cm3": 10.07,
+   "solid_pla_g": 12.5
+  },
+  "tablet_leg_spacer_40": {
+   "title": "Tablet rafı ayağı: spacer (40 mm)",
+   "group": "kamera",
+   "stl": "stl/tablet_leg_spacer_40.stl",
+   "qty": 4,
+   "material": "PLA",
+   "status": "numune-basilabilir",
+   "needs": [],
+   "bbox_mm": [
+    18.0,
+    18.0,
+    45.99
+   ],
+   "seat": "üst üste geçmeli",
+   "mount_holes": [],
+   "hardware": "",
+   "volume_cm3": 12.9,
+   "solid_pla_g": 16.0
+  },
+  "tablet_leg_spacer_20": {
+   "title": "Tablet rafı ayağı: spacer (20 mm)",
+   "group": "kamera",
+   "stl": "stl/tablet_leg_spacer_20.stl",
+   "qty": 4,
+   "material": "PLA",
+   "status": "numune-basilabilir",
+   "needs": [],
+   "bbox_mm": [
+    18.0,
+    18.0,
+    25.99
+   ],
+   "seat": "üst üste geçmeli",
+   "mount_holes": [],
+   "hardware": "",
+   "volume_cm3": 6.42,
+   "solid_pla_g": 8.0
+  },
+  "tablet_leg_spacer_10": {
+   "title": "Tablet rafı ayağı: spacer (10 mm)",
+   "group": "kamera",
+   "stl": "stl/tablet_leg_spacer_10.stl",
+   "qty": 4,
+   "material": "PLA",
+   "status": "numune-basilabilir",
+   "needs": [],
+   "bbox_mm": [
+    18.0,
+    18.0,
+    15.99
+   ],
+   "seat": "üst üste geçmeli",
+   "mount_holes": [],
+   "hardware": "",
+   "volume_cm3": 3.18,
+   "solid_pla_g": 3.9
+  },
+  "tablet_leg_top": {
+   "title": "Tablet rafı ayağı: top (10 mm)",
+   "group": "kamera",
+   "stl": "stl/tablet_leg_top.stl",
+   "qty": 4,
+   "material": "PLA",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M18"
+   ],
+   "bbox_mm": [
+    40.0,
+    40.0,
+    35.0
+   ],
+   "seat": "üst üste geçmeli",
+   "mount_holes": [],
+   "hardware": "",
+   "volume_cm3": 24.98,
+   "solid_pla_g": 31.0
+  },
+  "tablet_stop": {
+   "title": "Tablet konum durdurucu (L)",
+   "group": "kamera",
+   "stl": "stl/tablet_stop.stl",
+   "qty": 2,
+   "material": "PLA",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M16"
+   ],
+   "bbox_mm": [
+    50.0,
+    50.0,
+    9.0
+   ],
+   "seat": "raf levhasına M3 (oluklu)",
+   "mount_holes": [],
+   "hardware": "2 × M3 × 12 + somun her biri",
+   "volume_cm3": 4.62,
+   "solid_pla_g": 5.7
+  },
+  "led_corner": {
+   "title": "LED panel köşe yuvası",
+   "group": "isik",
+   "stl": "stl/led_corner.stl",
+   "qty": 4,
+   "material": "PLA",
+   "status": "numune-basilabilir",
+   "needs": [
+    "M19"
+   ],
+   "bbox_mm": [
+    45.0,
+    45.0,
+    7.0
+   ],
+   "seat": "taban levhasına 2 × M3; iç köşesi panelin köşesine, ölçülen panele göre yerleştirilir",
+   "mount_holes": [
+    {
+     "x": 18.0,
+     "y": -9.0,
+     "d": 3.4,
+     "screw": "M3"
+    },
+    {
+     "x": -9.0,
+     "y": 18.0,
+     "d": 3.4,
+     "screw": "M3"
+    }
+   ],
+   "hardware": "2 × M3 × 8 + somun her biri",
+   "volume_cm3": 2.04,
+   "solid_pla_g": 2.5
+  },
+  "diffuser_frame": {
+   "title": "Difüzör çerçevesi (aydınger/yağlı kâğıt)",
+   "group": "isik",
+   "stl": "stl/diffuser_frame.stl",
+   "qty": 1,
+   "material": "PLA",
+   "status": "numune-basilabilir",
+   "needs": [],
+   "bbox_mm": [
+    128.0,
+    102.0,
+    1.2
+   ],
+   "seat": "LED panelin üstü, kamera tutucu tabanının altı; pencere optik eksende",
+   "mount_holes": [],
+   "hardware": "1–2 kat aydınger kâğıdı, bant",
+   "volume_cm3": 12.81,
+   "solid_pla_g": 15.9,
+   "optical_axis_y": -10.0,
+   "note": "Hücreyi 1,2 mm yükseltir: mm/px kalibrasyonunu çerçeve takılıyken yapın"
+  },
+  "cab_corner_top": {
+   "title": "Işık kabini üst köşe açısı (3 yönlü, dıştan)",
+   "group": "isik",
+   "stl": "stl/cab_corner_top.stl",
+   "qty": 4,
+   "material": "PLA",
+   "status": "numune-basilabilir",
+   "needs": [
+    "M18"
+   ],
+   "bbox_mm": [
+    20.0,
+    20.0,
+    20.0
+   ],
+   "seat": "kabin üst köşelerinin dışı",
+   "mount_holes": [],
+   "hardware": "3 × M3 + somun (vida boyu = levha + 2 mm + somun) ya da çift taraflı bant",
+   "volume_cm3": 2.11,
+   "solid_pla_g": 2.6
+  },
+  "cab_edge_clip": {
+   "title": "Işık kabini dikey kenar açısı (dıştan, 40 mm)",
+   "group": "isik",
+   "stl": "stl/cab_edge_clip.stl",
+   "qty": 8,
+   "material": "PLA",
+   "status": "numune-basilabilir",
+   "needs": [
+    "M18"
+   ],
+   "bbox_mm": [
+    20.0,
+    20.0,
+    40.0
+   ],
+   "seat": "her dikey kenara 2 adet (alt ve orta)",
+   "mount_holes": [],
+   "hardware": "4 × M3 + somun ya da bant",
+   "volume_cm3": 2.97,
+   "solid_pla_g": 3.7
+  },
+  "cab_foot": {
+   "title": "Işık kabini konum ayağı (kabin üstten geçer)",
+   "group": "isik",
+   "stl": "stl/cab_foot.stl",
+   "qty": 4,
+   "material": "PLA",
+   "status": "numune-basilabilir",
+   "needs": [
+    "M19"
+   ],
+   "bbox_mm": [
+    40.0,
+    40.0,
+    6.0
+   ],
+   "seat": "taban levhasına / tepsiye (bant); kabin iç köşesi bunun dışına oturur",
+   "mount_holes": [
+    {
+     "x": 15.0,
+     "y": -9.0,
+     "d": 3.4,
+     "screw": "M3"
+    },
+    {
+     "x": -9.0,
+     "y": 15.0,
+     "d": 3.4,
+     "screw": "M3"
+    }
+   ],
+   "hardware": "",
+   "volume_cm3": 1.67,
+   "solid_pla_g": 2.1
+  },
+  "cab_grommet": {
+   "title": "Işık kabini hortum/kablo geçişi",
+   "group": "isik",
+   "stl": "stl/cab_grommet.stl",
+   "qty": 1,
+   "material": "PLA",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M07",
+    "M18"
+   ],
+   "bbox_mm": [
+    58.0,
+    7.0,
+    26.0
+   ],
+   "seat": "arka levhanın alt kenarında 46 × 20 mm çentik",
+   "mount_holes": [],
+   "hardware": "",
+   "volume_cm3": 6.21,
+   "solid_pla_g": 7.7
+  },
+  "scale_target_d4": {
+   "title": "Ölçek referansı (4 mm hücre yerine)",
+   "group": "kalibrasyon",
+   "stl": "stl/scale_target_d4.stl",
+   "qty": 1,
+   "material": "PLA",
+   "status": "numune-basilabilir",
+   "needs": [
+    "M21"
+   ],
+   "bbox_mm": [
+    81.4,
+    31.4,
+    3.98
+   ],
+   "seat": "kamera tutucu tabanındaki hücre durdurucularının arasına (hücre çıkarılınca)",
+   "mount_holes": [],
+   "hardware": "",
+   "volume_cm3": 6.53,
+   "solid_pla_g": 8.1,
+   "top_above_holder_base": 3.98,
+   "hole_pitch": [
+    40.0,
+    10.0
+   ],
+   "apparent_mid_above_frame_bottom": 2.876
+  },
+  "flow_cell_alt_d4": {
+   "title": "Alternatif akış hücresi, hazır M5 bağlantılı (4 mm)",
+   "group": "akis-hucresi",
+   "stl": "stl/flow_cell_alt_d4.stl",
+   "qty": 1,
+   "material": "PETG (PLA yalnız deneme)",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M20"
+   ],
+   "bbox_mm": [
+    109.4,
+    49.4,
+    12.0
+   ],
+   "seat": "kamera tutucu tabanında v2 hücreyle aynı yer; v2 kelepçesi ve camları aynen",
+   "mount_holes": [],
+   "hardware": "2 × M5 plastik hortum bağlantısı (3 mm hortum) + her birine M5 O-ring/conta (M5 dişi tek başına sızdırmaz) ya da PTFE bant; v2 ile aynı 4 × M3 × 8",
+   "volume_cm3": 13.01,
+   "solid_pla_g": 16.1,
+   "socket": "M5, Ø4.2 kılavuz deliği, 6 mm derin",
+   "socket_x": 47.7
+  },
+  "scale_target_d5": {
+   "title": "Ölçek referansı (5 mm hücre yerine)",
+   "group": "kalibrasyon",
+   "stl": "stl/scale_target_d5.stl",
+   "qty": 1,
+   "material": "PLA",
+   "status": "numune-basilabilir",
+   "needs": [
+    "M21"
+   ],
+   "bbox_mm": [
+    81.4,
+    31.4,
+    4.6
+   ],
+   "seat": "kamera tutucu tabanındaki hücre durdurucularının arasına (hücre çıkarılınca)",
+   "mount_holes": [],
+   "hardware": "",
+   "volume_cm3": 7.32,
+   "solid_pla_g": 9.1,
+   "top_above_holder_base": 4.6,
+   "hole_pitch": [
+    40.0,
+    10.0
+   ],
+   "apparent_mid_above_frame_bottom": 3.501
+  },
+  "flow_cell_alt_d5": {
+   "title": "Alternatif akış hücresi, hazır M5 bağlantılı (5 mm)",
+   "group": "akis-hucresi",
+   "stl": "stl/flow_cell_alt_d5.stl",
+   "qty": 1,
+   "material": "PETG (PLA yalnız deneme)",
+   "status": "olcum-bekliyor",
+   "needs": [
+    "M20"
+   ],
+   "bbox_mm": [
+    109.4,
+    49.4,
+    12.0
+   ],
+   "seat": "kamera tutucu tabanında v2 hücreyle aynı yer; v2 kelepçesi ve camları aynen",
+   "mount_holes": [],
+   "hardware": "2 × M5 plastik hortum bağlantısı (3 mm hortum) + her birine M5 O-ring/conta (M5 dişi tek başına sızdırmaz) ya da PTFE bant; v2 ile aynı 4 × M3 × 8",
+   "volume_cm3": 15.06,
+   "solid_pla_g": 18.7,
+   "socket": "M5, Ø4.2 kılavuz deliği, 6 mm derin",
+   "socket_x": 47.7
+  }
+ },
+ "measurements": {
+  "M01": {
+   "what": "Pompa motor gövdesinin çapı (silindir kısmı)",
+   "tool": "kumpas",
+   "default": 28.0,
+   "kind": "placeholder",
+   "param": "pump_motor_d",
+   "used_by": [
+    "pump_cradle"
+   ]
+  },
+  "M02": {
+   "what": "Pompa motor gövdesinin boyu (kafanın arka yüzünden motor arka kapağına)",
+   "tool": "kumpas",
+   "default": 45.0,
+   "kind": "placeholder",
+   "param": "pump_motor_len",
+   "used_by": [
+    "pump_cradle"
+   ]
+  },
+  "M03": {
+   "what": "Pompa kafasının genişliği × yüksekliği × derinliği ve kafanın motor eksenine göre alt kenarı",
+   "tool": "kumpas",
+   "default": "42 × 42 × 30",
+   "kind": "placeholder",
+   "param": "pump_head_w/h/len",
+   "used_by": [
+    "pump_cradle",
+    "pump_seat"
+   ]
+  },
+  "M04": {
+   "what": "Pompa hortum giriş/çıkış uçlarının yeri (kafanın hangi yüzünden çıkıyor)",
+   "tool": "göz + kumpas",
+   "default": "kafanın yanlarından",
+   "kind": "placeholder",
+   "param": "-",
+   "used_by": [
+    "pump_seat"
+   ]
+  },
+  "M05": {
+   "what": "Titreşim pedi: çap ve kalınlık (alınacak/kesilecek kauçuk ayak veya EVA)",
+   "tool": "kumpas",
+   "default": "Ø10 × 3",
+   "kind": "placeholder",
+   "param": "pad_d/pad_t",
+   "used_by": [
+    "pump_cradle",
+    "pump_seat",
+    "valve_base"
+   ]
+  },
+  "M06": {
+   "what": "Valf gövdesi: genişlik/çap, boy, port ekseni yüksekliği, kendi montaj delikleri var mı",
+   "tool": "kumpas",
+   "default": "Ø10–30 aralığı",
+   "kind": "placeholder",
+   "param": "valve_*",
+   "used_by": [
+    "valve_v_adapter",
+    "valve_strap_adapter"
+   ]
+  },
+  "M07": {
+   "what": "Silikon hortum dış çapı (3 × 5 mm hortum, gerçek dış çap)",
+   "tool": "kumpas",
+   "default": 5.0,
+   "kind": "nominal",
+   "param": "tube_od",
+   "used_by": [
+    "tube_clip_1",
+    "tube_clip_3",
+    "tube_clip_edge",
+    "lid_tube_gland",
+    "cab_grommet"
+   ]
+  },
+  "M08": {
+   "what": "Damlama tepsisinin kenar (duvar) kalınlığı, klipsin takılacağı yerde",
+   "tool": "kumpas",
+   "default": 2.0,
+   "kind": "placeholder",
+   "param": "tray_rim_t",
+   "used_by": [
+    "tube_clip_edge"
+   ]
+  },
+  "M09": {
+   "what": "Numune ve atık kabı: dış çap (yuvarlak) ya da dış en × boy (köşeli), dip kısmında",
+   "tool": "kumpas / cetvel",
+   "default": "Ø90",
+   "kind": "placeholder",
+   "param": "cont_d",
+   "used_by": [
+    "container_collar"
+   ]
+  },
+  "M10": {
+   "what": "Kap kapağının et kalınlığı (delinecek yerde)",
+   "tool": "kumpas",
+   "default": 1.5,
+   "kind": "placeholder",
+   "param": "lid_t",
+   "used_by": [
+    "lid_tube_gland",
+    "probe_lid_gland"
+   ]
+  },
+  "M11": {
+   "what": "Kap ağzı kenarının et kalınlığı (kapaksız kullanımda prob klipsi için)",
+   "tool": "kumpas",
+   "default": 2.0,
+   "kind": "placeholder",
+   "param": "cont_rim_t",
+   "used_by": [
+    "probe_rim_clip"
+   ]
+  },
+  "M12": {
+   "what": "DS18B20 prob kılıfı çapı (satıcı 6 × 30 mm diyor)",
+   "tool": "kumpas",
+   "default": 6.0,
+   "kind": "nominal",
+   "param": "probe_d",
+   "used_by": [
+    "probe_lid_gland",
+    "probe_rim_clip"
+   ]
+  },
+  "M13": {
+   "what": "ESP32-CAM kartı en × boy × PCB kalınlığı (Ai-Thinker: 27 × 40,5 mm)",
+   "tool": "kumpas",
+   "default": "27 × 40,5 × 1,0",
+   "kind": "standard",
+   "param": "esp_w/esp_l/esp_pcb_t",
+   "used_by": [
+    "esp32cam_adapter"
+   ]
+  },
+  "M14": {
+   "what": "ESP32-CAM: PCB ön yüzünden lens ön yüzüne yükseklik ve en alçak bileşen; lens merkezinin kartın kısa kenarına ve uzun kenarına uzaklığı",
+   "tool": "kumpas",
+   "default": "8,5 / lens kart ortasında",
+   "kind": "placeholder",
+   "param": "esp_stack_h/esp_lens_dx/esp_lens_dy",
+   "used_by": [
+    "esp32cam_adapter"
+   ]
+  },
+  "M15": {
+   "what": "ESP32-CAM: PCB kenarından ilk lehim noktasına / bileşene mesafe (raylar kenardan ne kadar tutabilir)",
+   "tool": "kumpas / büyüteç",
+   "default": 0.8,
+   "kind": "placeholder",
+   "param": "esp_grip",
+   "used_by": [
+    "esp32cam_adapter"
+   ]
+  },
+  "M16": {
+   "what": "Tablet: en × boy × kalınlık, arka kamera lensinin iki kenara uzaklığı, kamera çıkıntısı",
+   "tool": "cetvel + kumpas",
+   "default": "-",
+   "kind": "placeholder",
+   "param": "tablet_*",
+   "used_by": [
+    "tablet_stop",
+    "tablet_shelf (levha)"
+   ]
+  },
+  "M17": {
+   "what": "Tablet kamerasının net odaklayabildiği en yakın mesafe (cetvelle deneyerek)",
+   "tool": "cetvel",
+   "default": "80–120",
+   "kind": "placeholder",
+   "param": "-",
+   "used_by": [
+    "tablet_leg_* yüksekliği"
+   ]
+  },
+  "M18": {
+   "what": "Raf / kabin levhasının kalınlığı (PVC köpük, mukavva veya köpük levha)",
+   "tool": "kumpas",
+   "default": 5.0,
+   "kind": "placeholder",
+   "param": "board_t",
+   "used_by": [
+    "tablet_shelf_corner",
+    "cab_corner_top",
+    "cab_edge_clip",
+    "cab_grommet"
+   ]
+  },
+  "M19": {
+   "what": "LED kopya (tracing) paneli: dış en × boy × kalınlık, USB kablosunun çıktığı kenar",
+   "tool": "cetvel",
+   "default": "-",
+   "kind": "placeholder",
+   "param": "-",
+   "used_by": [
+    "led_corner yerleşimi",
+    "ışık kabini iç ölçüsü"
+   ]
+  },
+  "M20": {
+   "what": "Hazır M5 hortum bağlantısı (plastik, 3 mm hortum ucu): diş boyu, altıgen anahtar ağzı, toplam boy; ya da yapıştırılacak düz bağlantının gövde çapı",
+   "tool": "kumpas",
+   "default": "M5 × 5 mm diş",
+   "kind": "placeholder",
+   "param": "fit_*",
+   "used_by": [
+    "flow_cell_alt_d4",
+    "flow_cell_alt_d5"
+   ]
+  },
+  "M21": {
+   "what": "Lam (cam) kalınlığı: alt ve üst lam",
+   "tool": "kumpas",
+   "default": 1.1,
+   "kind": "nominal",
+   "param": "glass_t",
+   "used_by": [
+    "scale_target_d4",
+    "scale_target_d5"
+   ]
+  }
+ },
+ "assemblies": {
+  "camera_holder": {
+   "base_footprint": [
+    130.0,
+    104.0
+   ],
+   "base_y_range": [
+    -42.0,
+    62.0
+   ],
+   "column_top_z": 192.0,
+   "optical_axis": "x = y = 0 of the holder base",
+   "plate_distance_range": [
+    21.9,
+    154.9
+   ]
+  },
+  "light_cabinet": {
+   "inside": [
+    300.0,
+    210.0,
+    215.0
+   ],
+   "outside": [
+    310.0,
+    220.0,
+    220.0
+   ],
+   "outside_with_corner_angles": [
+    314.0,
+    224.0,
+    222.0
+   ],
+   "board_t": 5.0,
+   "cut_list": [
+    {
+     "name": "tavan",
+     "qty": 1,
+     "size": [
+      310.0,
+      220.0
+     ]
+    },
+    {
+     "name": "ön (kabinle birlikte kalkar)",
+     "qty": 1,
+     "size": [
+      310.0,
+      215.0
+     ]
+    },
+    {
+     "name": "arka (alt kenarında 46 × 20 çentik)",
+     "qty": 1,
+     "size": [
+      310.0,
+      215.0
+     ]
+    },
+    {
+     "name": "yanlar",
+     "qty": 2,
+     "size": [
+      210.0,
+      215.0
+     ]
+    }
+   ],
+   "note": "Five-sided hood (no bottom): lifts off for service; set down over the 4 cab_foot locators"
+  },
+  "pump": {
+   "seat_outer_xy": [
+    77.0,
+    69.0
+   ],
+   "riser": 25.0,
+   "cradle_top_z_over_floor": 51.8,
+   "motor_axis_z_over_floor": {
+    "20": 49.9,
+    "24": 52.8,
+    "28": 55.6,
+    "32": 58.4,
+    "36": 61.3
+   }
+  }
+ }
+}
