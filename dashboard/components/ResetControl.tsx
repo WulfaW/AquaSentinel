@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { useDashboard } from "@/lib/dashboard-context";
 import { useLang } from "@/lib/i18n";
 import { supabase } from "@/lib/supabase";
 import type { DeviceEvent, Reading } from "@/lib/types";
@@ -27,6 +28,7 @@ export function ResetControl({ deviceId, latest, events, online, now }: {
   now: number;
 }) {
   const { t } = useLang();
+  const { presentation } = useDashboard();
   const dialog = useRef<HTMLDialogElement>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   useEffect(() => setPhase({ kind: "idle" }), [deviceId]);
@@ -45,6 +47,9 @@ export function ResetControl({ deviceId, latest, events, online, now }: {
     return () => clearTimeout(timer);
   }, [done, valveClosed]);
 
+  // Presentation mode shows simulated alarms: never offer a real reset there (the team login is
+  // off too, so this is a second guard).
+  if (presentation) return null;
   if (!valveClosed && (phase.kind !== "requested" || expired)) return null;
 
   const request = async () => {

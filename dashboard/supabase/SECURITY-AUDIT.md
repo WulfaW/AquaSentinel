@@ -73,8 +73,9 @@ Notlar (değişiklik gerektirmez):
 4. **Geç gelen ölçümler.** Tampondan gelen eski ölçüm listenin sonuna eklenip "son ölçüm" gibi
    görünebiliyordu; liste artık zamana göre sıralı tutuluyor.
 
-**Demo verisi gerçek veriye karışmıyor (doğrulandı):** demo modu yalnızca Supabase ayarları
-olmadan derlenen sitede açılır, tamamen tarayıcıda üretilir, veritabanına yazmaz, uyarı
+**Demo verisi gerçek veriye karışmıyor (doğrulandı):** normal demo modu Supabase ayarları
+olmadan derlenen sitede açılır; canlı sitede `?demo` ile **sunum modu** da aynı demoyu açar
+(Supabase istemcisi verilmez, ekip girişi ve reset kapalı). İkisi de tamamen tarayıcıda üretilir, veritabanına yazmaz, uyarı
 sesi/bildirimi tetiklemez (`useAlerts` demoda boş liste alır) ve "DEMO MODU · SİMÜLE VERİ"
 bandı görünür. `vision/laptop_board.py` varsayılan olarak ayrı `laptop-test` cihazına yükler.
 
