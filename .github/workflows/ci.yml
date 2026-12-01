@@ -41,7 +41,7 @@ jobs:
           pip install opencv-python-headless numpy matplotlib pytest pyflakes manifold3d trimesh python-docx openpyxl
 
       - name: Lint
-        run: python -m pyflakes app/python vision scripts hardware/flow-cell hardware/camera-holder hardware/wiring hardware/enclosure hardware/assembly docs/images
+        run: python -m pyflakes app/python vision scripts hardware/flow-cell hardware/camera-holder hardware/parts hardware/wiring hardware/enclosure hardware/assembly docs/images
 
       - name: Tests
         run: python -m pytest vision/tests -q
@@ -57,6 +57,9 @@ jobs:
 
       - name: Camera holder model builds and passes its geometry checks
         run: python hardware/camera-holder/camera_holder.py --out "$RUNNER_TEMP/holder"
+
+      - name: Mechanical parts build and pass their geometry and fit checks
+        run: python hardware/parts/parts.py --out "$RUNNER_TEMP/parts"
 
       - name: Enclosure model builds and passes its geometry checks
         run: python hardware/enclosure/enclosure.py --out "$RUNNER_TEMP/enclosure"

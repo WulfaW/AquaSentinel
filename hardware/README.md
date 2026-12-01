@@ -5,6 +5,7 @@
 | [`bom.md`](bom.md) | Bill of materials |
 | [`flow-cell/`](flow-cell/) | Parametric flow cell model (Python) and printable STL files |
 | [`camera-holder/`](camera-holder/) | Parametric camera holder for the flow cell (base with cell stops and light window, column with mm scale, sliding camera carriage); design only, not printed yet |
+| [`parts/`](parts/) | Parametric pump cradle + pad seat, modular valve base, tube clips, container/probe holders, ESP32-CAM adapter, tablet shelf legs, LED corners, diffuser, light cabinet joints, scale target, alternative cell for M5 fittings; interface data for the device layout (`interfaces.json`); design only, not printed yet |
 | [`enclosure/`](enclosure/) | Parametric electronics enclosure v2 (Python) and printable STL files (base, lid, brand plate, feet) |
 | [`assembly/`](assembly/) | Integrated device: full assembly (GLB), integration checks, renders, technical drawings (Turkish README) |
 | [`wiring/`](wiring/) | Pin map, connection table, KiCad schematic (with PDF), component test app |
