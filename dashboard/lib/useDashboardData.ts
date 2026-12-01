@@ -7,6 +7,8 @@ import { supabase } from "./supabase";
 import type { Device, DeviceEvent, RangeKey, Reading, Snapshot } from "./types";
 import { RANGES } from "./types";
 
+const byTs = (a: Reading, b: Reading) => Date.parse(a.ts) - Date.parse(b.ts);
+
 const PAGE = 1000; // Supabase returns at most 1000 rows per request
 const MAX_EVENTS = 100;
 
@@ -83,30 +85,42 @@ export function useDashboardData(deviceId: string | null, range: RangeKey, demoS
     }
 
     let cancelled = false;
+    let subscribedBefore = false;
     setStatus("loading");
     setError(null);
 
-    Promise.all([
-      fetchReadings(deviceId, new Date(since).toISOString()),
-      supabase
-        .from("events")
-        .select("*")
-        .eq("device_id", deviceId)
-        .order("ts", { ascending: false })
-        .limit(MAX_EVENTS),
-    ])
-      .then(([rows, ev]) => {
-        if (cancelled) return;
-        if (ev.error) throw ev.error;
-        setReadings(rows);
-        setEvents(ev.data as DeviceEvent[]);
-        setStatus("ready");
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setError(err.message ?? String(err));
-        setStatus("error");
-      });
+    // Realtime only delivers rows inserted while connected, so after a reconnect the whole
+    // range is loaded again: otherwise readings and alarm events from the gap would be missing.
+    const load = () => {
+      const from = new Date(Date.now() - RANGES[range]).toISOString();
+      return Promise.all([
+        fetchReadings(deviceId, from),
+        supabase!
+          .from("events")
+          .select("*")
+          .eq("device_id", deviceId)
+          .order("ts", { ascending: false })
+          .limit(MAX_EVENTS),
+      ])
+        .then(([rows, ev]) => {
+          if (cancelled) return;
+          if (ev.error) throw ev.error;
+          const fetched = ev.data as DeviceEvent[];
+          // Keep what realtime delivered (for this device) while the request was running.
+          const lastReading = rows.reduce((max, r) => Math.max(max, r.id), 0);
+          const lastEvent = fetched.reduce((max, e) => Math.max(max, e.id), 0);
+          setReadings((prev) => [...rows, ...prev.filter((r) => r.device_id === deviceId && r.id > lastReading)].sort(byTs));
+          setEvents((prev) => [...prev.filter((e) => e.device_id === deviceId && e.id > lastEvent), ...fetched].slice(0, MAX_EVENTS));
+          setError(null);
+          setStatus("ready");
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          setError(err.message ?? String(err));
+          setStatus("error");
+        });
+    };
+    load();
 
     const channel = supabase
       .channel(`device-${deviceId}`)
@@ -116,7 +130,14 @@ export function useDashboardData(deviceId: string | null, range: RangeKey, demoS
         (payload) => {
           const row = payload.new as Reading;
           const cutoff = Date.now() - RANGES[range];
-          setReadings((prev) => [...prev.filter((r) => Date.parse(r.ts) >= cutoff), row]);
+          // Readings buffered on the board during an outage can arrive after newer ones:
+          // keep the list in time order so the last one is really the latest.
+          setReadings((prev) => {
+            const kept = prev.filter((r) => Date.parse(r.ts) >= cutoff && r.id !== row.id);
+            if (Date.parse(row.ts) < cutoff) return kept;
+            const last = kept[kept.length - 1];
+            return !last || byTs(last, row) <= 0 ? [...kept, row] : [...kept, row].sort(byTs);
+          });
         },
       )
       .on(
@@ -124,7 +145,12 @@ export function useDashboardData(deviceId: string | null, range: RangeKey, demoS
         { event: "INSERT", schema: "public", table: "events", filter: `device_id=eq.${deviceId}` },
         (payload) => setEvents((prev) => [payload.new as DeviceEvent, ...prev].slice(0, MAX_EVENTS)),
       )
-      .subscribe((s) => setLive(s === "SUBSCRIBED"));
+      .subscribe((s) => {
+        setLive(s === "SUBSCRIBED");
+        if (s !== "SUBSCRIBED") return;
+        if (subscribedBefore) load();
+        subscribedBefore = true;
+      });
 
     return () => {
       cancelled = true;

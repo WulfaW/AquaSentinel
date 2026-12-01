@@ -44,7 +44,8 @@ ok(JSON.stringify(pub.rows.map(r => r.tablename)) === '["events","readings"]', "
 // --- act as the public API role ---
 await db.exec("set role anon");
 
-const reading = (state, speed) => ({ ts: new Date().toISOString(), window_s: 10, fps: 18.2, n_detected: 12,
+let tick = Date.now() - 3600e3;  // one reading per 10 s window, like the board
+const reading = (state, speed) => ({ ts: new Date(tick += 10_000).toISOString(), window_s: 10, fps: 18.2, n_detected: 12,
   n_tracks: 11, speed, unit: "mm", active_fraction: 0.8, mean_y: 0.5, temp_c: null, speed_baseline: 3.3,
   speed_sigma: 0.17, h_warning: 13.7, h_alarm: 24, state, score: 0.4,
   reason: "", mcu_state: "NORMAL" });
@@ -53,6 +54,18 @@ const res = await db.query(`select public.ingest($1, $2, $3::jsonb, $4::jsonb) a
   ["lab-1", "s3cret", JSON.stringify([reading("NORMAL", 3.2), reading("NORMAL", null)]),
    JSON.stringify([{ ts: new Date().toISOString(), type: "START", detail: "test" }])]);
 ok(res.rows[0].n === 2, "ingest() with the right key inserts readings (incl. a null speed)");
+
+// The board re-sends a batch when the reply was lost (timeout): nothing may be stored twice.
+const sentReadings = (await db.query(`select ts from public.readings order by ts`)).rows.map(r => r.ts.toISOString());
+const startTs = (await db.query(`select ts from public.events`)).rows[0].ts.toISOString();
+const resend = await db.query(`select public.ingest($1, $2, $3::jsonb, $4::jsonb) as n`,
+  ["lab-1", "s3cret",
+   JSON.stringify(sentReadings.map((ts) => ({ ...reading("NORMAL", 3.2), ts }))),
+   JSON.stringify([{ ts: startTs, type: "START", detail: "test" }])]);
+const counts = (await db.query(`select (select count(*)::int from public.readings) r, (select count(*)::int from public.events) e`)).rows[0];
+ok(resend.rows[0].n === 0 && counts.r === 2 && counts.e === 1, "a re-sent batch stores nothing twice (readings and events)");
+const recv = await db.query(`select bool_and(received_at is not null and received_at <= now()) ok from public.readings`);
+ok(recv.rows[0].ok === true, "readings get the server's receive time (received_at)");
 
 const rows = await db.query(`select count(*)::int as n from public.readings`);
 ok(rows.rows[0].n === 2, "anon can read readings");
@@ -228,5 +241,17 @@ await db.exec("set role anon");
 await expectError(`select public.thin_old_readings()`, [], "the API can't run the cleanup", /permission denied/);
 
 await db.exec("reset role");
+
+// Upgrading a database from before the unique indexes: exact copies already stored are removed.
+await db.exec(`drop index public.readings_device_ts_unique; drop index public.events_device_ts_type_unique;`);
+await db.exec(`insert into public.readings (device_id, ts, state)
+               select device_id, ts, state from public.readings where state = 'ALARM';
+               insert into public.events (device_id, ts, type)
+               select device_id, ts, type from public.events limit 1;`);
+await db.exec(schema);
+const left = (await db.query(`select (select count(*)::int from (select 1 from public.readings group by device_id, ts having count(*) > 1) x) r,
+                                     (select count(*)::int from (select 1 from public.events group by device_id, ts, type having count(*) > 1) x) e`)).rows[0];
+ok(left.r === 0 && left.e === 0, "re-running schema.sql removes old duplicates and restores the unique indexes");
+
 console.log(failures ? `\n${failures} FAILED` : "\nall checks passed");
 process.exit(failures ? 1 : 0);
