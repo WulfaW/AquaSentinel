@@ -8,9 +8,8 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 
 - Role: camera holder. Material: **PLA** (dry, stiff (PLA E ~3.5 GPa > PETG ~2 GPa), indoor).
 - Closed solid: yes; bodies: 1; size 130.0 x 105.0 x 192.0 mm; 116.18 cm3; first layer 12386.0 mm2.
-- Thinnest wall 4.0 mm, thinnest skin 0.57 mm, narrowest in-plane gap/slot 14.0 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Thinnest wall 4.0 mm, thinnest skin 4.0 mm, narrowest in-plane gap/slot 14.0 mm (rays from every face; spots under 0.3 mm2 ignored).
 - Filament (PLA, 3 walls, 20 % infill): ≈ 87.5 g, 29.35 m, ≈ 65.1 TL (solid 144.1 g).
-- ⚠️ 1 thin skin area(s) under 0.6 mm, thinnest 0.57 mm at (-0.7, 62.7, 4.0)
 
 ### `camera-holder/stl/holder_carriage.stl`
 
@@ -24,7 +23,7 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 
 - Role: camera holder. Material: **PLA** (dry, stiff (PLA E ~3.5 GPa > PETG ~2 GPa), indoor).
 - Closed solid: yes; bodies: 1; size 130.0 x 105.5 x 192.0 mm; 116.18 cm3; first layer 12386.0 mm2.
-- Thinnest wall 4.0 mm, thinnest skin 0.86 mm, narrowest in-plane gap/slot 14.0 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Thinnest wall 4.0 mm, thinnest skin 4.0 mm, narrowest in-plane gap/slot 14.0 mm (rays from every face; spots under 0.3 mm2 ignored).
 - Filament (PLA, 3 walls, 20 % infill): ≈ 87.6 g, 29.35 m, ≈ 65.1 TL (solid 144.1 g).
 
 ### `camera-holder/stl/slide_76x26/holder_carriage.stl`
@@ -58,29 +57,29 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 
 - Role: flow cell (water contact). Material: **PETG** (water contact 48 h+, natural/uncoloured; PLA only for the first coupons and soak test).
 - Closed solid: yes; bodies: 1; size 101.38 x 31.4 x 4.6 mm; 7.08 cm3; first layer 1807.2 mm2.
-- Thinnest wall 0.67 mm, thinnest skin 0.6 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Thinnest wall 0.7 mm, thinnest skin 0.6 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
 - Filament (PETG, 4 walls, 100 % infill): ≈ 9.0 g, 2.94 m, ≈ 6.7 TL (solid 9.0 g).
 - ⚠️ 4 floating layer pieces (printed in mid-air) from z = 0.3 mm: needs support there or a different orientation
 - ⚠️ unsupported reach up to 5.3 mm at z = 0.5 (x 44.7..46.0, y -0.8..0.8): a bridge of up to 11 mm or a cantilever; > 10 mm cantilever needs support
-- ⚠️ 25 thin wall area(s) under 0.8 mm, thinnest 0.67 mm at (41.7, 1.7, 2.2)
+- ⚠️ 24 thin wall area(s) under 0.8 mm, thinnest 0.70 mm at (-49.4, 1.1, 3.0)
 
 ### `flow-cell/stl/flow_cell_d4.stl` (v1, superseded by v2)
 
 - Role: flow cell (water contact). Material: **PETG** (water contact 48 h+, natural/uncoloured; PLA only for the first coupons and soak test).
 - Closed solid: yes; bodies: 1; size 101.38 x 31.4 x 5.1 mm; 7.98 cm3; first layer 1807.2 mm2.
-- Thinnest wall 0.67 mm, thinnest skin 0.6 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Thinnest wall 0.7 mm, thinnest skin 0.6 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
 - Filament (PETG, 4 walls, 100 % infill): ≈ 10.1 g, 3.32 m, ≈ 7.5 TL (solid 10.1 g).
 - ⚠️ 4 floating layer pieces (printed in mid-air) from z = 0.3 mm: needs support there or a different orientation
-- ⚠️ 28 thin wall area(s) under 0.8 mm, thinnest 0.67 mm at (41.7, 1.7, 2.7)
+- ⚠️ 28 thin wall area(s) under 0.8 mm, thinnest 0.70 mm at (-49.4, 1.1, 3.0)
 
 ### `flow-cell/stl/flow_cell_d5.stl` (v1, superseded by v2)
 
 - Role: flow cell (water contact). Material: **PETG** (water contact 48 h+, natural/uncoloured; PLA only for the first coupons and soak test).
 - Closed solid: yes; bodies: 1; size 101.38 x 31.4 x 6.1 mm; 9.79 cm3; first layer 1807.2 mm2.
-- Thinnest wall 0.67 mm, thinnest skin 0.6 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Thinnest wall 0.7 mm, thinnest skin 0.6 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
 - Filament (PETG, 4 walls, 100 % infill): ≈ 12.4 g, 4.07 m, ≈ 9.2 TL (solid 12.4 g).
 - ⚠️ 4 floating layer pieces (printed in mid-air) from z = 0.3 mm: needs support there or a different orientation
-- ⚠️ 28 thin wall area(s) under 0.8 mm, thinnest 0.67 mm at (41.7, -1.7, 3.9)
+- ⚠️ 28 thin wall area(s) under 0.8 mm, thinnest 0.70 mm at (48.0, 1.1, 4.6)
 
 ### `flow-cell/stl/v2/clamp_d4.stl`
 
@@ -105,13 +104,13 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 - Thinnest wall 0.7 mm, thinnest skin 0.7 mm, narrowest in-plane gap/slot 0.99 mm (rays from every face; spots under 0.3 mm2 ignored).
 - Filament (PLA, 4 walls, 100 % infill): ≈ 0.7 g, 0.22 m, ≈ 0.5 TL (solid 0.7 g).
 - ⚠️ 2 floating layer pieces (printed in mid-air) from z = 1.3 mm: needs support there or a different orientation
-- ⚠️ 16 thin wall area(s) under 0.8 mm, thinnest 0.70 mm at (8.7, 1.1, 2.0)
+- ⚠️ 16 thin wall area(s) under 0.8 mm, thinnest 0.70 mm at (13.7, 1.1, 2.0)
 
 ### `flow-cell/stl/v2/coupon_ear.stl`
 
 - Role: test coupon. Material: **PLA** (cheap printer test; same material as the cell it tests).
 - Closed solid: yes; bodies: 1; size 10.0 x 10.0 x 5.1 mm; 0.3 cm3; first layer 48.2 mm2.
-- Thinnest wall 1.65 mm, thinnest skin 2.5 mm, narrowest in-plane gap/slot 3.39 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Thinnest wall 1.93 mm, thinnest skin 2.5 mm, narrowest in-plane gap/slot 3.39 mm (rays from every face; spots under 0.3 mm2 ignored).
 - Vertical holes: 1 × Ø3.4 (M3 clearance, depth 2.5); 1 × hex AF 5.9 (M3 nut trap (AF 5.9 vs nut 5.5: +0.40), depth 2.5).
 - Filament (PLA, 4 walls, 100 % infill): ≈ 0.4 g, 0.12 m, ≈ 0.3 TL (solid 0.4 g).
 
@@ -135,22 +134,22 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 
 - Role: flow cell (water contact). Material: **PETG** (water contact 48 h+, natural/uncoloured; PLA only for the first coupons and soak test).
 - Closed solid: yes; bodies: 1; size 101.38 x 49.4 x 5.1 mm; 9.07 cm3; first layer 2003.2 mm2.
-- Thinnest wall 0.67 mm, thinnest skin 0.7 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Thinnest wall 0.7 mm, thinnest skin 0.7 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
 - Vertical holes: 4 × Ø3.4 (M3 clearance, depth 2.5); 4 × hex AF 5.9 (M3 nut trap (AF 5.9 vs nut 5.5: +0.40), depth 2.5).
 - Filament (PETG, 4 walls, 100 % infill): ≈ 11.5 g, 3.77 m, ≈ 8.6 TL (solid 11.5 g).
 - ⚠️ 4 floating layer pieces (printed in mid-air) from z = 0.3 mm: needs support there or a different orientation
 - ⚠️ unsupported reach up to 5.3 mm at z = 0.5 (x 44.7..46.0, y -0.8..0.8): a bridge of up to 11 mm or a cantilever; > 10 mm cantilever needs support
-- ⚠️ 25 thin wall area(s) under 0.8 mm, thinnest 0.67 mm at (41.7, 1.7, 2.2)
+- ⚠️ 24 thin wall area(s) under 0.8 mm, thinnest 0.70 mm at (-49.4, 1.1, 3.0)
 
 ### `flow-cell/stl/v2/flow_cell_v2_d5.stl`
 
 - Role: flow cell (water contact). Material: **PETG** (water contact 48 h+, natural/uncoloured; PLA only for the first coupons and soak test).
 - Closed solid: yes; bodies: 1; size 101.38 x 49.4 x 6.1 mm; 11.16 cm3; first layer 2003.2 mm2.
-- Thinnest wall 0.67 mm, thinnest skin 0.7 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Thinnest wall 0.7 mm, thinnest skin 0.7 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
 - Vertical holes: 4 × Ø3.4 (M3 clearance, depth 3.5); 4 × hex AF 5.9 (M3 nut trap (AF 5.9 vs nut 5.5: +0.40), depth 2.5).
 - Filament (PETG, 4 walls, 100 % infill): ≈ 14.2 g, 4.64 m, ≈ 10.5 TL (solid 14.2 g).
 - ⚠️ 4 floating layer pieces (printed in mid-air) from z = 0.3 mm: needs support there or a different orientation
-- ⚠️ 28 thin wall area(s) under 0.8 mm, thinnest 0.67 mm at (-44.7, -1.5, 2.8)
+- ⚠️ 28 thin wall area(s) under 0.8 mm, thinnest 0.70 mm at (-49.4, 1.1, 3.0)
 
 ### `flow-cell/stl/v2/slide_76x26/clamp_d4.stl`
 
@@ -181,22 +180,22 @@ Printer assumed 220 × 220 × 250 mm, 0.2 mm layers, 0.4 mm nozzle. Geometry onl
 
 - Role: flow cell (water contact). Material: **PETG** (water contact 48 h+, natural/uncoloured; PLA only for the first coupons and soak test).
 - Closed solid: yes; bodies: 1; size 102.38 x 50.4 x 5.1 mm; 9.54 cm3; first layer 2117.0 mm2.
-- Thinnest wall 0.67 mm, thinnest skin 0.7 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Thinnest wall 0.7 mm, thinnest skin 0.7 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
 - Vertical holes: 4 × Ø3.4 (M3 clearance, depth 2.5); 4 × hex AF 5.9 (M3 nut trap (AF 5.9 vs nut 5.5: +0.40), depth 2.5).
 - Filament (PETG, 4 walls, 100 % infill): ≈ 12.1 g, 3.97 m, ≈ 9.0 TL (solid 12.1 g).
 - ⚠️ 4 floating layer pieces (printed in mid-air) from z = 0.3 mm: needs support there or a different orientation
 - ⚠️ unsupported reach up to 5.3 mm at z = 0.5 (x 45.2..46.5, y -0.8..0.8): a bridge of up to 11 mm or a cantilever; > 10 mm cantilever needs support
-- ⚠️ 28 thin wall area(s) under 0.8 mm, thinnest 0.67 mm at (42.2, 1.7, 2.2)
+- ⚠️ 24 thin wall area(s) under 0.8 mm, thinnest 0.70 mm at (-48.5, -1.1, 3.0)
 
 ### `flow-cell/stl/v2/slide_76x26/flow_cell_v2_d5.stl`
 
 - Role: flow cell (water contact). Material: **PETG** (water contact 48 h+, natural/uncoloured; PLA only for the first coupons and soak test).
 - Closed solid: yes; bodies: 1; size 102.38 x 50.4 x 6.1 mm; 11.74 cm3; first layer 2117.0 mm2.
-- Thinnest wall 0.67 mm, thinnest skin 0.7 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
+- Thinnest wall 0.7 mm, thinnest skin 0.7 mm, narrowest in-plane gap/slot 0.8 mm (rays from every face; spots under 0.3 mm2 ignored).
 - Vertical holes: 4 × Ø3.4 (M3 clearance, depth 3.5); 4 × hex AF 5.9 (M3 nut trap (AF 5.9 vs nut 5.5: +0.40), depth 2.5).
 - Filament (PETG, 4 walls, 100 % infill): ≈ 14.9 g, 4.88 m, ≈ 11.1 TL (solid 14.9 g).
 - ⚠️ 4 floating layer pieces (printed in mid-air) from z = 0.3 mm: needs support there or a different orientation
-- ⚠️ 30 thin wall area(s) under 0.8 mm, thinnest 0.67 mm at (-42.2, -1.5, 2.8)
+- ⚠️ 28 thin wall area(s) under 0.8 mm, thinnest 0.70 mm at (-48.5, -1.1, 3.0)
 
 ## Filament, one of each current part (75 × 25 slide set, without v1 and 76 × 26 copies)
 
