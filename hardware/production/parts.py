@@ -19,6 +19,12 @@ STATUS = {
     "ESKI": "Basılmaz (eski)",
 }
 
+import json as _json
+import re as _re
+from pathlib import Path as _Path
+
+_ROOT = _Path(__file__).resolve().parents[2]
+
 # Reference price: BOM row 16 (Fibromast PETG 1 kg, Robotistan, 27 Nov 2026). The team's PLA was already
 # bought; its price is not in the repo, so the same TL/kg is used as a reference for PLA too.
 TL_PER_KG = 743.79
@@ -59,11 +65,10 @@ class Part:
 HARDWARE = [
     Hardware("H01", "Cam lam", "75 × 25 veya 76 × 26 mm, 1,0–1,2 mm kalın", "BOM #27",
              "Kumpasla ölçün: dosya seti buna göre seçilir (mekanik-denetim 2.1)"),
-    Hardware("H02", "M3 × 8 vida", "ISO 4762 / DIN 912 imbus veya DIN 7985 yıldız, paslanmaz tercih", "BOM #21",
-             "Kelepçe (4) ve kamera kızağı (1)"),
+    Hardware("H02", "M3 × 8 vida", "ISO 4762 / DIN 912 imbus veya DIN 7985 yıldız, paslanmaz tercih", "BOM #21"),
     Hardware("H03", "M3 somun", "ISO 4032 / DIN 934, 5,5 mm anahtar ağzı, 2,4 mm", "BOM #21 (satırda somun yok)",
              "Altıgen yuvalar 5,9 mm"),
-    Hardware("H04", "M3 × 10 vida", "Kutu kapağı köşe kolonları", "BOM #21"),
+    Hardware("H04", "M3 × 10 vida", "ISO 4762 / DIN 7985", "BOM #21"),
     Hardware("H05", "M3 × 6–8 vida", "UNO Q'yu 8 mm ayaklara bağlar (2,6 mm delik, sac vidası da olur)", "BOM #21"),
     Hardware("H06", "Silikon conta", "0,8 mm silikon kordon **veya** kürlenmiş akvaryum silikonu boncuğu", "BOM #25",
              "1 mm kordon kullanmayın (%50 ezilme)"),
@@ -73,6 +78,16 @@ HARDWARE = [
              "Alt camı yapıştırma; tam kürlenmeden Daphnia ile temas yok"),
     Hardware("H10", "Çift taraflı bant", "Köpüksüz ince bant", "elde",
              "Breadboard ve MOSFET modülleri, tutucu tabanı LED panele"),
+    Hardware("H12", "M3 × 12 vida", "Tablet durdurucu (yalnızca tablet seçeneği)", "BOM #21"),
+    Hardware("H13", "M3 × 20 vida", "Kutu kulağı → ayak → taban levhası", "BOM #21"),
+    Hardware("H14", "M3 pul", "M3 × 20'lerin altında, levhanın altında somunla", "BOM #21"),
+    Hardware("H15", "Kablo bağı", "≤ 4 mm genişlik", "elde",
+             "Pompa motoru, valf, ESP32-CAM kartı, kutudaki jak"),
+    Hardware("H16", "Kauçuk ped", "Ø10 × 3 mm kauçuk ayak veya EVA (ölçü M05)", "elde / kesilecek",
+             "Pompa titreşim izolasyonu ve kaymaz ayaklar"),
+    Hardware("H17", "M5 plastik hortum bağlantısı + O-ring", "3 mm hortum ucu, PP/PE (pirinç değil)", "yok, onaylı alım",
+             "Yalnızca alternatif hücre (P42/P43) seçilirse"),
+    Hardware("H18", "Aydınger / yağlı kâğıt", "1–2 kat", "elde", "Difüzör"),
     Hardware("H11", "LED panel", "A5 USB ışık masası (kendi USB adaptöründe)", "BOM #22",
              "Dış ölçüsü bilinmiyor: görsellerde yer tutucu"),
 ]
@@ -180,24 +195,45 @@ PARTS = [
          "NUMUNE", "P09 ile birlikte; kamera adaptörü kamera seçilince (#51)", "hardware/camera-holder/README.md"),
 
     # ---- 4. Electronics enclosure: real boards measured first ----
-    Part("P11", "Elektronik kutusu tabanı", "Elektronik kutusu",
-         {"tümü": _EN + "enclosure_base.stl"}, "29 Kas 2026",
-         "UNO Q, breadboard, 2 MOSFET modülü, 12 V jak; kablo delikleri arka alt duvarda", 1, "PLA (PETG varsa PETG)",
-         "Dosyadaki gibi, açık yüz yukarı", 0.2, 3, 20, "Yok",
-         [("H05", 4), ("H10", 1)],
-         ["UNO Q ayaklara oturur, USB-C kesiti fişle hizalı",
-          "PLA basıldıysa: 1 sa çalışmadan sonra kutu içi < 45 °C (PLA ~55 °C'de yumuşar)",
-          "MOSFET modülleri yuvalara girer (≤ 42 × 21 mm)"],
-         "OLCUM", "UNO Q kâğıt çıktıyla karşılaştırıldı; MOSFET modülü ölçüldü (sipariş bekliyor)",
-         "hardware/enclosure/README.md"),
-    Part("P12", "Elektronik kutusu kapağı", "Elektronik kutusu",
-         {"tümü": _EN + "enclosure_lid.stl"}, "29 Kas 2026",
-         "0,6 mm LED matris penceresi, Ø16 reset butonu, buzzer delikleri", 1, "PLA doğal/beyaz (şeffaf PETG varsa o)",
-         "Dosyadaki gibi, üst yüz tablada", 0.2, 3, 20, "Yok",
+    Part("P11", "Elektronik kutusu tabanı v2", "Elektronik kutusu",
+         {"tümü": _EN + "enclosure_base.stl"}, "v2, 1 Ara 2026 (Konu 2)",
+         "UNO Q, 3 × D4184, 2 pertinaks, KCD4 şalter, 12 V jak, reset butonu, buzzer; kulaklardan ayaklarla levhaya",
+         1, "PETG (yoksa PLA)", "Dosyadaki gibi, taban tablada", 0.2, 3, 20,
+         "Yok (şalter deliği üstü 22 mm köprü)",
+         [("H05", 4), ("H13", 4), ("H03", 4), ("H14", 4), ("H15", 4), ("H10", 1)],
+         ["Kart 4 ayağa zorlamadan vidalanır, USB-C kesiti fişle hizalı",
+          "Şalter kesite oturup tutar; jak fişi dışarıdan girer, jak kablo bağıyla sabit",
+          "Kutu ayakları üstünde düz durur, tabanı levhadan ≥ 10 mm yukarıda",
+          "PLA basıldıysa: 1 sa çalışmadan sonra kutu içi < 45 °C (PLA ~55 °C'de yumuşar)"],
+         "OLCUM", "D4184 modülü, KCD4 şalter kesiti/derinliği, jak gövdesi, reset butonu derinliği, kablo çapları "
+         "ölçüldü; UNO Q 1:1 kâğıt çıktıya tutuldu (enclosure README)", "hardware/enclosure/README.md"),
+    Part("P12", "Elektronik kutusu kapağı v2", "Elektronik kutusu",
+         {"tümü": _EN + "enclosure_lid.stl"}, "v2, 1 Ara 2026 (Konu 2)",
+         "LED matris penceresi, eteği sıçramaya karşı; kablo çentikleri dilli", 1,
+         "PETG şeffaf (yoksa doğal PLA)", "Dosyadaki gibi, üst yüz tablada", 0.2, 3, 20, "Yok",
          [("H04", 4)],
-         ["Kapak tabana oturur, 4 vida kolonlara girer", "LED matris 0,6 mm pencereden okunur (doğal PLA ışık geçirir)",
-          "16 mm buton deliğe oturur"],
+         ["Kapak kablolar çentikteyken kapanır ve sallanmaz", "LED matris durumları pencereden okunur"],
          "OLCUM", "P11 ile aynı", "hardware/enclosure/README.md"),
+    Part("P13", "AquaSentinel marka plakası", "Elektronik kutusu",
+         {"tümü": _EN + "enclosure_brand_plate.stl"}, "v2, 1 Ara 2026 (Konu 2)",
+         "Kutunun ön duvarında kabartma yazılı plaka", 1, "PLA veya PETG, 2 renk",
+         "Düz, yazı yukarı; 3,0 mm'de filament değiştir", 0.2, 3, 100, "Yok",
+         [("H02", 2), ("H03", 2)],
+         ["Yazı okunur, harf çizgileri kopuk değil", "2 vida kutunun ön duvarındaki deliklere oturur"],
+         "DENEME", "", "hardware/enclosure/README.md"),
+    Part("P14", "Kutu ayağı (12 mm)", "Elektronik kutusu",
+         {"tümü": _EN + "enclosure_foot.stl"}, "v2, 1 Ara 2026 (Konu 2)",
+         "Kutuyu levhadan 12 mm yükseltir (M3 × 20 içinden geçer)", 4, "PETG (yoksa PLA)", "Dik", 0.2, 3, 100,
+         "Yok", [],
+         ["4 ayak aynı boyda (±0,2 mm), kutu sallanmıyor"], "DENEME", "", "hardware/enclosure/README.md"),
+    Part("P15", "Tepsi köşe tutucusu", "Tepsi ve taban",
+         {"tümü": "hardware/assembly/stl/tray_corner.stl"}, "1 Ara 2026 (Konu 2)",
+         "Hazır tepsiyi delmeden levhada sabit yerde tutar; tepsi kaldırılıp boşaltılabilir", 4, "PLA",
+         "Dosyadaki gibi, flanş tablada", 0.2, 3, 40, "Yok",
+         [("H04", 3), ("H03", 3)],
+         ["Tepsi dört tutucunun arasına oturur, kaydırınca oynamaz, düz yukarı kalkar"],
+         "OLCUM", "Gerçek tepsinin dış ölçüsü (assembly README: yer tutucu 475 × 355 × 45)",
+         "hardware/assembly/README.md"),
 
     # ---- Superseded: kept in the repo, never printed ----
     Part("X01", "Akış hücresi v1 (yapıştırma üst cam)", "Eski",
@@ -206,3 +242,83 @@ PARTS = [
          "v1, Kas 2026", "Üst cam sökülemez; v2 (P05) yerine geçti", 0, "PLA", "-", 0.2, 4, 100, "-",
          status="ESKI", waits_for="Basmayın", owner_doc="hardware/flow-cell/README.md"),
 ]
+
+
+# ---- Konu 1 parts (hardware/parts): metadata from their generated files, print settings and fasteners here ----
+# Defaults chosen for one device: V-block valve adapter, lid gland probe holder, 4 mm scale target, ESP32-CAM.
+# The tablet kit, strap adapter, rim clip, 5 mm target and the M5-fitting cell are alternatives (quantity 0).
+# Parts that stand inside the spill tray are taped, not screwed: the tray is not drilled (assembly README).
+_K1_SETTINGS = {  # id: (pid, group, layer, walls, infill, default qty or None for theirs, fasteners)
+    "pump_seat": ("P16", "Pompa", 0.2, 3, 40, None, [("H16", 8)]),
+    "pump_cradle": ("P17", "Pompa", 0.2, 3, 40, None, [("H15", 2)]),
+    "valve_base": ("P18", "Valf", 0.2, 3, 40, None, [("H16", 4)]),
+    "valve_v_adapter": ("P19", "Valf", 0.2, 3, 40, None, [("H04", 2), ("H03", 2), ("H15", 2)]),
+    "valve_strap_adapter": ("P20", "Valf", 0.2, 3, 40, 0, [("H02", 2), ("H03", 2), ("H15", 2)]),
+    "tube_clip_1": ("P21", "Hortum düzeni", 0.2, 3, 100, None, [("H10", 1)]),
+    "tube_clip_3": ("P22", "Hortum düzeni", 0.2, 3, 100, None, [("H10", 1)]),
+    "tube_clip_edge": ("P23", "Hortum düzeni", 0.2, 3, 100, None, []),
+    "container_collar": ("P24", "Kaplar ve prob", 0.2, 3, 30, None, []),
+    "lid_tube_gland": ("P25", "Kaplar ve prob", 0.2, 3, 100, None, []),
+    "probe_lid_gland": ("P26", "Kaplar ve prob", 0.2, 3, 100, None, [("H02", 1), ("H03", 1)]),
+    "probe_rim_clip": ("P27", "Kaplar ve prob", 0.2, 3, 100, 0, [("H04", 1), ("H03", 1)]),
+    "esp32cam_adapter": ("P28", "Kamera tutucu", 0.2, 3, 100, None, [("H04", 4), ("H03", 4), ("H15", 1)]),
+    "tablet_leg_foot": ("P29", "Tablet tutucu (alternatif)", 0.2, 3, 40, 0, []),
+    "tablet_leg_spacer_40": ("P30", "Tablet tutucu (alternatif)", 0.2, 3, 40, 0, []),
+    "tablet_leg_spacer_20": ("P31", "Tablet tutucu (alternatif)", 0.2, 3, 40, 0, []),
+    "tablet_leg_spacer_10": ("P32", "Tablet tutucu (alternatif)", 0.2, 3, 40, 0, []),
+    "tablet_leg_top": ("P33", "Tablet tutucu (alternatif)", 0.2, 3, 40, 0, []),
+    "tablet_stop": ("P34", "Tablet tutucu (alternatif)", 0.2, 3, 100, 0, [("H12", 2), ("H03", 2)]),
+    "led_corner": ("P35", "Işık: LED ve kabin", 0.2, 3, 100, None, [("H10", 1)]),
+    "diffuser_frame": ("P36", "Işık: LED ve kabin", 0.2, 3, 100, None, [("H18", 1)]),
+    "cab_corner_top": ("P37", "Işık: LED ve kabin", 0.2, 3, 100, None, [("H10", 1)]),
+    "cab_edge_clip": ("P38", "Işık: LED ve kabin", 0.2, 3, 100, None, [("H10", 1)]),
+    "cab_foot": ("P39", "Işık: LED ve kabin", 0.2, 3, 100, None, [("H10", 1)]),
+    "cab_grommet": ("P40", "Işık: LED ve kabin", 0.2, 3, 100, None, []),
+    "scale_target_d4": ("P41", "Kalibrasyon", 0.14, 3, 100, None, []),
+    "scale_target_d5": ("P44", "Kalibrasyon", 0.14, 3, 100, 0, []),
+    "flow_cell_alt_d4": ("P42", "Alternatif akış hücresi", 0.2, 4, 100, 0, [("H17", 2), ("H02", 4), ("H03", 4)]),
+    "flow_cell_alt_d5": ("P43", "Alternatif akış hücresi", 0.2, 4, 100, 0, [("H17", 2), ("H02", 4), ("H03", 4)]),
+}
+_K1_STATUS = {"numune-basilabilir": "DENEME", "olcum-bekliyor": "OLCUM"}
+
+
+def _konu1_details(md: str) -> dict:
+    """Per-part 'Baskı' and 'Fiziksel kabul' lines from hardware/parts/PARCALAR.md (a generated file)."""
+    out = {}
+    for block in _re.split(r"\n### \d+\. ", md)[1:]:
+        pid = _re.match(r"`([^`]+)`", block).group(1)
+        fields = dict(_re.findall(r"- \*\*([^*]+):\*\* (.*)", block))
+        out[pid] = fields
+    return out
+
+
+def _konu1_parts():
+    base = _ROOT / "hardware" / "parts"
+    data = _json.loads((base / "interfaces.json").read_text(encoding="utf-8"))
+    details = _konu1_details((base / "PARCALAR.md").read_text(encoding="utf-8"))
+    meas = data["measurements"]
+    out = []
+    for key, q in data["parts"].items():
+        pid, group, layer, walls, infill, qty, hw = _K1_SETTINGS[key]
+        d = details.get(key, {})
+        note = d.get("Baskı", "")
+        if note.lower().startswith("tekli ile aynı"):
+            note = details.get("tube_clip_1", {}).get("Baskı", note)
+        support = "Gerekli (nota bakın)" if "destek gerek" in note.lower() else "Yok"
+        needs = q["needs"]
+        wait = ("Ölçümler: " + "; ".join(f"{m} {meas[m]['what']}" for m in needs)) if needs else ""
+        status = _K1_STATUS[q["status"]]
+        if status == "DENEME" and needs:
+            wait = "Önce 1 adet basılır, sonra kabul ölçütü. " + wait
+        alt = qty == 0
+        out.append(Part(
+            pid, q["title"], group, {"tümü": "hardware/parts/" + q["stl"]}, "r1, 1 Ara 2026 (Konu 1)",
+            (d.get("Oturduğu yer", "") or q["title"]) + (" — alternatif" if alt else ""),
+            q["qty"] if qty is None else qty, q["material"], note or "Dosyadaki gibi (STL baskı yönünde)",
+            layer, walls, infill, support, hw,
+            [d["Fiziksel kabul"]] if d.get("Fiziksel kabul") else [], status, wait, "hardware/parts/PARCALAR.md"))
+    return out
+
+
+PARTS[-1:-1] = _konu1_parts()  # before the superseded entries
+PARTS.sort(key=lambda p: (p.pid[0] == "X", p.pid))

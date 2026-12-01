@@ -187,13 +187,16 @@ def build_tables(measured: dict) -> tuple[str, str]:
 
     # hardware totals for one complete build (no coupons, no alternatives)
     w("## 3. Montaj malzemesi (bir tam cihaz)\n\n")
-    w("Numuneler (P01–P04) aynı vida ve somunları ödünç kullanır, alternatifler (adet 0) sayılmaz.\n\n")
-    w("| No | Malzeme | Özellik | Adet | Kaynak | Not |\n|---|---|---|---|---|---|\n")
-    for h in reg.HARDWARE:
-        n = sum(c * p.qty for p in parts for hid, c in p.hardware
-                if hid == h.hid and p.status not in ("ESKI", "DENEME"))
-        w(f"| {h.hid} | {h.name} | {h.spec} | {n if n else '-'} | {h.source} | {h.note} |\n")
-
+    w("Numuneler (P01–P04) aynı vida ve somunları ödünç kullanır, alternatifler (adet 0) sayılmaz. "
+      "Tepsinin içinde duran parçalar (LED köşeleri, kabin ayakları, hortum klipsleri) vidalanmaz, bantlanır: "
+      "tepsi delinmez. Kabin açıları bant yerine M3 ile de bağlanabilir (hardware/parts/PARCALAR.md).\n\n")
+    w("| No | Malzeme | Özellik | Adet | Kullanıldığı parçalar | Kaynak | Not |\n|---|---|---|---|---|---|---|\n")
+    for h in sorted(reg.HARDWARE, key=lambda h: h.hid):
+        users = [(p, c) for p in parts for hid, c in p.hardware
+                 if hid == h.hid and p.status != "ESKI" and p.qty and not p.group.endswith("numuneler")]
+        n = sum(c * p.qty for p, c in users)
+        who = ", ".join(f"{p.pid}" + (f" ×{c * p.qty}" if c * p.qty > 1 else "") for p, c in users)
+        w(f"| {h.hid} | {h.name} | {h.spec} | {n if n else '-'} | {who or '-'} | {h.source} | {h.note} |\n")
     w("\n## 4. Filament ve maliyet\n\n")
     w(f"Referans fiyat: BOM #16 PETG, {fmt(reg.TL_PER_KG, 2)} TL/kg (27 Kas 2026). PLA ekipte zaten var; "
       "fiyatı depoda olmadığı için aynı TL/kg ile gösterildi (gerçek ek harcama yok). Tahmine "
@@ -503,13 +506,23 @@ def render(items, path: Path, views, title, balloons=True, size=(12, 8), notes=(
                 score = uv[:, 0] - 0.6 * np.abs(uv[:, 1] - vc)  # right-hand edge, near mid-height
                 p = uv[np.argmax(score)]
                 anchors.append((p, f"{pid}  {name}"))
-            anchors.sort(key=lambda q: -q[0][1])
-            x_lab = ext[1] + 0.03 * (ext[1] - ext[0])
-            ys = np.linspace(ext[3] - 0.08 * (ext[3] - ext[2]), ext[2] + 0.08 * (ext[3] - ext[2]), len(anchors))
-            for (p, text), y in zip(anchors, ys):
-                ax.annotate(text, xy=p, xytext=(x_lab, y), fontsize=8, va="center",
-                            bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#555", lw=0.6),
-                            arrowprops=dict(arrowstyle="-", lw=0.6, color="#555"))
+            span_u, span_v = ext[1] - ext[0], ext[3] - ext[2]
+            two = len(anchors) > 12
+            mid = (ext[0] + ext[1]) / 2
+            sides = ([a for a in anchors if a[0][0] < mid], [a for a in anchors if a[0][0] >= mid]) if two \
+                else ([], anchors)
+            for side, group in zip((-1, 1), sides):
+                group.sort(key=lambda q: -q[0][1])
+                x_lab = ext[0] - 0.03 * span_u if side < 0 else ext[1] + 0.03 * span_u
+                ys = np.linspace(ext[3] - 0.05 * span_v, ext[2] + 0.05 * span_v, max(len(group), 1))
+                for (p, text), y in zip(group, ys):
+                    ax.annotate(text, xy=p, xytext=(x_lab, y), fontsize=8, va="center",
+                                ha="right" if side < 0 else "left",
+                                bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#555", lw=0.6),
+                                arrowprops=dict(arrowstyle="-", lw=0.6, color="#555"))
+            if two:
+                ax.set_xlim(ext[0] - 0.42 * span_u, ext[1] + 0.42 * span_u)
+                continue
             ax.set_xlim(ext[0], ext[1] + 0.45 * (ext[1] - ext[0]))
     fig.suptitle(title, fontsize=12)
     for i, t in enumerate(notes):
@@ -537,9 +550,48 @@ def build_views(out: Path):
     render(items, out / "istasyon-montajli.png", [TOP, FRONT, SIDE, ISO],
            f"Görüntüleme istasyonu: LED panel + tutucu + hücre + kamera kızağı, plaka 70 mm ({note})",
            balloons=False, size=(12, 10))
+    items = device_scene(0)
+    render(items, out / "cihaz-montajli.png", [TOP, FRONT, SIDE, ISO],
+           f"Bütünleşik cihaz, ışık kabini kaldırılmış ({note}; pompa, valf, kaplar, tepsi, LED panel yer tutucu)",
+           balloons=False, size=(14, 10))
+    render(device_scene(1), out / "cihaz-patlatilmis.png", [("Patlatılmış görünüm", 24, -58)],
+           f"Bütünleşik cihaz: patlatılmış, parça numaraları baskı tablosuyla aynı ({note})", size=(15, 10))
     items, _ = camera_scene(1)
     render(items, out / "istasyon-patlatilmis.png", [("Patlatılmış görünüm", 20, -60)],
            f"Görüntüleme istasyonu: patlatılmış ({note})", size=(12, 9))
+
+
+DEVICE_LABEL = {  # hardware/assembly key -> (number in this package, label)
+    "base_plate": ("--", "Taban levhası (hazır, 740 × 400 kesim)"), "tray": ("--", "Sızıntı tepsisi (hazır, ölçülecek)"),
+    "electronics": ("--", "Elektronik (zarf)"), "led_pad": ("H11", "LED panel (yer tutucu)"),
+    "camera": ("--", "ESP32-CAM (zarf)"), "slides": ("H01", "Lamlar"), "pump": ("--", "Pompa (zarf)"),
+    "valve": ("--", "Valf (zarf, seçilmedi)"), "sample": ("--", "Numune kabı (yer tutucu)"),
+    "waste": ("--", "Atık kabı (yer tutucu)"), "probe": ("--", "DS18B20 prob"), "tubing": ("H08", "Hortumlar"),
+    "cables": ("--", "Kablolar"),
+}
+
+
+def device_scene(explode: float, cabinet=False):
+    """Konu 2's integrated device (hardware/assembly) labelled with this package's part numbers."""
+    sys.path.insert(0, str(ROOT / "hardware" / "assembly"))
+    asm = _module("assembly", "hardware/assembly/assembly.py")
+    _, _, parts, _, _ = asm.build()
+    by_file = {}
+    for p in reg.PARTS:
+        for v in p.files.values():
+            by_file.setdefault(v, (p.pid, p.name))
+    items = []
+    for q in parts:
+        if q.key == "cabinet" and not cabinet:
+            continue
+        pid, name = by_file.get(q.file) or DEVICE_LABEL.get(q.key, ("--", q.name_tr))
+        if q.key == "cabinet":
+            pid, name = "--", "Işık kabini (hazır levha)"
+        rgba = q.colour
+        alpha = 0.35 if q.key in ("cabinet",) else (0.55 if q.key in ("slides",) else 1.0)
+        m = q.solid.translate([v * explode for v in q.explode])
+        items.append((pid, name, m, "#%02x%02x%02x" % tuple(int(255 * c) for c in rgba[:3]), alpha))
+    return items
 
 
 HILITE = "#f59e0b"
