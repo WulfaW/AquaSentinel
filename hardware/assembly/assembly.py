@@ -261,7 +261,7 @@ def build(L: Layout | None = None):
     add("diffuser", "Difüzör çerçevesi (Konu 1)", K["diffuser_frame"].solid.translate([ax_, ay_ - oay, t[2] + ph]),
         (0.85, 0.87, 0.88, 1), "konu1", K["diffuser_frame"].status, "hardware/parts/stl/diffuser_frame.stl",
         explode=(0, 0, 45))
-    # holder base rests on the diffuser frame's 2.0 mm stiffening rim (hardware/parts assumes 1.2: reported)
+    # holder base rests on the diffuser frame (flat 1.2 mm plate in hardware/parts)
     hz = t[2] + ph + (_bounds(K["diffuser_frame"].solid)[1][2] - _bounds(K["diffuser_frame"].solid)[0][2])
     hx, hy = ax_, ay_
     add("holder_base", "Kamera tutucu gövdesi", camera_holder.build_base(hp).translate([hx, hy, hz]), C["holder"],

@@ -56,7 +56,7 @@ Teknik resimler: [`drawings/device_general_arrangement.png`](drawings/device_gen
 
 ## Konu 1 parçalarıyla uyum
 
-Montaj `hardware/parts/parts.py`'yi import edip parçaları kurulu yönde yerleştiriyor; çakışma, ıslak bölge, güzergâh ve çıkarılabilirlik kontrolleri bu gerçek parçalarla geçiyor. Bulunan uyumsuzluk: **difüzör çerçevesinin 2,0 mm takviye kenarı**, kamera tutucu tabanının oturduğu kenarın tam altında; `hardware/parts` tutucuyu 1,2 mm'ye koyuyor, gerçekte 2,0 mm'ye oturur (hücre 0,8 mm daha yüksek, mm/px kalibrasyonu çerçeve takılıyken yapılacağı için ölçüme etkisi yok). Montaj 2,0 mm kullanıyor; Konu 1'e bildirildi.
+Montaj `hardware/parts/parts.py`'yi import edip parçaları kurulu yönde yerleştiriyor; çakışma, ıslak bölge, güzergâh ve çıkarılabilirlik kontrolleri bu gerçek parçalarla geçiyor. Montaj sırasında bulunan uyumsuzluk (difüzör çerçevesinin 2,0 mm kenarı tutucu tabanının altında kalıyordu) Konu 1'de düzeltildi: çerçeve artık düz 1,2 mm.
 
 ## Ölçülmesi gerekenler (ölçülmeden "üretime hazır" değil)
 
