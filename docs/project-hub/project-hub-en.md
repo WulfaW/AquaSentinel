@@ -1,4 +1,4 @@
-# AquaSentinel: Living Sensors That Close the Tap on Toxic Water
+# AquaSentinel: Living Sensors for Early Water Warnings
 
 > **Draft for Arduino Project Hub.** Paste section by section into the Project Hub editor.
 > `[TODO …]` marks a photo, video or result still to come from the lab. Images are listed in [README.md](README.md).
@@ -11,7 +11,7 @@
 
 | Field | Content |
 |---|---|
-| **Title** | AquaSentinel: Living Sensors That Close the Tap on Toxic Water |
+| **Title** | AquaSentinel: Living Sensors for Early Water Warnings |
 | **Short description** (one line) | Water fleas (*Daphnia magna*) as living toxicity sensors: an Arduino UNO Q watches them swim, looks for persistent changes in their behaviour and is designed to switch off the sample pump by itself. |
 | **Cover image** | `[TODO: photo of the finished device: flow cell under the camera, UNO Q with the LED matrix showing OK]` |
 | **Category** | Social & Environmental Impact (*Sosyal ve Çevresel Etki*) |
