@@ -1,6 +1,6 @@
 # Doğrulanmış ve doğrulanmamış iddialar
 
-**Güncel: 1 Aralık 2026, `main` = `4912691` (Konu 1–6 PR'ları #62, #63, #65–#69 birleşti).** Yarışma metinlerine (Project Hub, maker.robotistan, video, jüri sunumu) giren her cümle bu listedeki bir satıra dayanmalı. Bir iddia doğrulama seviyesini geçmeden metne "yapıldı" diye giremez.
+**Güncel: 4 Aralık 2026.** Yarışma metinlerine (Project Hub, maker.robotistan, video, jüri sunumu) giren her cümle bu listedeki bir satıra dayanmalı. Bir iddia doğrulama seviyesini geçmeden metne "yapıldı" diye giremez.
 
 ## Doğrulama seviyeleri
 
@@ -16,7 +16,7 @@ Bu listede şu an **hiçbir [F] satırı yok.** Parçalar sipariş edilmedi, hü
 
 ## 1. Doğrulanmış iddialar
 
-Testler 1 Ara 2026'da birleşmelerden sonra (`4912691` + bu dal) yeniden koşuldu: `scripts/test-firmware.sh` → **32 test, 2641 kontrol, 0 hata**; `python -m pytest -q` → **118 geçti**. **Dikkat:** bu değişiklikler henüz karta yüklenmedi; kartta eski sketch çalışıyor.
+Testler 4 Ara 2026'da yeniden koşuldu: `scripts/test-firmware.sh` → **32 test, 2641 kontrol, 0 hata**; `python -m pytest -q` → **123 geçti**; `npm run test:sql` → **59 kontrol geçti**. 1 Ara kodu (#72 sonrası) karta yüklendi.
 
 ### MCU güvenlik kuralları [Y]
 
@@ -58,7 +58,7 @@ Kaynak `app/sketch/safety.h`, testler `app/tests/test_safety.cpp`. Testler kural
 | Işık kısılınca sahte hayvan oluşmaz | [S] | `test_dimmer_light_does_not_create_false_animals` |
 | Sentetik kirletici yalnızca maruziyetten sonra alarm verir | [S] | `test_simulated_pollutant_raises_alarm_only_after_exposure` |
 
-Project Hub taslağındaki "ALARM 4:31'de", "beş bağımsız 24 saatlik koşuda yanlış alarm yok" ve "simüle 48 saatte günde ~3 yanlış alarm" sayıları **simülasyondur** ve metinde öyle etiketli kalmalı. Bu sayılar bu oturumda betikle yeniden üretilmedi; Konu 2 sentetik FP/FN testlerini yeniden çalıştırıyor.
+"ALARM 4:31'de" sayısı **simülasyondur** ve metinde öyle etiketli kalmalı; 4 Ara'da yeniden üretildi (`vision/synthetic.py ... --seconds 360 --toxic-at 240`, `vision/replay.py ... --mm-per-px 0.05 --learn 12` → ALARM 270,9 s). "Beş koşuda yanlış alarm yok" ve "günde ~3 yanlış alarm" sayıları taslaklardan çıkarıldı.
 
 **Düzeltme (Konu 2, PR #68, `docs/bilim/algoritma-denetimi.md`):** `anomaly.py` yorumundaki "bağımsız gürültüde yılda birden çok daha az yanlış alarm" iddiası yanlış. Bağımsız pencerelerde beklenen yaklaşık yılda 1–4 alarm ve günde ~2 uyarı; 28 Kasım verisindeki pencere korelasyonuyla (φ ≈ 0,3) günde ~1 alarm. Sentetik çalışma: [`docs/bilim/cusum-calismasi.md`](../bilim/cusum-calismasi.md) [S]. Bu yüzden yazıda **yanlış alarm oranı için hiçbir sayı simülasyondan "bizim sistemin oranı" diye verilmez**; eşikler değişmedi, oran ancak ≥ 48 sa temiz su kaydından ölçülür (D1/D2).
 
@@ -66,7 +66,7 @@ Project Hub taslağındaki "ALARM 4:31'de", "beş bağımsız 24 saatlik koşuda
 
 | İddia | Seviye | Kanıt |
 |---|---|---|
-| Uygulama UNO Q'da çalışıyor (Linux + MCU sketch yüklü) | [K] | `MEMORY.md` (1 Ara), `scripts/deploy_board.py` |
+| Uygulama UNO Q'da çalışıyor (Linux + MCU sketch yüklü); Aralık başında 1 Ara kodu yüklendi: uygulama açıldı, eşikler 4/7, panele veri gitti, MCU FAILSAFE. Tablete ulaşılamadığı için görüntü işleme bu kodla kartta denenmedi | [K] | `scripts/deploy_board.py` çıktısı ve uygulama kaydı (log depoya eklenmedi) |
 | 28 Kas: tablet kamera (DroidCam), renk modu, iki koşu (448 + 195 pencere) kaydedildi | [K] | `data/raw/2026-11-28_board_run{1,2}_*.csv` |
 | Kartta ölçülen işleme hızı 9,2–17,5 FPS (960×540, renk modu) | [K] | aynı CSV'ler, `fps` sütunu |
 | Kayıt boyunca `mcu_state` hep FAILSAFE kaldı (düğme bağlı değildi, kimse reset yapmadı) | [K] | CSV `mcu_state` sütunu. Bu, "açılışta FAILSAFE, insan olmadan çıkmaz" kuralıyla tutarlı, ama aktüatör bağlı olmadığı için **valfin kapalı kaldığını göstermez** |
@@ -85,7 +85,7 @@ Her satırın testi [`fiziksel-dogrulama.md`](fiziksel-dogrulama.md) listesinded
 
 | İddia | Neden doğrulanmadı | Kim değiştiriyor / ilgili issue |
 |---|---|---|
-| 1 Ara birleşmeleri (#67–#69) kartta çalışıyor | Henüz yüklenmedi | `scripts/deploy_board.py` |
+| 1 Ara değişikliklerinin (akış sağlığı, alarm kilidi, reset) kartta davranışı | Kod yüklendi ama kamera akışı ve düğme olmadan sınanmadı | #54, #60 |
 | Alarm ve FAILSAFE'te valf gerçekten kapanır, su durur | Valf modeli seçilmedi (#50); valf alınmazsa yalnızca pompa durur | #50, #60, Konu 4 |
 | Linux çökerse / uygulama kapanırsa ≤ 6 sn'de pompa durur | Aktüatör bağlı değil | #60, [`mcu-fault-injection-plan.md`](../mcu-fault-injection-plan.md) |
 | D4184 modülleri 3,3 V kapı sinyaliyle tam iletimde | AOD4184A veri sayfası Rds(on)'u yalnızca 4,5 V ve 10 V için veriyor; modüldeki MOSFET bilinmiyor | #11, `hardware/wiring/README.md` kontrol E5 (#65) |
@@ -110,7 +110,7 @@ Her satırın testi [`fiziksel-dogrulama.md`](fiziksel-dogrulama.md) listesinded
 
 ## 4. Taslak metinlerde düzeltilecek ifadeler
 
-`docs/project-hub/project-hub-en.md` ve `maker-robotistan-tr.md` Kasım ortasında yazıldı. Aşağıdakiler bugünkü gerçeklerle çelişiyor veya kanıtsız. Taslaklar 15–21 Aralık'ta gözden geçirilecek (bkz. [`takvim.md`](takvim.md)); o zamana kadar bu tablo rehberdir.
+`docs/project-hub/project-hub-en.md` ve `maker-robotistan-tr.md` **4 Ara'da aşağıdaki tabloya göre düzeltildi**; doğrulanmayanlar `[TODO]` / `[YAPILACAK]` içinde. Taslaklar 15–21 Aralık'ta yeniden gözden geçirilecek (bkz. [`takvim.md`](takvim.md)); tablo, eski ifadeler geri gelmesin diye duruyor.
 
 | Taslaktaki ifade | Sorun | Önerilen düzeltme |
 |---|---|---|

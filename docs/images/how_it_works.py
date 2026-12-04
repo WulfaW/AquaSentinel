@@ -35,10 +35,10 @@ TEXT = {
         "water_in": "Sample\nwater",
         "pump": "Peristaltic\npump",
         "cell": "Flow cell\nwith Daphnia",
-        "camera": "USB camera",
+        "camera": "Camera",
         "light": "LED light underneath",
-        "valve": "Valve\n(normally closed)",
-        "water_out": "Water\nto use",
+        "valve": "Valve (NC)\nif fitted",
+        "water_out": "Waste",
         "water_path": "WATER PATH",
         "board": "ARDUINO UNO Q",
         "linux": "Linux side · Qualcomm QRB2210 · Python",
@@ -50,28 +50,28 @@ TEXT = {
         ],
         "mcu": "Microcontroller · STM32U585",
         "mcu_steps": [
-            "Drives the valve and the pump",
+            "Drives the pump (and valve)",
             "Buzzer, LED matrix, reset button",
             "Water temperature (DS18B20)",
-            "Watchdog: no heartbeat for 6 s\n→ closes the valve on its own",
+            "No heartbeat for 6 s\n→ stops the water on its own",
         ],
         "bridge_right": "heartbeat every 2 s\nalarm · pump pulses",
         "bridge_left": "state ·\ntemperature",
         "frames": "frames",
-        "open_close": "open / close",
+        "open_close": "valve", "to_pump": "pump",
         "cloud": "CLOUD (free plans)",
         "db": "Supabase database",
         "db_note": "readings, events, camera image\nchecks every minute: device silent\nfor 5 min → alert",
         "dash": "Live dashboard",
         "dash_note": "public · Turkish / English\nteam login → reset request",
-        "tg": "Telegram team group",
+        "tg": "Telegram group (planned)",
         "tg_note": "alarm with photo, fail-safe,\nmonitoring lost, back to normal",
         "upload": "every 10 s\n(buffered offline)",
         "alerts": "alerts",
-        "reset": "reset request (logged;\nvalve: button on device)",
+        "reset": "reset request (logged;\nrestart: button on device)",
         "silent": "device silent",
-        "failsafe": "Fail-safe by design: boots with the valve closed · only the button on the device reopens it · "
-                    "no heartbeat, no camera image or no animals in view → the valve closes",
+        "failsafe": "Fail-safe by design: boots with the water off · only the button on the device restarts it · "
+                    "no heartbeat, no camera image or no animals in view → the water stops",
     },
     "tr": {
         "title": "AquaSentinel: nasıl çalışır?",
@@ -79,10 +79,10 @@ TEXT = {
         "water_in": "Numune\nsuyu",
         "pump": "Peristaltik\npompa",
         "cell": "Daphnia'lı\nakış hücresi",
-        "camera": "USB kamera",
+        "camera": "Kamera",
         "light": "Altta LED ışık",
-        "valve": "Vana\n(normalde kapalı)",
-        "water_out": "Kullanılacak\nsu",
+        "valve": "Vana (NC)\ntakılırsa",
+        "water_out": "Atık",
         "water_path": "SU YOLU",
         "board": "ARDUINO UNO Q",
         "linux": "Linux tarafı · Qualcomm QRB2210 · Python",
@@ -94,28 +94,28 @@ TEXT = {
         ],
         "mcu": "Mikrodenetleyici · STM32U585",
         "mcu_steps": [
-            "Vanayı ve pompayı sürer",
+            "Pompayı (ve vanayı) sürer",
             "Buzzer, LED matris, sıfırlama butonu",
             "Su sıcaklığı (DS18B20)",
-            "Bekçi: 6 sn \"hayattayım\" sinyali yoksa\n→ vanayı kendi başına kapatır",
+            "6 sn \"hayattayım\" sinyali yoksa\n→ suyu kendi başına durdurur",
         ],
         "bridge_right": "2 sn'de bir \"hayattayım\"\nalarm · pompa aralığı",
         "bridge_left": "durum ·\nsıcaklık",
         "frames": "görüntü",
-        "open_close": "aç / kapat",
+        "open_close": "vana", "to_pump": "pompa",
         "cloud": "BULUT (ücretsiz planlar)",
         "db": "Supabase veritabanı",
         "db_note": "ölçümler, olaylar, kamera görüntüsü\ndakikada bir kontrol: cihaz 5 dk\nsessiz kalırsa → uyarı",
         "dash": "Canlı panel",
         "dash_note": "herkese açık · Türkçe / İngilizce\nekip girişi → sıfırlama isteği",
-        "tg": "Telegram ekip grubu",
+        "tg": "Telegram grubu (planlanan)",
         "tg_note": "fotoğraflı alarm, güvenli mod,\nizleme kesildi, normale döndü",
         "upload": "10 sn'de bir\n(çevrimdışıyken biriktirir)",
         "alerts": "uyarılar",
-        "reset": "sıfırlama isteği (kayıt;\nvana: cihazdaki düğme)",
+        "reset": "sıfırlama isteği (kayıt;\nsu: cihazdaki düğme)",
         "silent": "cihaz sessiz",
-        "failsafe": "Güvenli tasarım: vana kapalı açılır · vanayı yalnızca cihazdaki düğme yeniden açar · "
-                    "sinyal, kamera görüntüsü ya da görünen hayvan yoksa → vana kapanır",
+        "failsafe": "Güvenli tasarım: su kapalı başlar · suyu yalnızca cihazdaki düğme yeniden başlatır · "
+                    "sinyal, kamera görüntüsü ya da görünen hayvan yoksa → su durur",
     },
 }
 
@@ -179,14 +179,14 @@ def draw(lang, out_dir=HERE):
     # --- Water path ------------------------------------------------------------
     ax.text(0.45, 3.05, t["water_path"], fontsize=10, weight="bold", color=COLORS["water"][1])
     wy, wh = 1.25, 1.35
-    xs = [0.4, 2.3, 4.3, 6.6, 8.95]
-    widths = [1.5, 1.6, 1.9, 1.95, 1.55]
-    names = ["water_in", "pump", "cell", "valve", "water_out"]
+    xs = [0.4, 2.3, 4.6, 6.6, 8.95]  # the water flows right to left
+    widths = [1.5, 1.9, 1.6, 1.95, 1.55]
+    names = ["water_out", "cell", "pump", "valve", "water_in"]
     for x, w, name in zip(xs, widths, names):
         box(ax, x, wy, w, wh, "alarm" if name == "valve" else "water", t[name], title_size=10)
     for (x, w), nx in zip(zip(xs, widths), xs[1:]):
-        arrow(ax, (x + w, wy + wh / 2), (nx, wy + wh / 2), color=COLORS["water"][1], lw=2.4)
-    cell_mid = xs[2] + widths[2] / 2
+        arrow(ax, (nx, wy + wh / 2), (x + w, wy + wh / 2), color=COLORS["water"][1], lw=2.4)
+    cell_mid = xs[1] + widths[1] / 2
     box(ax, cell_mid - 0.85, 2.85, 1.7, 0.5, "plain", t["camera"], title_size=9)
     ax.text(cell_mid, 0.95, t["light"], ha="center", va="center", fontsize=8.5, color=COLORS["water"][1])
     arrow(ax, (cell_mid, wy + wh), (cell_mid, 2.85), color="#5b6772", lw=1.2)
@@ -196,6 +196,10 @@ def draw(lang, out_dir=HERE):
     valve_mid = xs[3] + widths[3] / 2
     arrow(ax, (valve_mid, linux_bottom), (valve_mid, wy + wh), color=COLORS["mcu"][1], label=t["open_close"],
           label_at=(valve_mid + 0.12, 3.25), lw=2.0, ha="left")
+
+    pump_mid = xs[2] + widths[2] / 2
+    arrow(ax, (mx + 0.15, linux_bottom), (pump_mid, wy + wh), color=COLORS["mcu"][1], label=t["to_pump"],
+          label_at=((mx + 0.15 + pump_mid) / 2, 3.15), lw=2.0)
 
     # --- Cloud -----------------------------------------------------------------
     cx, cw = 12.0, 3.6

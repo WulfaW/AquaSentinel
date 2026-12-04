@@ -9,7 +9,7 @@
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
-      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
      </cc:Agent>
     </dc:creator>
    </cc:Work>
@@ -210,10 +210,10 @@ z
    </g>
    <g id="patch_17">
     <path d="M 174.24 601.2 
-L 272.16 601.2 
-Q 280.8 601.2 280.8 592.56 
-L 280.8 512.64 
-Q 280.8 504 272.16 504 
+L 293.76 601.2 
+Q 302.4 601.2 302.4 592.56 
+L 302.4 512.64 
+Q 302.4 504 293.76 504 
 L 174.24 504 
 Q 165.6 504 165.6 512.64 
 L 165.6 592.56 
@@ -222,15 +222,15 @@ z
 " clip-path="url(#p07e6f24751)" style="fill: #e3f1fb; stroke: #1f78b4; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_18">
-    <path d="M 318.24 601.2 
+    <path d="M 339.84 601.2 
 L 437.76 601.2 
 Q 446.4 601.2 446.4 592.56 
 L 446.4 512.64 
 Q 446.4 504 437.76 504 
-L 318.24 504 
-Q 309.6 504 309.6 512.64 
-L 309.6 592.56 
-Q 309.6 601.2 318.24 601.2 
+L 339.84 504 
+Q 331.2 504 331.2 512.64 
+L 331.2 592.56 
+Q 331.2 601.2 339.84 601.2 
 z
 " clip-path="url(#p07e6f24751)" style="fill: #e3f1fb; stroke: #1f78b4; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
@@ -261,75 +261,75 @@ z
 " clip-path="url(#p07e6f24751)" style="fill: #e3f1fb; stroke: #1f78b4; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_21">
-    <path d="M 138.800391 552.6 
-Q 151.200771 552.6 160.917871 552.6 
+    <path d="M 163.599609 552.6 
+Q 151.199229 552.6 141.482129 552.6 
 " clip-path="url(#p07e6f24751)" style="fill: none; stroke: #1f78b4; stroke-width: 2.4; stroke-linecap: round"/>
-    <path d="M 154.517871 549.4 
-L 160.917871 552.6 
-L 154.517871 555.8 
+    <path d="M 147.882129 555.8 
+L 141.482129 552.6 
+L 147.882129 549.4 
 z
 " clip-path="url(#p07e6f24751)" style="fill: #1f78b4; stroke: #1f78b4; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
    <g id="patch_22">
-    <path d="M 282.800391 552.6 
-Q 295.200771 552.6 304.917871 552.6 
+    <path d="M 329.199609 552.6 
+Q 316.799229 552.6 307.082129 552.6 
 " clip-path="url(#p07e6f24751)" style="fill: none; stroke: #1f78b4; stroke-width: 2.4; stroke-linecap: round"/>
-    <path d="M 298.517871 549.4 
-L 304.917871 552.6 
-L 298.517871 555.8 
+    <path d="M 313.482129 555.8 
+L 307.082129 552.6 
+L 313.482129 549.4 
 z
 " clip-path="url(#p07e6f24751)" style="fill: #1f78b4; stroke: #1f78b4; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
    <g id="patch_23">
-    <path d="M 448.400391 552.6 
-Q 460.800771 552.6 470.517871 552.6 
+    <path d="M 473.199609 552.6 
+Q 460.799229 552.6 451.082129 552.6 
 " clip-path="url(#p07e6f24751)" style="fill: none; stroke: #1f78b4; stroke-width: 2.4; stroke-linecap: round"/>
-    <path d="M 464.117871 549.4 
-L 470.517871 552.6 
-L 464.117871 555.8 
+    <path d="M 457.482129 555.8 
+L 451.082129 552.6 
+L 457.482129 549.4 
 z
 " clip-path="url(#p07e6f24751)" style="fill: #1f78b4; stroke: #1f78b4; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
    <g id="patch_24">
-    <path d="M 617.600391 552.6 
-Q 630.000771 552.6 639.717871 552.6 
+    <path d="M 642.399609 552.6 
+Q 629.999229 552.6 620.282129 552.6 
 " clip-path="url(#p07e6f24751)" style="fill: none; stroke: #1f78b4; stroke-width: 2.4; stroke-linecap: round"/>
-    <path d="M 633.317871 549.4 
-L 639.717871 552.6 
-L 633.317871 555.8 
+    <path d="M 626.682129 555.8 
+L 620.282129 552.6 
+L 626.682129 549.4 
 z
 " clip-path="url(#p07e6f24751)" style="fill: #1f78b4; stroke: #1f78b4; stroke-width: 2.4; stroke-linecap: round"/>
    </g>
    <g id="patch_25">
-    <path d="M 325.44 486 
-L 430.56 486 
-Q 439.2 486 439.2 477.36 
-L 439.2 458.64 
-Q 439.2 450 430.56 450 
-L 325.44 450 
-Q 316.8 450 316.8 458.64 
-L 316.8 477.36 
-Q 316.8 486 325.44 486 
+    <path d="M 181.44 486 
+L 286.56 486 
+Q 295.2 486 295.2 477.36 
+L 295.2 458.64 
+Q 295.2 450 286.56 450 
+L 181.44 450 
+Q 172.8 450 172.8 458.64 
+L 172.8 477.36 
+Q 172.8 486 181.44 486 
 z
 " clip-path="url(#p07e6f24751)" style="fill: #ffffff; stroke: #5b6772; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
    <g id="patch_26">
-    <path d="M 378 502.000488 
-Q 378 494.998321 378 489.337795 
+    <path d="M 234 502.000488 
+Q 234 494.998321 234 489.337795 
 " clip-path="url(#p07e6f24751)" style="fill: none; stroke: #5b6772; stroke-width: 1.2; stroke-linecap: round"/>
-    <path d="M 374.8 495.737795 
-L 378 489.337795 
-L 381.2 495.737795 
+    <path d="M 230.8 495.737795 
+L 234 489.337795 
+L 237.2 495.737795 
 z
 " clip-path="url(#p07e6f24751)" style="fill: #5b6772; stroke: #5b6772; stroke-width: 1.2; stroke-linecap: round"/>
    </g>
    <g id="patch_27">
-    <path d="M 378 447.99873 
-Q 378 433.440316 378 420.894362 
+    <path d="M 234 447.99873 
+Q 234 433.440316 234 420.894362 
 " clip-path="url(#p07e6f24751)" style="fill: none; stroke: #12936f; stroke-width: 1.8; stroke-linecap: round"/>
-    <path d="M 374.8 427.294362 
-L 378 420.894362 
-L 381.2 427.294362 
+    <path d="M 230.8 427.294362 
+L 234 420.894362 
+L 237.2 427.294362 
 z
 " clip-path="url(#p07e6f24751)" style="fill: #12936f; stroke: #12936f; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
@@ -344,6 +344,16 @@ z
 " clip-path="url(#p07e6f24751)" style="fill: #c0582a; stroke: #c0582a; stroke-width: 2; stroke-linecap: round"/>
    </g>
    <g id="patch_29">
+    <path d="M 513.158093 418.015261 
+Q 451.800687 460.439525 392.282516 501.592089 
+" clip-path="url(#p07e6f24751)" style="fill: none; stroke: #c0582a; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 399.366618 500.584372 
+L 392.282516 501.592089 
+L 395.726803 495.320177 
+z
+" clip-path="url(#p07e6f24751)" style="fill: #c0582a; stroke: #c0582a; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="patch_30">
     <path d="M 872.64 252 
 L 1114.56 252 
 Q 1123.2 252 1123.2 243.36 
@@ -356,7 +366,7 @@ Q 864 252 872.64 252
 z
 " clip-path="url(#p07e6f24751)" style="fill: #efe9fb; stroke: #7a4fd0; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_30">
+   <g id="patch_31">
     <path d="M 872.64 414 
 L 1114.56 414 
 Q 1123.2 414 1123.2 405.36 
@@ -369,7 +379,7 @@ Q 864 414 872.64 414
 z
 " clip-path="url(#p07e6f24751)" style="fill: #efe9fb; stroke: #7a4fd0; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_31">
+   <g id="patch_32">
     <path d="M 872.64 601.2 
 L 1114.56 601.2 
 Q 1123.2 601.2 1123.2 592.56 
@@ -382,7 +392,7 @@ Q 864 601.2 872.64 601.2
 z
 " clip-path="url(#p07e6f24751)" style="fill: #fde8e7; stroke: #d6342c; stroke-width: 1.6; stroke-linejoin: miter"/>
    </g>
-   <g id="patch_32">
+   <g id="patch_33">
     <path d="M 793.999512 162 
 Q 827.997857 162 859.983741 162 
 " clip-path="url(#p07e6f24751)" style="fill: none; stroke: #7a4fd0; stroke-width: 1.8; stroke-linecap: round"/>
@@ -392,7 +402,7 @@ L 853.583741 165.2
 z
 " clip-path="url(#p07e6f24751)" style="fill: #7a4fd0; stroke: #7a4fd0; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="patch_33">
+   <g id="patch_34">
     <path d="M 957.6 254.000391 
 Q 957.6 280.8008 957.6 306.035963 
 " clip-path="url(#p07e6f24751)" style="fill: none; stroke: #7a4fd0; stroke-width: 1.4; stroke-linecap: round"/>
@@ -402,7 +412,7 @@ L 954.4 299.635963
 z
 " clip-path="url(#p07e6f24751)" style="fill: #7a4fd0; stroke: #7a4fd0; stroke-width: 1.4; stroke-linecap: round"/>
    </g>
-   <g id="patch_34">
+   <g id="patch_35">
     <path d="M 1044 307.599609 
 Q 1044 280.7992 1044 255.564037 
 " clip-path="url(#p07e6f24751)" style="fill: none; stroke-dasharray: 5.18,2.24; stroke-dashoffset: 0; stroke: #7a4fd0; stroke-width: 1.4; stroke-linecap: round"/>
@@ -412,7 +422,7 @@ L 1047.2 261.964037
 z
 " clip-path="url(#p07e6f24751)" style="fill: #7a4fd0; stroke-dasharray: 5.18,2.24; stroke-dashoffset: 0; stroke: #7a4fd0; stroke-width: 1.4; stroke-linecap: round"/>
    </g>
-   <g id="patch_35">
+   <g id="patch_36">
     <path d="M 862.000488 226.8 
 Q 828.002143 226.8 796.016259 226.8 
 " clip-path="url(#p07e6f24751)" style="fill: none; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #7a4fd0; stroke-width: 1.8; stroke-linecap: round"/>
@@ -422,7 +432,7 @@ L 802.416259 223.6
 z
 " clip-path="url(#p07e6f24751)" style="fill: #7a4fd0; stroke-dasharray: 6.66,2.88; stroke-dashoffset: 0; stroke: #7a4fd0; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="patch_36">
+   <g id="patch_37">
     <path d="M 793.397699 397.434192 
 Q 848.018476 453.866905 863.210678 528.868819 
 " clip-path="url(#p07e6f24751)" style="fill: none; stroke: #d6342c; stroke-width: 1.8; stroke-linecap: round"/>
@@ -432,7 +442,7 @@ L 858.803807 523.231489
 z
 " clip-path="url(#p07e6f24751)" style="fill: #d6342c; stroke: #d6342c; stroke-width: 1.8; stroke-linecap: round"/>
    </g>
-   <g id="patch_37">
+   <g id="patch_38">
     <path d="M 1105.2 253.998413 
 Q 1105.2 374.400747 1105.2 493.237834 
 " clip-path="url(#p07e6f24751)" style="fill: none; stroke-dasharray: 1.4,2.31; stroke-dashoffset: 0; stroke: #d6342c; stroke-width: 1.4; stroke-linecap: round"/>
@@ -442,7 +452,7 @@ L 1102 486.837834
 z
 " clip-path="url(#p07e6f24751)" style="fill: #d6342c; stroke-dasharray: 1.4,2.31; stroke-dashoffset: 0; stroke: #d6342c; stroke-width: 1.4; stroke-linecap: round"/>
    </g>
-   <g id="patch_38">
+   <g id="patch_39">
     <path d="M 36 676.8 
 L 1116 676.8 
 Q 1123.2 676.8 1123.2 669.6 
@@ -456,13 +466,13 @@ z
 " clip-path="url(#p07e6f24751)" style="fill: #fde8e7; stroke: #d6342c; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
    <g id="text_1">
-    <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #0b6f8f" x="28.8" y="34.31875" transform="rotate(-0 28.8 34.31875)">AquaSentinel: nasıl çalışır?</text>
+    <text style="font-weight: 700; font-size: 20px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #0b6f8f" x="28.8" y="33.996094" transform="rotate(-0 28.8 33.996094)">AquaSentinel: nasıl çalışır?</text>
    </g>
    <g id="text_2">
-    <text style="font-size: 11.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #5b6772" x="28.8" y="64.373281" transform="rotate(-0 28.8 64.373281)">Arduino UNO Q tarafından izlenen canlı toksisite sensörü: su pireleri (Daphnia magna)</text>
+    <text style="font-size: 11.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #5b6772" x="28.8" y="64.187754" transform="rotate(-0 28.8 64.187754)">Arduino UNO Q tarafından izlenen canlı toksisite sensörü: su pireleri (Daphnia magna)</text>
    </g>
    <g id="text_3">
-    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #26313b" x="46.8" y="114.91125" transform="rotate(-0 46.8 114.91125)">ARDUINO UNO Q</text>
+    <text style="font-weight: 700; font-size: 12px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #26313b" x="46.8" y="114.717187" transform="rotate(-0 46.8 114.717187)">ARDUINO UNO Q</text>
    </g>
    <g id="text_4">
     <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #12936f" x="216" y="140.4" transform="rotate(-0 216 140.4)">Linux tarafı · Qualcomm QRB2210 · Python</text>
@@ -477,176 +487,186 @@ z
     <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #12936f" x="216" y="258.887375" transform="rotate(-0 216 258.887375)">10 saniyede bir: yüzme hızı ve aktivite</text>
    </g>
    <g id="text_8">
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #12936f" transform="translate(131.287406 319.741206)">Temiz su referansıyla karşılaştır;</text>
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #12936f" transform="translate(117.764844 330.384169)">kalıcı değişim kanıt biriktirir (CUSUM)</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #12936f" transform="translate(131.288844 319.542687)">Temiz su referansıyla karşılaştır;</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #12936f" transform="translate(117.764844 330.694813)">kalıcı değişim kanıt biriktirir (CUSUM)</text>
    </g>
    <g id="text_9">
     <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #12936f" x="216" y="391.367375" transform="rotate(-0 216 391.367375)">Kaydet, gönder, ekibi uyar</text>
    </g>
    <g id="text_10">
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #c0582a" x="639" y="192.647375" transform="rotate(-0 639 192.647375)">Vanayı ve pompayı sürer</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #c0582a" x="639" y="192.647375" transform="rotate(-0 639 192.647375)">Pompayı (ve vanayı) sürer</text>
    </g>
    <g id="text_11">
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #c0582a" x="639" y="258.858625" transform="rotate(-0 639 258.858625)">Buzzer, LED matris, sıfırlama butonu</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #c0582a" x="639" y="259.161938" transform="rotate(-0 639 259.161938)">Buzzer, LED matris, sıfırlama butonu</text>
    </g>
    <g id="text_12">
     <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #c0582a" x="639" y="325.174813" transform="rotate(-0 639 325.174813)">Su sıcaklığı (DS18B20)</text>
    </g>
    <g id="text_13">
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #d6342c" transform="translate(540.188406 386.115756)">Bekçi: 6 sn "hayattayım" sinyali yoksa</text>
-    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #d6342c" transform="translate(561.929156 396.489619)">→ vanayı kendi başına kapatır</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #d6342c" transform="translate(557.613781 385.782687)">6 sn "hayattayım" sinyali yoksa</text>
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #d6342c" transform="translate(561.95 396.822687)">→ suyu kendi başına durdurur</text>
    </g>
    <g id="text_14">
-    <g id="patch_39">
-     <path d="M 390.98725 229.71449 
-L 494.61275 229.71449 
-L 494.61275 209.48551 
-L 390.98725 209.48551 
+    <g id="patch_40">
+     <path d="M 390.98725 231.137 
+L 494.61275 231.137 
+L 494.61275 208.063 
+L 390.98725 208.063 
 z
 " style="fill: #ffffff; opacity: 0.9"/>
     </g>
-    <text style="font-size: 8.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(392.14925 216.954213)">2 sn'de bir "hayattayım"</text>
-    <text style="font-size: 8.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(398.329508 226.82635)">alarm · pompa aralığı</text>
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(392.14925 216.702781)">2 sn'de bir "hayattayım"</text>
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(398.329508 227.182828)">alarm · pompa aralığı</text>
    </g>
    <g id="text_15">
-    <g id="patch_40">
-     <path d="M 425.357031 369.983182 
-L 460.242969 369.983182 
-L 460.242969 350.016818 
-L 425.357031 350.016818 
+    <g id="patch_41">
+     <path d="M 425.357031 371.537 
+L 460.242969 371.537 
+L 460.242969 348.463 
+L 425.357031 348.463 
 z
 " style="fill: #ffffff; opacity: 0.9"/>
     </g>
-    <text style="font-size: 8.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(426.519031 357.485521)">durum ·</text>
-    <text style="font-size: 8.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(427.548102 367.095041)">sıcaklık</text>
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(426.519031 357.906844)">durum ·</text>
+    <text style="font-size: 8.3px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(427.548102 368.281844)">sıcaklık</text>
    </g>
    <g id="text_16">
-    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #26313b" x="442.8" y="293.912266" transform="rotate(-0 442.8 293.912266)">Bridge (RPC)</text>
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #26313b" x="442.8" y="293.80834" transform="rotate(-0 442.8 293.80834)">Bridge (RPC)</text>
    </g>
    <g id="text_17">
     <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #1f78b4" x="32.4" y="471.6" transform="rotate(-0 32.4 471.6)">SU YOLU</text>
    </g>
    <g id="text_18">
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #1f78b4" transform="translate(59.335938 549.721406)">Numune</text>
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #1f78b4" transform="translate(69.446094 560.919219)">suyu</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #1f78b4" x="82.8" y="556.399219" transform="rotate(-0 82.8 556.399219)">Atık</text>
    </g>
    <g id="text_19">
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #1f78b4" transform="translate(194.08125 549.760469)">Peristaltik</text>
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #1f78b4" transform="translate(204.022656 560.958281)">pompa</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #1f78b4" transform="translate(205.730469 549.359375)">Daphnia'lı</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #1f78b4" transform="translate(200.240625 561.490625)">akış hücresi</text>
    </g>
    <g id="text_20">
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #1f78b4" transform="translate(349.730469 549.749219)">Daphnia'lı</text>
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #1f78b4" transform="translate(344.240625 560.969531)">akış hücresi</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #1f78b4" transform="translate(359.68125 550.328125)">Peristaltik</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #1f78b4" transform="translate(369.622656 560.360156)">pompa</text>
    </g>
    <g id="text_21">
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #d6342c" transform="translate(531.497656 549.760469)">Vana</text>
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #d6342c" transform="translate(495.279687 560.958281)">(normalde kapalı)</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #d6342c" transform="translate(517.33125 549.734375)">Vana (NC)</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #d6342c" transform="translate(522.353125 562.328125)">takılırsa</text>
    </g>
    <g id="text_22">
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #1f78b4" transform="translate(666.026562 549.760469)">Kullanılacak</text>
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #1f78b4" transform="translate(693.664844 560.958281)">su</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #1f78b4" transform="translate(676.735937 550.174219)">Numune</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #1f78b4" transform="translate(686.846094 560.321094)">suyu</text>
    </g>
    <g id="text_23">
-    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #5b6772" x="378" y="470.483437" transform="rotate(-0 378 470.483437)">USB kamera</text>
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #5b6772" x="234" y="471.216797" transform="rotate(-0 234 471.216797)">Kamera</text>
    </g>
    <g id="text_24">
-    <text style="font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #1f78b4" x="378" y="625.145469" transform="rotate(-0 378 625.145469)">Altta LED ışık</text>
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #1f78b4" x="234" y="625.00834" transform="rotate(-0 234 625.00834)">Altta LED ışık</text>
    </g>
    <g id="text_25">
-    <g id="patch_41">
-     <path d="M 385.45 437.303203 
-L 421.414297 437.303203 
-L 421.414297 426.696797 
-L 385.45 426.696797 
+    <g id="patch_42">
+     <path d="M 241.45 438.5025 
+L 277.414297 438.5025 
+L 277.414297 425.4975 
+L 241.45 425.4975 
 z
 " style="fill: #ffffff; opacity: 0.9"/>
     </g>
-    <text style="font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #12936f" x="386.64" y="434.345469" transform="rotate(-0 386.64 434.345469)">görüntü</text>
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #12936f" x="242.64" y="434.336836" transform="rotate(-0 242.64 434.336836)">görüntü</text>
    </g>
    <g id="text_26">
-    <g id="patch_42">
-     <path d="M 552.85 462.503203 
-L 597.298359 462.503203 
-L 597.298359 451.896797 
-L 552.85 451.896797 
+    <g id="patch_43">
+     <path d="M 552.85 463.7025 
+L 576.065625 463.7025 
+L 576.065625 450.6975 
+L 552.85 450.6975 
 z
 " style="fill: #ffffff; opacity: 0.9"/>
     </g>
-    <text style="font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #c0582a" x="554.04" y="459.545469" transform="rotate(-0 554.04 459.545469)">aç / kapat</text>
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #c0582a" x="554.04" y="459.51957" transform="rotate(-0 554.04 459.51957)">vana</text>
    </g>
    <g id="text_27">
-    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #7a4fd0" x="867.6" y="114.429687" transform="rotate(-0 867.6 114.429687)">BULUT (ücretsiz planlar)</text>
+    <g id="patch_44">
+     <path d="M 435.869141 470.9025 
+L 467.730859 470.9025 
+L 467.730859 457.8975 
+L 435.869141 457.8975 
+z
+" style="fill: #ffffff; opacity: 0.9"/>
+    </g>
+    <text style="font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #c0582a" x="451.8" y="465.896133" transform="rotate(-0 451.8 465.896133)">pompa</text>
    </g>
    <g id="text_28">
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a4fd0" x="993.6" y="149.818359" transform="rotate(-0 993.6 149.818359)">Supabase veritabanı</text>
+    <text style="font-weight: 700; font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #7a4fd0" x="867.6" y="114.268359" transform="rotate(-0 867.6 114.268359)">BULUT (ücretsiz planlar)</text>
    </g>
    <g id="text_29">
-    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(915.210328 175.734656)">ölçümler, olaylar, kamera görüntüsü</text>
-    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(926.157859 186.344973)">dakikada bir kontrol: cihaz 5 dk</text>
-    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(948.130188 196.955291)">sessiz kalırsa → uyarı</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a4fd0" x="993.6" y="149.818359" transform="rotate(-0 993.6 149.818359)">Supabase veritabanı</text>
    </g>
    <g id="text_30">
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a4fd0" x="993.6" y="333.418359" transform="rotate(-0 993.6 333.418359)">Canlı panel</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(915.210328 177.378062)">ölçümler, olaylar, kamera görüntüsü</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(926.153156 189.821187)">dakikada bir kontrol: cihaz 5 dk</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(948.130188 200.598062)">sessiz kalırsa → uyarı</text>
    </g>
    <g id="text_31">
-    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(926.661094 360.642125)">herkese açık · Türkçe / İngilizce</text>
-    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(934.89425 371.54632)">ekip girişi → sıfırlama isteği</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #7a4fd0" x="993.6" y="333.418359" transform="rotate(-0 993.6 333.418359)">Canlı panel</text>
    </g>
    <g id="text_32">
-    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="993.6" y="520.618359" transform="rotate(-0 993.6 520.618359)">Telegram ekip grubu</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(926.657063 361.641203)">herkese açık · Türkçe / İngilizce</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(934.89425 372.696906)">ekip girişi → sıfırlama isteği</text>
    </g>
    <g id="text_33">
-    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(929.614656 546.752344)">fotoğraflı alarm, güvenli mod,</text>
-    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(929.220266 557.362661)">izleme kesildi, normale döndü</text>
+    <text style="font-weight: 700; font-size: 10.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="993.6" y="520.618359" transform="rotate(-0 993.6 520.618359)">Telegram grubu (planlanan)</text>
    </g>
    <g id="text_34">
-    <g id="patch_43">
-     <path d="M 776.545 202.662344 
-L 879.455 202.662344 
-L 879.455 183.257656 
-L 776.545 183.257656 
-z
-" style="fill: #ffffff; opacity: 0.9"/>
-    </g>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(804.35375 190.536406)">10 sn'de bir</text>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(777.745 199.798594)">(çevrimdışıyken biriktirir)</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(929.614656 548.286906)">fotoğraflı alarm, güvenli mod,</text>
+    <text style="font-size: 8.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #26313b" transform="translate(929.217578 560.182453)">izleme kesildi, normale döndü</text>
    </g>
    <g id="text_35">
-    <g id="patch_44">
-     <path d="M 778.75875 279.930156 
-L 877.24125 279.930156 
-L 877.24125 260.069844 
-L 778.75875 260.069844 
+    <g id="patch_45">
+     <path d="M 776.5425 204.16 
+L 879.4575 204.16 
+L 879.4575 181.76 
+L 776.5425 181.76 
 z
 " style="fill: #ffffff; opacity: 0.9"/>
     </g>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(784.66125 267.551094)">sıfırlama isteği (kayıt;</text>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(779.95875 277.066406)">vana: cihazdaki düğme)</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(804.35375 190.9425)">10 sn'de bir</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(777.7425 200.1675)">(çevrimdışıyken biriktirir)</text>
    </g>
    <g id="text_36">
-    <g id="patch_45">
-     <path d="M 799.736484 462.503203 
-L 834.663516 462.503203 
-L 834.663516 451.896797 
-L 799.736484 451.896797 
+    <g id="patch_46">
+     <path d="M 783.46125 281.2 
+L 872.53875 281.2 
+L 872.53875 258.8 
+L 783.46125 258.8 
+z
+" style="fill: #ffffff; opacity: 0.9"/>
+    </g>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(784.66125 267.30875)">sıfırlama isteği (kayıt;</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #7a4fd0" transform="translate(785.145 277.30875)">su: cihazdaki düğme)</text>
+   </g>
+   <g id="text_37">
+    <g id="patch_47">
+     <path d="M 799.736484 463.7025 
+L 834.663516 463.7025 
+L 834.663516 450.6975 
+L 799.736484 450.6975 
 z
 " style="fill: #ffffff; opacity: 0.9"/>
     </g>
     <text style="font-size: 8.5px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="817.2" y="459.545469" transform="rotate(-0 817.2 459.545469)">uyarılar</text>
    </g>
-   <g id="text_37">
-    <g id="patch_46">
-     <path d="M 1080.409375 440.67125 
-L 1129.990625 440.67125 
-L 1129.990625 430.52875 
-L 1080.409375 430.52875 
+   <g id="text_38">
+    <g id="patch_48">
+     <path d="M 1080.409375 441.8 
+L 1129.990625 441.8 
+L 1129.990625 429.4 
+L 1080.409375 429.4 
 z
 " style="fill: #ffffff; opacity: 0.9"/>
     </g>
-    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="1105.2" y="437.8075" transform="rotate(-0 1105.2 437.8075)">cihaz sessiz</text>
+    <text style="font-size: 8px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="1105.2" y="438.5825" transform="rotate(-0 1105.2 438.5825)">cihaz sessiz</text>
    </g>
-   <g id="text_38">
-    <text style="font-weight: 700; font-size: 9.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="576" y="659.7285" transform="rotate(-0 576 659.7285)">Güvenli tasarım: vana kapalı açılır · vanayı yalnızca cihazdaki düğme yeniden açar · sinyal, kamera görüntüsü ya da görünen hayvan yoksa → vana kapanır</text>
+   <g id="text_39">
+    <text style="font-weight: 700; font-size: 9.6px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #d6342c" x="576" y="659.611125" transform="rotate(-0 576 659.611125)">Güvenli tasarım: su kapalı başlar · suyu yalnızca cihazdaki düğme yeniden başlatır · sinyal, kamera görüntüsü ya da görünen hayvan yoksa → su durur</text>
    </g>
   </g>
  </g>

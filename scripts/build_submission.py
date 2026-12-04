@@ -35,7 +35,8 @@ WRITEUP_TR = ROOT / "docs" / "project-hub" / "maker-robotistan-tr.md"
 BOM = ROOT / "hardware" / "bom.md"
 KICAD = ROOT / "hardware" / "wiring" / "kicad"
 STLS = {  # file in the repo -> name part
-    ROOT / "hardware" / "flow-cell" / "stl" / "flow_cell_d4.stl": ("flow_cell", "3d_model"),
+    ROOT / "hardware" / "flow-cell" / "stl" / "v2" / "flow_cell_v2_d4.stl": ("flow_cell", "3d_model"),
+    ROOT / "hardware" / "flow-cell" / "stl" / "v2" / "clamp_d4.stl": ("flow_cell_clamp", "3d_model_kelepce"),
     ROOT / "hardware" / "enclosure" / "stl" / "enclosure_base.stl": ("enclosure_base", "3d_model_kutu_alt"),
     ROOT / "hardware" / "enclosure" / "stl" / "enclosure_lid.stl": ("enclosure_lid", "3d_model_kutu_kapak"),
 }

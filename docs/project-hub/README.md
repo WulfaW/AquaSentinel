@@ -20,9 +20,9 @@ Documentation is the biggest part of the score that doesn't depend on the hardwa
 | Code and circuit diagram | 15 | Repository link, schematic, pin table |
 | Bill of materials | 5 | `hardware/bom.md` → Project Hub components |
 
-## Open decision: which flow cell?
+## What the texts may claim
 
-The exploded render (`hardware/flow-cell/renders/akis_hucresi_parcalar.png`) shows **screwed acrylic plates, ~80 × 60 mm, 3 mm water**. The CAD model and STL (`hardware/flow-cell/`) are **glued glass slides, 81 × 31 mm, 4 mm water, with mesh strips**. The drafts describe the CAD design and use the render only as a concept picture. Whichever gets built, the text, images and BOM must all match it.
+Every claim must match a line in [`../yarisma/iddialar.md`](../yarisma/iddialar.md). The flow cell is **v2** (3D-printed frame, glass slides, removable top slide with clamp); the old acrylic render (`hardware/flow-cell/renders/akis_hucresi_parcalar.png`) shows a design that is not being built, so don't publish it. The valve, Telegram, the "device silent" alert and the final camera stay inside `[TODO]` / `[YAPILACAK]` until bought or set up and tried. The system diagram shows Telegram and the alert: edit it if they are dropped.
 
 ## Images
 
@@ -31,13 +31,12 @@ Already in the repo:
 | Image | File | Used for |
 |---|---|---|
 | System diagram, EN / TR | `docs/images/how-it-works-en.png`, `how-it-works-tr.png` (from `docs/images/how_it_works.py`) | How it works |
-| Exploded flow-cell concept (TR labels, acrylic design) | `hardware/flow-cell/renders/akis_hucresi_parcalar.png` | Only if the acrylic design is built |
-| Flow cell sections | `hardware/flow-cell/preview_d4.png` | Building: flow cell |
+| Flow cell sections | `hardware/flow-cell/preview_v2_d4.png` | Building: flow cell |
 | Wiring schematic (KiCad) | `hardware/wiring/kicad/aquasentinel.png`, PDF next to it | Building: electronics |
 | LED matrix states | `docs/images/led-matrix-states.png` | Why the UNO Q |
 | Dashboard EN / TR | `dashboard/screenshot-demo.jpg`, `dashboard/screenshot-demo-tr.jpg` | Software |
 | Annotated camera image | `dashboard/public/demo-snapshot.jpg` | Software / how it works |
-| Baseline report | `docs/images/baseline-demo.png` | Testing (simulated) |
+| Enclosure | `hardware/enclosure/preview.png` | Building: electronics |
 
 Still needed from the lab (`[TODO]` in the drafts):
 
@@ -46,7 +45,8 @@ Still needed from the lab (`[TODO]` in the drafts):
 - [ ] Building the flow cell: printed frame, gluing, mesh, finished cell with tubing
 - [ ] Finished wiring and enclosure
 - [ ] Dashboard screenshot from the real device during a test
-- [ ] Demo video: normal → pollutant → speed drops → ALARM → valve closes → Telegram → reset. Shot list, narration (TR) and subtitles (EN): [team guide 05](../ekip/05-demo-videosu.md)
+- [ ] Demo video: normal → pollutant → speed drops → ALARM → flow stops → reset. Shot list, narration (TR) and subtitles (EN): [team guide 05](../ekip/05-demo-videosu.md)
+- [ ] Wiring schematic re-exported as v2 (`python hardware/wiring/kicad/generate.py --export`, needs KiCad)
 - [ ] Team photo
 - [ ] Results: baseline, dose-response, OECD 202 comparison, fail-safe tests, animal survival
 
@@ -75,9 +75,9 @@ It refuses to ship a ZIP that contains `config.json`, `.env`, device keys or the
 - [ ] Every `[TODO]` / `[YAPILACAK]` replaced or removed
 - [ ] Cost table: the prices actually paid, the total, and a sourced comparison with commercial early-warning systems
 - [ ] Test numbers (Python tests, database checks) still match CI
-- [ ] Flow cell decision made; text, images and BOM match it
+- [ ] Every hardware sentence is backed by a physical test in `iddialar.md`, or removed; text, images and BOM match what was built
 - [ ] Repo public, link added. `scripts/check-secrets.sh` (also run by CI on every PR) must report no keys or secrets in the history
-- [ ] `scripts/build_submission.py` run with the final team name, media and Project Hub link; `dist/EKSIKLER.txt` is empty
+- [ ] `scripts/build_submission.py` run with the final team name, media and Project Hub link; `dist/EKSIKLER.txt` lists no missing file and no placeholder
 - [ ] App Lab ZIP, schematic (`hardware/wiring/kicad/`: KiCad project + PDF), BOM, STL attached
 - [ ] Robotistan links in the components list wherever Robotistan sells the part
 - [ ] Published by **30 Dec**: engagement points (Respect, views, comments) are ranked against other teams
