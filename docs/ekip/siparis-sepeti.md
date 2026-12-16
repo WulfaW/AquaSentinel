@@ -2,7 +2,7 @@
 
 Güncel: 16 Ara 2026 (vidalar ve filament; fiyatlar 30 Kas'tan). Kaynak: [`hardware/bom.md`](../../hardware/bom.md) v3. Sepeti Kerem yapacak ([#2](https://github.com/WulfaW/AquaSentinel/issues/2)); fiyatlar KDV dahil, WulfaW tek tek kontrol etti. Yarışma kuralı: Robotistan satıyorsa oradan alınır.
 
-**16 Ara stok kontrolü:** şu dördü Robotistan'da **tükendi**: D4184 MOSFET modülü, DS18B20 sensörü, 4×6 cm perfboard, M-F jumper (20 cm). Listedeki diğer linkler stokta. Vida, somun ve pul fiyatları 16 Ara'nın, kalanlar 30 Kas'ın.
+**16 Ara stok kontrolü:** D4184 MOSFET modülü, DS18B20 sensörü, 4×6 cm perfboard ve 20 cm M-F jumper Robotistan'da **tükendi**; yerlerine aşağıdaki muadiller yazıldı. Muadil satırlarının, vida, somun ve pul satırlarının fiyatları 16 Ara'nın, kalanlar 30 Kas'ın.
 
 **Durum işaretleri:** ✅ Robotistan, onaylandı · 🔎 Robotistan'da ara (bulunduysa link yok) · 🛒 Başka yerden · 🏠 Önce evde bak · ⏸ Beklemede
 
@@ -12,7 +12,7 @@ Güncel: 16 Ara 2026 (vidalar ve filament; fiyatlar 30 Kas'tan). Kaynak: [`hardw
 |---|---|---|---|
 | Arduino UNO Q 4 GB | 1 | — | Mevcut |
 | Peristaltik pompa NKP-DC-S10 (GROTHEN G328, 3×5 mm hortum) | 1 | 426,67 | ✅ https://www.robotistan.com/12v-peristaltik-sivi-pompasi-silikon-tup-nkp-dc-s10g |
-| Su geçirmez DS18B20 sıcaklık sensörü (kod 13104) | 1 | 69,16 | ✅ https://www.robotistan.com/su-gecirmez-ds18b20-dijital-isi-sensoru |
+| Su geçirmez DS18B20 sıcaklık sensörü, 1,2 m | 1 | 60,86 | 🛒 direnc.net (Robotistan'da tükendi): https://www.direnc.net/ds18b20-sicaklik-sensoru-su-gecirmez · ayrı kargo tutar; sensörsüz de cihaz çalışır |
 | Normalde kapalı (NC) valf | 1 | — | ⏸ Royal Green yanıtı bekleniyor ([#50](https://github.com/WulfaW/AquaSentinel/issues/50)). **Pilot tipi (min. 0,02 MPa) valf alınmaz** |
 
 ## 2. Elektrik besleme
@@ -30,7 +30,7 @@ Güncel: 16 Ara 2026 (vidalar ve filament; fiyatlar 30 Kas'tan). Kaynak: [`hardw
 
 | Ürün | Adet | Birim TL | Durum / Link |
 |---|---|---|---|
-| D4184 MOSFET modülü (valf, pompa, yedek) | **3** | 51,87 | ✅ https://www.robotistan.com/d4184-mosfet-kontrol-modulu |
+| LR7843 MOSFET modülü (valf, pompa, yedek; D4184 tükendiği için) | **3** | 52,44 | ✅ https://www.robotistan.com/lr7843-mosfet-kontrol-modulu · 3,3 V ile tetiklenir, 33 × 16 mm; uç adları IN, GND, V+, LOAD |
 | 1N400x diyot (flyback, pompa ve valf) | 2–3 | — | 🏠 Evde yoksa: https://www.robotistan.com/1n4007-1000v-1a-aksiyel-tipli-diyot-paketi-10-adet (en az 50 adet, ≈46 TL) |
 | 100 nF seramik kondansatör paketi (10'lu, motor paraziti) | 1 | 1,17 | ✅ https://www.robotistan.com/100nf-seramik-kondansator-paketi-10-adet |
 | 4,7 kΩ direnç paketi (DS18B20 pull-up) | 1 | 0,25 | ✅ https://www.robotistan.com/14w-4k7-direnc-paketi-10-adet |
@@ -52,9 +52,9 @@ Güncel: 16 Ara 2026 (vidalar ve filament; fiyatlar 30 Kas'tan). Kaynak: [`hardw
 | Ürün | Adet | Birim TL | Durum / Link |
 |---|---|---|---|
 | Orta boy breadboard (400 delik) | 1 | 57,73 | ✅ https://www.robotistan.com/orta-boy-breadboard |
-| Perfboard 4×6 cm | 1 | 27,17 | ✅ https://www.robotistan.com/4x6cm-cift-yuzlu-pertinaks-2 |
+| Delikli pertinaks 5×10 cm, tek yüzlü (4×6 cm kesilecek) | 1 | 19,85 | ✅ https://www.robotistan.com/5x10-cm-delikli-pertinaks-tek-yuzlu |
 | Perfboard 5×5 cm | 1 | 24,08 | ✅ https://www.robotistan.com/5x5cm-cift-yuzlu-pertinaks |
-| 40 pin M-F jumper, 20 cm | 1 | 56,19 | ✅ https://www.robotistan.com/40-pin-ayrilabilen-disi-erkek-m-f-jumper-kablo-200-mm |
+| 40 pin M-F jumper, 30 cm | 1 | 61,80 | ✅ https://www.robotistan.com/30cm-40-pin-ayrilabilen-disi-erkek-m-f-jumper-kablo-300-mm |
 | 40 pin M-M jumper, 20 cm | 1 | 61,13 | ✅ https://www.robotistan.com/40-pin-ayrilabilen-erkek-erkek-m-m-jumper-kablo-200-mm |
 | KF2EDGV 5,08 mm 2'li vidalı klemens | 6 | 8,09 | ✅ https://www.robotistan.com/kf2edgv-508-2p |
 | Isıyla daralan makaron 2,5 mm, 1 m | 1 | 9,82 | ✅ https://www.robotistan.com/25-mm-makaron-1-metre |
@@ -109,11 +109,11 @@ PLA makarasını tart · ~~multimetre~~ (ekipte var) · ~~havya ve lehim teli~~ 
 
 | Grup | TL |
 |---|---|
-| 1. Ana sistem (pompa, DS18B20) | 495,83 |
+| 1. Ana sistem (pompa) | 426,67 |
 | 2. Elektrik besleme (jack, şalter, 5 sigorta, 2 kondansatör) | 54,32 |
-| 3. Kontrol devresi (3 MOSFET, 100 nF, dirençler, 3 BC337) | 170,49 |
+| 3. Kontrol devresi (3 MOSFET, 100 nF, dirençler, 3 BC337) | 172,20 |
 | 4. Kullanıcı kontrolü (2 buzzer, buton) | 35,81 |
-| 5. Devre montajı (breadboard … somun; pul, M3 × 12 ve M3 × 30 hariç) | 303,76 |
-| **Toplam** | **≈ 1.060,21 TL** |
+| 5. Devre montajı (breadboard … somun; pul, M3 × 12 ve M3 × 30 hariç) | 302,05 |
+| **Toplam** (direnc.net'teki sensör hariç) | **≈ 991 TL** |
 
 Multimetre ve havya ekipte olduğu için sepete eklenmiyor. 1.500 TL altında olduğu için kargo ücretli olabilir. Diyot (50'li paket ≈46 TL), M3 pul, M3 × 12 ve M3 × 30 toplama eklenmedi.
