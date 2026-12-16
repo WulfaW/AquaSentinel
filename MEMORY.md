@@ -102,3 +102,4 @@ Bulut (Claude Projects) oturumu bitti, local Claude Code'a geçildi. **Ayrıntı
 - **CUSUM:** mevcut eşiklerle tahmini ~1 yanlış alarm/gün [SİM]; eşik ≥ 48 sa temiz su kaydıyla belirlenecek. 28 Kas düşüşünün nedeni belirsiz (yalnız phototaxis değil); açık soru: 11:45–11:57 arası ne değişti.
 - **#72 tamamlandı (1 Ara akşam, local):** `hardware/production/FINAL_PRINT_PACKAGE/` (+ zip) Kerem için hazır, her şey PLA (~570 g, 740 g payla). Codex denetimi: kutu vidası M3×20 → **M3×25**, tepsi köşe vidası M3×10 → **M3×12** (BOM #21 güncellendi, sepete eklenmeli). Ayrıntı: `PROJECT_HANDOFF.md` §16.
 - **16 Ara:** D4184 modülü Robotistan'da tükendi → **LR7843**; tek `+` ucu, optokuplörlü sinyal, klemensler lehimlenecek; kartla denenmedi. KiCad şemasında ad hâlâ D4184 (aynı üç güç ağı).
+- **16 Ara karar:** sipariş yalnızca Robotistan; kamera **ESP32-CAM OV5640** (tablet yedek). Robotistan'da 12 V adaptör yok: evden. Liste: `docs/ekip/siparis-sepeti.md`.

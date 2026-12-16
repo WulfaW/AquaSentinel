@@ -1,19 +1,19 @@
 # Sipariş listesi (tam, sipariş vermeye hazır)
 
-Güncel: **16 Ara 2026**. Bütün linkler ve stok bu tarihte tek tek açılıp kontrol edildi; fiyatlar KDV dahil, o günün fiyatı. Kaynak: [`hardware/bom.md`](../../hardware/bom.md) ve [`hardware/production/baski-tablosu.md`](../../hardware/production/baski-tablosu.md) §3 (vidalar). Takım kararı (16 Ara): **sipariş yalnızca Robotistan'dan.** Orada olmayanlar evden/okuldan.
+Güncel: **16 Ara 2026**. Bütün linkler ve stok bu tarihte tek tek açılıp kontrol edildi; fiyatlar KDV dahil, o günün fiyatı. Kaynak: [`hardware/bom.md`](../../hardware/bom.md) ve [`hardware/production/baski-tablosu.md`](../../hardware/production/baski-tablosu.md) §3 (vidalar). Takım kararı (16 Ara): **sipariş yalnızca Robotistan'dan**, orada olmayanlar evden/okuldan; **kamera ESP32-CAM OV5640**.
 
 Sepete eklerken stok bir daha değişmiş olabilir: "Tükendi" yazan çıkarsa bu dosyadaki muadile bakın ya da ekibe yazın.
 
-## 1. Robotistan sepeti (≈ 1.198 TL)
+## 1. Robotistan sepeti (≈ 2.540 TL)
 
-1.500 TL altı kargo ücretli olabilir.
+1.500 TL üzeri olduğu için kargo ücretsiz (sitedeki duyuru).
 
 ### Pompa ve elektrik besleme
 
 | Ürün | Adet | Birim TL | Link |
 |---|---|---|---|
 | Peristaltik pompa 12 V (NKP-DC-S10, 3×5 mm hortum) | 1 | 431,38 | https://www.robotistan.com/12v-peristaltik-sivi-pompasi-silikon-tup-nkp-dc-s10g |
-| DC dişi jak, klemensli (5,5×2,1) | 1 | 9,99 | https://www.robotistan.com/klemens-cikisli-dc-female-barrel-jack-dc-female-barrel-to-wire-jack |
+| DC dişi jak, klemensli (5,5×2,1; biri 12 V girişi, biri kamera beslemesi) | 2 | 9,99 | https://www.robotistan.com/klemens-cikisli-dc-female-barrel-jack-dc-female-barrel-to-wire-jack |
 | KCD4 ışıklı anahtar 10 A (ana şalter) | 1 | 18,73 | https://www.robotistan.com/kcd4-genis-isikli-anahtar-sari-10a |
 | 5×20 mm 3 A cam sigorta | 5 | 1,50 | https://www.robotistan.com/5x20mm-16 |
 | Sigorta yuvası 5×20, pertinaksa lehimlenen (güç pertinaksına) | 1 | 26,84 | https://www.robotistan.com/sigorta-yuvasi-5x20mm-180-pcb-montaj |
@@ -63,6 +63,19 @@ Sayfadaki "10'lu paket" bilgisini sepette kontrol edin; adet kolonu gereken say�
 | M3 somun, 50 adet | 30 | 1 | 1,30 | https://www.robotistan.com/m3-somun-50-adet |
 | M3 pul, 50 adet | 4 | 1 | 1,37 | https://www.robotistan.com/m3-pul-50-adet |
 
+### Kamera (ESP32-CAM)
+
+| Ürün | Adet | Birim TL | Link |
+|---|---|---|---|
+| ESP32-CAM OV5640 kamera kartı | 1 | 1023,71 | https://www.robotistan.com/esp32-cam-wifi-bluetooth-gelistirme-karti-ov5640-kamera-modul |
+| FTDI programlama kartı (mini USB) | 1 | 100,56 | https://www.robotistan.com/ftdi-programlama-karti-33v-5v-secilebilir |
+| Mini USB kablo, 50 cm (FTDI için) | 1 | 59,96 | https://www.robotistan.com/mini-usb-kablo-50cm |
+| 5 V 2 A adaptör (yalnızca kamera; 12 V hattına bağlanmaz) | 1 | 147,40 | https://www.robotistan.com/5v-2a-dc-adaptor-55mm-x-21mm-1-metre-kablo |
+
+- Besleme: 5 V adaptör → DC dişi jak → kameranın `5V` ve `GND` pinleri (dişi-erkek jumper). Bağlamadan önce ölçün: ortası +, yaklaşık 5 V.
+- Yazılım: Arduino IDE'de ESP32 paketinin **CameraWebServer** örneği yüklenir; uygulamada `camera_source` = `http://<kamera-ip>:81/stream`.
+- Henüz denenmedi: 5–10 cm'de netlik (lensi elle çevirmek gerekebilir) ve görüntü hızı. Tablet yedek kalsın.
+
 ## 2. Evden / ekipte var
 
 | Ne | Not |
@@ -70,8 +83,8 @@ Sayfadaki "10'lu paket" bilgisini sepette kontrol edin; adet kolonu gereken say�
 | Arduino UNO Q | Var |
 | PLA filament | Var, ≈ 740 g gerekiyor (payla): **makarayı tartın**, satın alınmıyor |
 | Multimetre, havya, lehim teli | Var |
-| Tablet + DroidCam (kamera) | Var, şimdilik kullanılıyor |
-| Tabletin ve LED panelin USB şarj adaptörleri | Evde |
+| Tablet + DroidCam | Var, kamera denenene kadar yedek |
+| LED panelin USB şarj adaptörü | Evde |
 | Numune ve atık kabı (kapaklı, gıdaya uygun), sızıntı tepsisi | Evde |
 | Taban levhası (≈ 5 mm sunta/kontrplak/pleksi) | Evde ya da hırdavat |
 | Çift taraflı köpük bant, aydınger/yağlı kâğıt, kauçuk ped, mat siyah mukavva | Evde |
@@ -95,12 +108,11 @@ Sayfadaki "10'lu paket" bilgisini sepette kontrol edin; adet kolonu gereken say�
 | Ürün | Neden |
 |---|---|
 | Normalde kapalı valf | 29 Kas kararı: Royal Green'in yanıtı gelmeden alınmıyor ([#50](https://github.com/WulfaW/AquaSentinel/issues/50)). Yoksa pompa durunca su da durur (ölçülecek). Pilot tipi valf hiç alınmaz |
-| ESP32-CAM OV5640 + FTDI kartı | Karar bekliyor ([#51](https://github.com/WulfaW/AquaSentinel/issues/51)); tablet çalışıyor. Alınırsa: [ESP32-CAM](https://www.robotistan.com/esp32-cam-wifi-bluetooth-gelistirme-karti-ov5640-kamera-modul) 1.023,21 TL + [FTDI](https://www.robotistan.com/ftdi-programlama-karti-33v-5v-secilebilir) 100,51 TL + ayrı 5 V 2 A USB adaptör |
 | PETG filament | Yalnızca PLA hücre sızdırırsa ya da PLA kutu 45 °C'yi geçerse |
 | Ayrı acil durdurma butonu, sızıntı sensörü | Şalter ve tepsi bunu karşılıyor |
 
 ## Toplam
 
-**Robotistan, tek sepet: ≈ 1.198 TL** (kargo hariç; diyot paketi gerekirse +0,94 TL). Başka mağazadan sipariş yok.
+**Robotistan, tek sepet: ≈ 2.540 TL** ( diyot paketi gerekirse +0,94 TL). Başka mağazadan sipariş yok.
 
 Değişen parçaların kablolamadaki karşılığı: LR7843 uç adları [`03-kablolama.md`](03-kablolama.md) ve [`hardware/wiring/README.md`](../../hardware/wiring/README.md).
