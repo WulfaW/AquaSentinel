@@ -20,7 +20,7 @@ AquaSentinel: *Daphnia magna* davranışını kamerayla izleyip su kirliliğini 
 - **Dashboard** (`dashboard/`, Next.js 16.4.6 + Supabase `aqlsjwmlqecarfrqvooz`, Vercel `aquasentinel-wulfas-projects.vercel.app`; `aquasentinel-jet.vercel.app` de var, resmî adres seçilmedi). Ekip girişi ve `team_members` tablosu. **Panelden reset valfi açmaz:** kart isteği kaydedip onaylar (`REMOTE_RESET`, `REMOTE_RESET_ACK`), valfi yalnızca cihazdaki düğme açar.
 - **Su yolu:** numune kabı → (NC valf, beklemede) → peristaltik pompa → akış hücresi → atık. Valf giriş tarafında.
 - **Akış hücresi v2** (`hardware/flow-cell/`): alt cam yapıştırılı, **üst cam sökülebilir** (oluğa silikon şerit/0,8 mm kordon + 4 M3 vidalı kelepçe, kulaklarda somun yuvası). 4 ve 5 mm derinlik. STL: `hardware/flow-cell/stl/v2/` (hücre, kelepçe, 4 numune). Henüz hiç basılıp denenmedi.
-- **Elektrik** (`hardware/wiring/README.md` tablosu doğrudur, KiCad resmi geride): 12 V 3 A → 3 A sigorta → kart VIN (hep açık) ve ana şalter (yalnızca pompa/valf hattı) → 3× D4184 MOSFET (valf D5, pompa D6, 1 yedek), 1N4007 + 100 nF, 1000 µF, buzzer BC337 (D7), buton D4, DS18B20 D2.
+- **Elektrik** (`hardware/wiring/README.md` tablosu doğrudur, KiCad resmi geride): 12 V 3 A → 3 A sigorta → kart VIN (hep açık) ve ana şalter (yalnızca pompa/valf hattı) → 3× LR7843 MOSFET modülü (valf D5, pompa D6, 1 yedek; D4184 16 Ara'da tükendi), 1N4007 + 100 nF, 1000 µF, buzzer BC337 (D7), buton D4, DS18B20 D2.
 
 ## Komutlar
 

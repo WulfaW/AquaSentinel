@@ -20,11 +20,11 @@ Step-by-step instructions for the lab team (Turkish): breadboard component test 
 | 3.3V | +3.3V | DS18B20 VDD, 4.7 kΩ pull-up | |
 | D2 | TEMP | DS18B20 DQ | D2 is the pin users report working for OneWire on the UNO Q |
 | D4 | BTN | Reset button → GND | Internal pull-up; pressed = LOW |
-| D5 | VALVE | D4184 module #1 signal input, 10 kΩ to GND | HIGH = valve open |
-| D6 | PUMP | D4184 module #2 signal input, 10 kΩ to GND | HIGH = pump on |
+| D5 | VALVE | MOSFET module #1 `IN` input, 10 kΩ to GND | HIGH = valve open |
+| D6 | PUMP | MOSFET module #2 `IN` input, 10 kΩ to GND | HIGH = pump on |
 | D7 | BUZZ | 1 kΩ → NPN base | HIGH = buzzer on |
 
-Avoid **D0/D1** (UART, `USART1`). From the [UNO Q datasheet](https://docs.arduino.cc/resources/datasheets/ABX00162-ABX00173-datasheet.pdf) (section 9): the header pins are **3.3 V logic**; most are 5 V-tolerant *as inputs*, but **D3 is not** (never put 5 V on D3, A0 or A1). The datasheet gives **no per-pin current limit**, so we keep every pin far below what an STM32 pin can do: the heaviest is D7 at ≈ 2.6 mA (buzzer transistor base); D5/D6 only drive a module input and a 10 kΩ pull-down (0.33 mA). The datasheet marks D3, D5, D6, D9, D10, D11 as PWM-capable; **we don't use PWM** (the pump is pulsed on/off for seconds by `safety.h`).
+Avoid **D0/D1** (UART, `USART1`). From the [UNO Q datasheet](https://docs.arduino.cc/resources/datasheets/ABX00162-ABX00173-datasheet.pdf) (section 9): the header pins are **3.3 V logic**; most are 5 V-tolerant *as inputs*, but **D3 is not** (never put 5 V on D3, A0 or A1). The datasheet gives **no per-pin current limit**, so we keep every pin far below what an STM32 pin can do: the heaviest is D7 at ≈ 2.6 mA (buzzer transistor base); D5/D6 drive a module's optocoupler input (a few mA through its on-board resistor, not measured) and a 10 kΩ pull-down (0.33 mA). The datasheet marks D3, D5, D6, D9, D10, D11 as PWM-capable; **we don't use PWM** (the pump is pulsed on/off for seconds by `safety.h`).
 
 ## Connections
 
@@ -50,15 +50,24 @@ Avoid **D0/D1** (UART, `USART1`). From the [UNO Q datasheet](https://docs.arduin
 | 18 | UNO Q GND | DS18B20 GND (black) | |
 | 19 | Main switch output (`+12V_SW`) / star ground | 1000 µF 25 V capacitor C1: **long leg (+) to `+12V_SW`, striped side (−) to GND**, right at the modules' power terminals | ≥ 0.5 mm² |
 
-Terminal names differ between D4184 boards (e.g. `DC+ DC−` / `VIN+ VIN−` for power, `OUT+ OUT−` for the load, `PWM`/`TRIG` and `GND` for the signal). On these modules the load + terminal is tied to the supply +, and load − is the switched side.
+**Module: LR7843 board, [Robotistan](https://www.robotistan.com/lr7843-mosfet-kontrol-modulu), chosen 16 Dec because the D4184 module went out of stock.** The table above keeps the generic names; on this board they are:
+
+| Name in the table | On the LR7843 board |
+|---|---|
+| power + **and** load + | one terminal, `+` (also written `V+`): the supply wire, the load +, the diode stripe and the capacitor all meet there |
+| load − | `LOAD` |
+| power − | `−` (or `GND`) on the power side |
+| signal input / signal GND | `IN` (printed `PWM` on some boards) / `GND` on the signal side |
+
+Read the print on your board before wiring; don't go by position. The screw terminals and the pin header come loose in the bag and **have to be soldered on**. The signal side is optically isolated from the power side, so the signal GND wire (row 10) is required. Up to four wires meet at `+`: join them outside (terminal block or perfboard) and take one wire into the screw. A D4184 module also works if it is back in stock: its load + is tied to its supply +, and load − is the switched side.
 
 ## Design notes
 
 - **Power budget (12 V, from the parts' own data, not measured).** Pump 5 W ≈ 0.42 A (BOM row 2; the Robotistan page itself gives no current, so this is the seller's listing and must be measured); valve unknown until a model is chosen (a typical small 12 V coil is 0.2–0.5 A); UNO Q: the datasheet gives **no power-consumption figure**, only that the board should be fed for 5 V 3 A over USB-C, so we budget ≤ 1 A at 12 V for the board plus the USB camera. Sum ≈ 2 A worst case with every load on at once; the 3 A supply leaves about 1 A margin. Starting current of the pump is not known; measure it ([checks](#physical-checks-still-open)).
 - **Fuse.** The 3 A fast glass fuse protects the wiring against a short (a reversed flyback diode, a pinched wire), not the loads. It sits on the + side right after the jack, before anything else, so a short anywhere downstream blows it. Same rating as the supply on purpose: in normal use the fuse never gets near 3 A.
 - **Reverse polarity.** The datasheet says the board's DC input was *tested* with −24 V but that "operation is specified only with the correct polarity"; our modules, capacitor and buzzer have no protection at all. So: measure the adapter's plug with a multimeter (centre = +) before the first connection, and never swap adapters without measuring again. No extra part needed.
-- **MOSFET gate drive at 3.3 V.** The D4184 modules are sold as "3.3 V logic OK", and the Robotistan page has no electrical data. The AOD4184A datasheet ([Alpha & Omega](https://www.aosmd.com/res/datasheets/AOD4184A.pdf)) gives a gate threshold of 1.7–2.6 V and specifies on-resistance only at 4.5 V and 10 V (≤ 9.5 mΩ / ≤ 7 mΩ), not at 3.3 V. For our < 1 A loads the MOSFET is very likely fully on, but **that is not guaranteed by the datasheet**, and we don't know which MOSFET a given module carries. Physical check: with the pump running, the voltage between OUT+ and OUT− must be close to 12 V and the module must stay cool ([checks](#physical-checks-still-open)). If not, the fix is a small NPN level shifter or a logic-level module, not a code change.
-- **Star ground.** Pump and valve current must return to the jack through the thick wires, not through the UNO Q's GND pin and the thin signal jumpers. With every GND meeting at one terminal (row 3), the only shared piece of wire is that terminal. The module's signal GND (row 10) is usually tied to its power − on the module (check with the continuity beeper); it is still wired so the signal has a reference even if a power − wire comes loose.
+- **Switching at 3.3 V.** The LR7843 board drives its MOSFET through an optocoupler, with the gate fed from the 12 V side, so the MOSFET does not depend on the 3.3 V level; the pin only has to light the optocoupler. The listing says 3.3–5 V trigger and gives no input current: **not tested on the UNO Q**. Physical check: with the pump running, the voltage between `+` and `LOAD` must be close to 12 V and the module must stay cool ([checks](#physical-checks-still-open)). Before connecting a load, confirm with the [test app](test-app/) that the output turns on when the pin is HIGH and stays off at boot.
+- **Star ground.** Pump and valve current must return to the jack through the thick wires, not through the UNO Q's GND pin and the thin signal jumpers. With every GND meeting at one terminal (row 3), the only shared piece of wire is that terminal. On the LR7843 board the signal side is behind an optocoupler, so its signal GND (row 10) is the only return path for the input: it must be wired. Check with the continuity beeper whether your board also ties it to the power `−`; either way, wire both.
 - **Motor noise.** The pump's brushed motor sparks; the 100 nF ceramic right at its terminals (row 7) and the 1000 µF at the modules' input (row 19) keep it off the 12 V rail; the board's VIN gets its own wire from the fuse. Keep the signal jumpers away from the pump wires, and twist each pump and valve pair. If the DS18B20 reads −126 (CRC errors) only while the pump runs, that's noise: shorten and separate its cable.
 - **Main switch lamp.** The KCD4 is a lit rocker. The product page gives neither the lamp voltage nor the pin layout, and many of these lamps are 230 V neons that won't light on 12 V. Wire only the two switching pins (check with the continuity beeper which two close when ON); if a third pin exists it is the lamp's return and can go to GND **only** if the lamp is confirmed to be 12 V. An unlit lamp is harmless.
 

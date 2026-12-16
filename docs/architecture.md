@@ -30,7 +30,7 @@ Runs as the Python half of an Arduino App Lab app.
 |---|---|
 | State machine | `NORMAL`, `ALARM`, `FAILSAFE` (see below) |
 | Heartbeat timeout (software, not a hardware watchdog) | Expects a heartbeat from Linux every 2 s; 6 s without one → `FAILSAFE` |
-| Actuators | Peristaltic pump (D4184 MOSFET, switched fully on/off in timed pulses, **no PWM**), NC solenoid valve (D4184 MOSFET; model not chosen, #50), buzzer (BC337) |
+| Actuators | Peristaltic pump (LR7843 MOSFET module, switched fully on/off in timed pulses, **no PWM**), NC solenoid valve (LR7843 MOSFET module; model not chosen, #50), buzzer (BC337) |
 | Sensors | DS18B20 water temperature, reported to Linux (speed depends strongly on temperature) |
 | Local display | Onboard LED matrix: `OK` steady, warning triangle blinking fast on `ALARM`, `FAIL` blinking slowly on `FAILSAFE` ([pictures](../app/README.md#led-matrix)) |
 | Manual reset | Button on the device: the only way out of `ALARM` / `FAILSAFE`, and only while heartbeats are fresh |
@@ -48,8 +48,8 @@ flowchart LR
     PSU["12 V 3 A adapter"] --> FUSE[3 A fuse]
     FUSE -->|VIN 7–24 V, always on| BOARD[UNO Q]
     FUSE --> SW[Main switch: actuator branch only] --> CAP[1000 µF]
-    SW --> M1["D4184 #2 + 1N4007 + 100 nF"] --> PUMP[Peristaltic pump, D6]
-    SW --> M2["D4184 #1 + 1N4007 + 100 nF"] --> VALVE[NC solenoid valve, D5]
+    SW --> M1["LR7843 #2 + 1N4007 + 100 nF"] --> PUMP[Peristaltic pump, D6]
+    SW --> M2["LR7843 #1 + 1N4007 + 100 nF"] --> VALVE[NC solenoid valve, D5]
     TAB[Tablet DroidCam / ESP32-CAM, own supply] -->|Wi-Fi MJPEG| BOARD
     USBPSU[USB charger] --> PAD[LED tracing pad]
 ```
@@ -59,7 +59,7 @@ The main switch cuts only the pump and valve, so the Linux side is never powered
 - **Board:** 12 V into VIN. The datasheet says VIN goes through a 7–24 V buck converter, and its 5 V output is diode-OR'd with USB-C VBUS onto the 5 V system rail. So a PC USB cable can stay plugged in during development.
 - **Camera (option, not chosen):** a USB camera would connect to the board's only USB-C port through a plain OTG adapter. No hub is needed if the port supplies 5 V in host mode. The datasheet says a protected MOSFET "can source USB VBUS from 5V_SYS when the board operates as a USB host/OTG". It doesn't explicitly confirm this when the board runs from VIN, so the team tests it on day one ([board setup guide, step 5](ekip/01-kart-kurulumu.md#5--güç-ve-kamera-testi)).
 - **Fallback:** an externally powered USB-C hub with PD input, plus the Raspberry Pi 27 W adapter ([BOM](../hardware/bom.md#fallback-only-if-vin-power--otg-camera-fails-the-board-test)).
-- **Pump and valve:** low-side switched by D4184 MOSFET modules from 3.3 V GPIO, each with a 1N4007 flyback diode (the pump is switched on/off, not PWM). The 12 V ground and board GND are common.
+- **Pump and valve:** low-side switched by LR7843 MOSFET modules (optocoupler input) from 3.3 V GPIO, each with a 1N4007 flyback diode (the pump is switched on/off, not PWM). The 12 V ground and board GND are common.
 - **Backlight:** an LED tracing pad on its own USB charger. Always use the same brightness setting (e.g. maximum), because the vision pipeline assumes constant illumination.
 - **Budget:** pump ≈ 0.42 A + valve < 0.5 A + board ≈ 1 A worst case at 12 V, about 2 A peak. A 3 A supply leaves margin.
 

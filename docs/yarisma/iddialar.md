@@ -88,7 +88,7 @@ Her satırın testi [`fiziksel-dogrulama.md`](fiziksel-dogrulama.md) listesinded
 | 1 Ara değişikliklerinin (akış sağlığı, alarm kilidi, reset) kartta davranışı | Kod yüklendi ama kamera akışı ve düğme olmadan sınanmadı | #54, #60 |
 | Alarm ve FAILSAFE'te valf gerçekten kapanır, su durur | Valf modeli seçilmedi (#50); valf alınmazsa yalnızca pompa durur | #50, #60, Konu 4 |
 | Linux çökerse / uygulama kapanırsa ≤ 6 sn'de pompa durur | Aktüatör bağlı değil | #60, [`mcu-fault-injection-plan.md`](../mcu-fault-injection-plan.md) |
-| D4184 modülleri 3,3 V kapı sinyaliyle tam iletimde | AOD4184A veri sayfası Rds(on)'u yalnızca 4,5 V ve 10 V için veriyor; modüldeki MOSFET bilinmiyor | #11, `hardware/wiring/README.md` kontrol E5 (#65) |
+| LR7843 modülleri UNO Q'nun 3,3 V pininden tetiklenir ve tam iletir | Satıcı 3,3–5 V tetikleme diyor; giriş akımı verilmemiş, kartla denenmedi | #11, `hardware/wiring/README.md` kontrol E5 |
 | Elektrik kesilince valf kapalı kalır (NC) | Valf yok | #50, #60 |
 | MCU açılırken 10 kΩ pull-down'lar MOSFET'leri kapalı tutar | Devre kurulmadı | #11, Konu 4 |
 | MCU kilitlenirse sistem güvenli kalır | **Donanım watchdog'u yok** (Konu 1 yeniden araştırdı, 1 Ara: sketch için API yok; saf Zephyr Bridge'i kaldırıyor). Kilitlenme NORMAL'deyken olursa valf açık kalabilir. Önlem: bloklamayan döngü, elle ana şalter, Linux'ta `MCU link error` logu | T10, [`mcu-fault-injection-plan.md`](../mcu-fault-injection-plan.md) |

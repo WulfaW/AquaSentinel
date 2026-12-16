@@ -10,7 +10,7 @@ Tek form. Değerleri mm olarak, kumpasla, bir ondalık basamakla yazın; mümkü
 | T1 | Tepsi: iç en × boy × yükseklik ve dış en × boy | kumpas / şerit metre | iç 470 × 350 × 45 (yer tutucu) | P15, tüm cihaz yerleşimi |  |
 | T2 | Taban levhası kalınlığı (vida boyları 5 mm'ye göre seçildi: M3 × 25 kutu, M3 × 12 köşe tutucu) | kumpas | 5 | P11, P14, P15 |  |
 | K1 | Basılmış P05 hücrenin çerçeve dış ölçüsü, kulaklar hariç (±0,3 mm içinde mi) | kumpas | 81,4 × 31,4 (76×26: 82,4 × 32,4) | P09, P10 |  |
-| E-a | D4184 MOSFET modülü dış ölçüsü | kumpas | ≤ 42 × 21 | P11 |  |
+| E-a | MOSFET modülü (LR7843) dış ölçüsü | kumpas | ≤ 42 × 21 | P11 |  |
 | E-b | KCD4 şalter: panel kesiti ve gövde derinliği | kumpas | 30 × 22 kesit, 28 derin | P11 |  |
 | E-c | 12 V jak gövdesi: Ø ve terminalli boy | kumpas | Ø11, 34 | P11 |  |
 | E-d | Reset butonu: somunla panel altı derinliği | kumpas | 25 | P11 |  |

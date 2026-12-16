@@ -108,14 +108,15 @@ def diode(ax, x, y, h, label_side="right"):
 
 
 def module():
-    """One D4184 module with its load, flyback diode, 100 nF and the 10 k pull-down."""
+    """One MOSFET module (LR7843) with its load, flyback diode, 100 nF and the 10 k pull-down."""
     fig, ax = canvas(12.5, 7)
     mx, my, mw, mh = 40, 18, 34, 30
     ax.add_patch(Rectangle((mx, my), mw, mh, fc="#1e88e5", ec=BLACK, lw=1.6))
-    ax.text(mx + mw / 2, my + mh / 2 + 2, "D4184", color="white", ha="center", fontsize=14, weight="bold")
+    ax.text(mx + mw / 2, my + mh / 2 + 2, "LR7843", color="white", ha="center", fontsize=14, weight="bold")
     ax.text(mx + mw / 2, my + mh / 2 - 3, "MOSFET modülü", color="white", ha="center", fontsize=9)
-    terms = {"SIG\n(PWM/TRIG)": (mx, my + 20), "GND": (mx, my + 10), "DC+": (mx + 10, my + mh),
-             "DC−": (mx + 24, my + mh), "OUT+": (mx + mw, my + 20), "OUT−": (mx + mw, my + 10)}
+    terms = {"IN (PWM)": (mx, my + 20), "GND": (mx, my + 10), "+ (DC+)": (mx + 10, my + mh),
+             "− (DC−)": (mx + 24, my + mh), "+ (OUT+)": (mx + mw, my + 20), "LOAD (OUT−)": (mx + mw, my + 10)}
+    ax.text(mx + mw / 2, my - 3, "İki '+' kartta aynı tek uçtur", ha="center", fontsize=9, color=RED, weight="bold")
     for name, (x, y) in terms.items():
         ax.add_patch(Rectangle((x - 2, y - 2), 4, 4, fc="#4caf50", ec=BLACK, zorder=2))
         dx = -3 if x == mx else (3 if x == mx + mw else 0)

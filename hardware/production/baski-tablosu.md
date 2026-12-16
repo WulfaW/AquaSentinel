@@ -226,7 +226,7 @@ Durumlar: **Baskıya hazır (deneme)** (`DENEME`) · **Numuneler geçince** (`NU
 
 ### P11: Elektronik kutusu tabanı v2
 
-- **Görevi:** UNO Q, 3 × D4184, 2 pertinaks, KCD4 şalter, 12 V jak, reset butonu, buzzer; kulaklardan ayaklarla levhaya
+- **Görevi:** UNO Q, 3 × MOSFET modülü, 2 pertinaks, KCD4 şalter, 12 V jak, reset butonu, buzzer; kulaklardan ayaklarla levhaya
 - **Revizyon:** v2, 1 Ara 2026 (Konu 2). Tasarım kaynağı: [hardware/enclosure/README.md](../../hardware/enclosure/README.md)
 - **Dosya:** tümü: [`enclosure_base.stl`](../../hardware/enclosure/stl/enclosure_base.stl) (imza `f951fcf8`)
 - **Adet:** 1 · **Malzeme:** PLA · **Yön:** Dosyadaki gibi, taban tablada
@@ -234,7 +234,7 @@ Durumlar: **Baskıya hazır (deneme)** (`DENEME`) · **Numuneler geçince** (`NU
 - **Model:** 204,8 × 138,8 × 44,4 mm, 130,46 cm³, tablaya temas 24069 mm², kapalı tek parça
 - **Filament (tahmin):** 110 g, 36,8 m, ≈ 82 TL
 - **Montaj malzemesi:** 4 × M3 × 6–8 vida (H05), 4 × M3 × 25 vida (H13), 4 × M3 somun (H03), 4 × M3 pul (H14), 4 × Kablo bağı (H15), 1 × Çift taraflı bant (H10)
-- **Durum:** Ölçüm bekliyor. Bekleyen: D4184 modülü, KCD4 şalter kesiti/derinliği, jak gövdesi, reset butonu derinliği, kablo çapları ölçüldü; UNO Q 1:1 kâğıt çıktıya tutuldu (enclosure README)
+- **Durum:** Ölçüm bekliyor. Bekleyen: MOSFET modülü, KCD4 şalter kesiti/derinliği, jak gövdesi, reset butonu derinliği, kablo çapları ölçüldü; UNO Q 1:1 kâğıt çıktıya tutuldu (enclosure README)
 - **Konu 3 denetimi** ([REPORT.md](../../hardware/audit/REPORT.md)): Konu 3'ün önerdiği malzeme PETG (karar: PLA, §4); bloklayıcı yok; uyarılar: unsupported reach up to 11.0 mm at z = 35.3 (x 154.2..175.8, y -2.4..0.0): a bridge of up to 22 mm or a cantilever; > 10 mm cantilever needs support
 - **Fiziksel kabul kriterleri** (hiçbiri henüz denenmedi):
   - [ ] Kart 4 ayağa zorlamadan vidalanır, USB-C kesiti fişle hizalı

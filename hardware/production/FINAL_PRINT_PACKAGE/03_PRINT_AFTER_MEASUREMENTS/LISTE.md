@@ -4,7 +4,7 @@ Gerçek parçanın ölçüsü alınmadan basmayın. Gereken ölçüler her satı
 
 | No | Parça | Adet | Dosya | Durum | Yön, katman / duvar / dolgu, destek | ~g | Önce yapılacak / ölçülecek |
 |---|---|---|---|---|---|---|---|
-| **P11** | Elektronik kutusu tabanı v2 | 1 | `enclosure_base.stl` | Ölçüm bekliyor | Dosyadaki gibi, taban tablada; 0.2 mm / 3 / %20; destek: Yok (şalter deliği üstü 22 mm köprü) | 110 | D4184 modülü, KCD4 şalter kesiti/derinliği, jak gövdesi, reset butonu derinliği, kablo çapları ölçüldü; UNO Q 1:1 kâğıt çıktıya tutuldu (enclosure README) |
+| **P11** | Elektronik kutusu tabanı v2 | 1 | `enclosure_base.stl` | Ölçüm bekliyor | Dosyadaki gibi, taban tablada; 0.2 mm / 3 / %20; destek: Yok (şalter deliği üstü 22 mm köprü) | 110 | MOSFET modülü, KCD4 şalter kesiti/derinliği, jak gövdesi, reset butonu derinliği, kablo çapları ölçüldü; UNO Q 1:1 kâğıt çıktıya tutuldu (enclosure README) |
 | **P12** | Elektronik kutusu kapağı v2 | 1 | `enclosure_lid.stl` | Ölçüm bekliyor | Dosyadaki gibi, üst yüz tablada; 0.2 mm / 3 / %20; destek: Yok | 66 | P11 ile aynı |
 | **P15** | Tepsi köşe tutucusu | 4 | `tray_corner.stl` | Ölçüm bekliyor | Dosyadaki gibi, flanş tablada; 0.2 mm / 3 / %40; destek: Yok | 5 | Gerçek tepsinin dış ölçüsü (assembly README: yer tutucu 475 × 355 × 45) |
 | **P16** | Pompa ped yuvası (25 mm yükselti, tepsi içi) | 1 | `pump_seat.stl` | Ölçüm bekliyor | Taban tablada, sütunlar ve köşe direkleri yukarı, destek yok; 0.2 mm / 3 / %40; destek: Yok | 43 | Ölçümler: M03 Pompa kafasının genişliği × yüksekliği × derinliği ve kafanın motor eksenine göre alt kenarı; M04 Pompa hortum giriş/çıkış uçlarının yeri (kafanın hangi yüzünden çıkıyor); M05 Titreşim pedi: çap ve kalınlık (alınacak/kesilecek kauçuk ayak veya EVA) |

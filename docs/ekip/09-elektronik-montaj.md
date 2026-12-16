@@ -32,7 +32,7 @@ Kaynak: [`hardware/wiring/README.md`](../../hardware/wiring/README.md) bağlant�
 
 ## Gerekenler
 
-- [ ] 03'te kullanılan tüm parçalar (kart, 3 D4184 modülü, 2× 1N4007, 2× 100 nF, 1000 µF 25 V, sigorta + tutucu, KCD4 şalter, buzzer, BC337, buton, DS18B20, dirençler)
+- [ ] 03'te kullanılan tüm parçalar (kart, 3 LR7843 modülü (klemensleri lehimlenmiş), 2× 1N4007, 2× 100 nF, 1000 µF 25 V, sigorta + tutucu, KCD4 şalter, buzzer, BC337, buton, DS18B20, dirençler)
 - [ ] 4×6 cm pertinaks, erkek pin başlıkları (header), vidalı klemensler (KF2EDGV, en az 6)
 - [ ] 0,5–0,75 mm² kırmızı/siyah çok telli kablo, ısıyla daralan makaron, kablo bağı
 - [ ] Multimetre (DC V, süreklilik/bip, 10 A akım soketi), havya, lehim, yan keski
@@ -67,6 +67,8 @@ Kaynak: [`hardware/wiring/README.md`](../../hardware/wiring/README.md) bağlant�
 > **Ana şalterin ışığı:** KCD4 ışıklı bir anahtardır; ürün sayfası lambanın gerilimini ve bacaklarını yazmıyor. Önce yalnızca **iki anahtar bacağını** bağlayın: süreklilik modunda hangi iki bacak AÇIK konumda bip veriyorsa onlar. Varsa üçüncü bacak lambanın dönüşüdür; yalnızca lambanın 12 V olduğu doğrulanırsa GND'ye bağlanır. Lamba yanmazsa sorun değil.
 
 **Fotoğraf:** Klemenslerin üstten net bir fotoğrafı.
+
+> **LR7843 kartında:** `DC+` ve `OUT+` tek bir `+` ucudur, `OUT−` = `LOAD`, `DC−` = `−`, sinyal = `IN` (ya da `PWM`) / `GND`. Aşağıda bu adlarla okuyun; ayrıntı [03'te](03-kablolama.md).
 
 ## Adım 2 · Modüllerin yük tarafı
 

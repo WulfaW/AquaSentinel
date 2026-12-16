@@ -31,7 +31,7 @@ Durum: `[ ]` yapılmadı · `[x]` geçti · `[!]` kaldı (not yaz, silme).
 | G14 | Pompa kalkışında 12 V çökmesi kartı resetlemez | 50 ardışık darbe, kart açık kalır | Log (uptime) | #11 | [ ] |
 | G15 | MOSFET ve valf ısınması: valf 1 sa açık | **Elle dokunmadan** ölçülür (multimetrenin termokupl probu ya da IR termometre): MOSFET modülü ve bobin, üreticinin verdiği sınırın altında; sınır bilinmiyorsa 60 °C üstü "kaldı" sayılır | Ölçüm tablosu | #11 | [ ] |
 | G16 | Ana şalter kapalı → pompa ve valf durur, kart açık kalır | Elle kesme çalışır | Video | #11 | [ ] |
-| G16b | Pompa çalışırken D4184 #2 OUT+/OUT− gerilimi (3,3 V kapı sürüşü) | ≥ 11 V, modül serin | Multimetre değeri | #11 (kontrol E5) | [ ] |
+| G16b | Pompa çalışırken LR7843 #2 `+`/`LOAD` gerilimi (3,3 V tetikleme) | ≥ 11 V, modül serin | Multimetre değeri | #11 (kontrol E5) | [ ] |
 | G17 | MCU kilitlenmesi (test sketch'inde sonsuz döngü, **ayrı test uygulamasıyla**) | Ne olduğu gözlenir ve yazılır (watchdog yok; beklenen: çıkışlar son durumda kalır → şalter gerekir) | Not | Konu 1 | [ ] |
 
 **Valf alınmazsa** (#50): G3, G6–G13'teki "valf kapanır" ölçütü "pompa durur ve hücreye su gelmez" olur ve iddia buna göre daraltılır.

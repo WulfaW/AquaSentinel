@@ -1,6 +1,6 @@
 # Electronics enclosure v2
 
-A printed box (base + lid + brand plate + 4 feet) for the **final soldered build** of BOM v3 / wiring v2: UNO Q, three D4184 modules (valve, pump, spare), the 4×6 cm signal perfboard, the 5×5 cm power perfboard (fuse, terminal blocks, 1000 µF, star ground), the KCD4 main switch, the 12 V barrel jack, the reset button and the buzzer. **Design only: nothing has been printed or test-fitted.** Where it sits in the device: [`../assembly/`](../assembly/README.md).
+A printed box (base + lid + brand plate + 4 feet) for the **final soldered build** of BOM v3 / wiring v2: UNO Q, three MOSFET modules (LR7843, 33 × 16 mm; valve, pump, spare), the 4×6 cm signal perfboard, the 5×5 cm power perfboard (fuse, terminal blocks, 1000 µF, star ground), the KCD4 main switch, the 12 V barrel jack, the reset button and the buzzer. **Design only: nothing has been printed or test-fitted.** Where it sits in the device: [`../assembly/`](../assembly/README.md).
 
 ![Enclosure v2](preview.png)
 
@@ -52,7 +52,7 @@ Hardware: 4 × M3 × 6–8 (UNO Q), 4 × M3 × 10 (lid), 2 × M3 × 8 + nuts (br
 
 | Size | Value in the model | Why it matters |
 |---|---|---|
-| D4184 module outline | bay ≤ 42 × 21 mm | module must drop between the rails |
+| MOSFET module outline | bay ≤ 42 × 21 mm | module must drop between the rails |
 | KCD4 panel cut-out and body depth | 30 × 22 mm (fitted **vertically**: 22 wide × 30 tall), 28 mm | not on the product page; the rocker snaps into the cut-out |
 | Barrel jack body Ø and length with terminals | 11 mm, 34 mm | cradle fit |
 | Reset button depth under the panel incl. nut | 25 mm | must clear the parts under it |

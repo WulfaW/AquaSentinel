@@ -4,7 +4,7 @@ Holds everything in the final (soldered) build of BOM v3 and wiring v2:
 
   * Arduino UNO Q on 8 mm standoffs (standard UNO hole pattern); its USB-C
     lines up with a cut-out in the left wall (camera OTG adapter / service)
-  * three D4184 MOSFET modules (valve, pump, spare) in railed bays
+  * three MOSFET modules (LR7843 or D4184) (valve, pump, spare) in railed bays
   * the 4 x 6 cm signal perfboard (buzzer, BC337, resistors, DS18B20 pull-up)
   * the 5 x 5 cm power perfboard (fuse holder, terminal blocks, 1000 uF, star
     ground)
@@ -78,7 +78,7 @@ class Params:
     usb_cut_h: float = 8.0
 
     # Railed bays (x0, y0, x1, y1). Parts are held with double-sided foam tape.
-    # MEASURE: D4184 module outline (listing photos suggest ~34 x 17 mm; the bay allows up to 42 x 21)
+    # MEASURE: MOSFET module outline (LR7843 listed as 33 x 16 mm; the bay allows up to 42 x 21)
     mosfet_bays: tuple = ((76.0, 52.0, 118.0, 73.0),   # #1 valve (D5)
                           (76.0, 77.0, 118.0, 98.0),   # #2 pump (D6)
                           (14.0, 68.0, 56.0, 89.0))    # #3 spare, already wired-ready
@@ -155,7 +155,7 @@ class Params:
     plate_text_h: float = 1.0  # raised lettering
     plate_hole_dx: float = 58.0  # holes at +-dx from the centre
     measure: tuple = field(default=(
-        "D4184 module outline (bay 42 x 21 mm max)",
+        "MOSFET module outline (bay 42 x 21 mm max)",
         "KCD4 panel cut-out (30 x 22 mm assumed, fitted vertically) and body depth (28 mm)",
         "barrel jack body diameter (11 mm) and length with terminals (34 mm)",
         "16 mm reset button: depth below the panel incl. nut (25 mm)",

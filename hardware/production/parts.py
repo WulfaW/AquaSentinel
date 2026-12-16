@@ -198,7 +198,7 @@ PARTS = [
     # ---- 4. Electronics enclosure: real boards measured first ----
     Part("P11", "Elektronik kutusu tabanı v2", "Elektronik kutusu",
          {"tümü": _EN + "enclosure_base.stl"}, "v2, 1 Ara 2026 (Konu 2)",
-         "UNO Q, 3 × D4184, 2 pertinaks, KCD4 şalter, 12 V jak, reset butonu, buzzer; kulaklardan ayaklarla levhaya",
+         "UNO Q, 3 × MOSFET modülü, 2 pertinaks, KCD4 şalter, 12 V jak, reset butonu, buzzer; kulaklardan ayaklarla levhaya",
          1, "PLA", "Dosyadaki gibi, taban tablada", 0.2, 3, 20,
          "Yok (şalter deliği üstü 22 mm köprü)",
          [("H05", 4), ("H13", 4), ("H03", 4), ("H14", 4), ("H15", 4), ("H10", 1)],
@@ -206,7 +206,7 @@ PARTS = [
           "Şalter kesite oturup tutar; jak fişi dışarıdan girer, jak kablo bağıyla sabit",
           "Kutu ayakları üstünde düz durur, tabanı levhadan ≥ 10 mm yukarıda",
           "PLA basıldıysa: 1 sa çalışmadan sonra kutu içi < 45 °C (PLA ~55 °C'de yumuşar)"],
-         "OLCUM", "D4184 modülü, KCD4 şalter kesiti/derinliği, jak gövdesi, reset butonu derinliği, kablo çapları "
+         "OLCUM", "MOSFET modülü, KCD4 şalter kesiti/derinliği, jak gövdesi, reset butonu derinliği, kablo çapları "
          "ölçüldü; UNO Q 1:1 kâğıt çıktıya tutuldu (enclosure README)", "hardware/enclosure/README.md"),
     Part("P12", "Elektronik kutusu kapağı v2", "Elektronik kutusu",
          {"tümü": _EN + "enclosure_lid.stl"}, "v2, 1 Ara 2026 (Konu 2)",

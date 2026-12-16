@@ -17,7 +17,7 @@ Yazdırmak için: [PDF](../../hardware/wiring/kicad/aquasentinel.pdf)
 ## Gerekenler
 
 - [ ] UNO Q, 12 V 3 A adaptör, vidalı DC jak
-- [ ] 2× D4184 MOSFET modülü (üçüncüsü yedek), 2× 1N4007 diyot
+- [ ] 2× LR7843 MOSFET modülü (üçüncüsü yedek; D4184 bulunursa o da olur), 2× 1N4007 diyot
 - [ ] 3 A cam sigorta (5×20) ve sigorta tutucu, ana şalter (KCD4)
 - [ ] Peristaltik pompa; solenoid vana **varsa** (seçilmediyse bu adımı atlayın, bkz. #50)
 - [ ] Aktif buzzer, BC337 (veya 2N2222) transistör, 1 kΩ direnç
@@ -54,7 +54,16 @@ Yazdırmak için: [PDF](../../hardware/wiring/kicad/aquasentinel.pdf)
 
 **D0, D1 ve D3'ü kullanmayın** (D0/D1 seri port, D3 5 V'a dayanıklı değil).
 
-> D4184 modüllerinin üzerindeki yazılar markaya göre değişir. Genellikle: güç girişi `DC+ DC−` (veya `VIN+ VIN−`), yük çıkışı `OUT+ OUT−`, sinyal girişi `PWM` (veya `TRIG`) ve `GND`. Modülünüzün fotoğrafını Issue'ya ekleyin; emin olamadığınız yerde birlikte bakalım.
+> **Modül: LR7843.** Bu rehberde `DC+ DC− OUT+ OUT−` diye geçen uçlar bu kartta şöyledir:
+>
+> | Rehberde | LR7843 kartında |
+> |---|---|
+> | `DC+` ve `OUT+` | tek uç: `+` (ya da `V+`). Şalterden gelen kablo, yükün +'sı, diyotun çizgili ucu ve kondansatör hep burada birleşir |
+> | `OUT−` | `LOAD` |
+> | `DC−` | güç tarafındaki `−` (ya da `GND`) |
+> | sinyal girişi / sinyal GND | sinyal tarafındaki `IN` (bazı kartlarda `PWM`) / `GND` |
+>
+> Vidalı klemensler ve pinler poşette ayrı gelir, **önce lehimleyin**. `+` ucunda dörde kadar kablo buluşur: hepsini klemenste ya da pertinaksta birleştirip vidaya tek kablo sokun. Sinyal GND kablosu bu kartta **şart**. Bağlamadan önce kartın üzerindeki yazıyı okuyun; emin olamazsanız fotoğrafını Issue'ya ekleyin.
 
 ## Adım 0 · Test uygulamasını karta yükleyin
 
@@ -91,7 +100,7 @@ Sonra App Lab'da **AquaSentinel hardware test** uygulamasını açıp **Run**'a 
 3. Kartın **D5** pinini modülün **sinyal** girişine, kartın **GND**'sini modülün **sinyal GND**'sine bağlayın.
 4. Breadboard'da **D5** ile **GND** arasına **10 kΩ** direnç takın.
 
-**Test:** Test uygulamasının 4. adımında vana açılırken ve kapanırken "tık" sesi duyulmalı. Ses yoksa: modül LED'i yanıyor mu? Vana uçlarında 12 V ölçülüyor mu?
+**Test:** Test uygulamasının 4. adımında vana açılırken ve kapanırken "tık" sesi duyulmalı. Ses yoksa: `+` ile `LOAD` arasında 12 V ölçülüyor mu? Sinyal GND bağlı mı?
 
 ## Adım 3 · Pompa (D6)
 

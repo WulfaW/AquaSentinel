@@ -19,7 +19,7 @@ Puanlama: Olasılık (O) ve Etki (E) 1–5; Skor = O × E. **≥ 15 kırmızı**
 | P9 | Depoda gizli anahtar sızıntısı (repo public olacak) | 2 | 5 | 10 | CI `check-secrets.sh`, Konu 6 denetimi, `.env` git-ignored | Yayından önce son tarama | WulfaW |
 | P10 | Demo videosu son güne kalır | 3 | 4 | 12 | Kartsız prova (rehber 05), parçalar gelince hemen kısa çekimler | 22 Ara | WulfaW |
 | P11 | Paralel PR'lar (Konu 1–7) çakışır / birleşmeden kalır | 3 | 2 | 6 | Her konu kendi dosyası; MEMORY/README/mimari yalnız Konu 7'de; birleştirme sırası takvimde | 5 Ara | WulfaW |
-| P13 | D4184 modülleri 3,3 V kapıda tam açılmaz (veri sayfası garanti etmiyor) → MOSFET ısınır, pompa zayıf | 2 | 3 | 6 | Kontrol E5 (OUT+/OUT− ≥ 11 V); olmazsa NPN seviye çevirici ya da mantık seviyeli modül, kod değişmez | #11 kablolama günü | WulfaW |
+| P13 | LR7843 modülünün optokuplörü 3,3 V pinle yeterince sürülmez → MOSFET tam açılmaz, pompa zayıf | 2 | 3 | 6 | Kontrol E5 (`+`/`LOAD` ≥ 11 V); olmazsa NPN ile sürme, kod değişmez | #11 kablolama günü | WulfaW |
 | P14 | 1 Ara birleşmeleri karta yüklenmeden fiziksel testler yapılır (eski davranış ölçülür) | 3 | 3 | 9 | Fiziksel testlerden önce `deploy_board.py`, commit'i forma yaz | Kablolamadan önce | WulfaW |
 | P12 | Dorukhan'ın rolü belirsiz → iş yükü iki kişide | 4 | 2 | 8 | Analiz (rehber 06/07) ya da demo videosu önerilebilir | 5 Ara | WulfaW |
 
