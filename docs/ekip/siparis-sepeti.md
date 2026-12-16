@@ -1,10 +1,10 @@
 # Sipariş listesi (tam, sipariş vermeye hazır)
 
-Güncel: **16 Ara 2026**. Bütün linkler ve stok bu tarihte tek tek açılıp kontrol edildi; fiyatlar KDV dahil, o günün fiyatı. Kaynak: [`hardware/bom.md`](../../hardware/bom.md) ve [`hardware/production/baski-tablosu.md`](../../hardware/production/baski-tablosu.md) §3 (vidalar). Yarışma kuralı: Robotistan satıyorsa oradan alınır; Robotistan'da olmayan ya da tükenenler başka mağazadan.
+Güncel: **16 Ara 2026**. Bütün linkler ve stok bu tarihte tek tek açılıp kontrol edildi; fiyatlar KDV dahil, o günün fiyatı. Kaynak: [`hardware/bom.md`](../../hardware/bom.md) ve [`hardware/production/baski-tablosu.md`](../../hardware/production/baski-tablosu.md) §3 (vidalar). Takım kararı (16 Ara): **sipariş yalnızca Robotistan'dan.** Orada olmayanlar evden/okuldan.
 
 Sepete eklerken stok bir daha değişmiş olabilir: "Tükendi" yazan çıkarsa bu dosyadaki muadile bakın ya da ekibe yazın.
 
-## 1. Robotistan (tek sepet, ≈ 1.198 TL)
+## 1. Robotistan sepeti (≈ 1.198 TL)
 
 1.500 TL altı kargo ücretli olabilir.
 
@@ -63,33 +63,7 @@ Sayfadaki "10'lu paket" bilgisini sepette kontrol edin; adet kolonu gereken say�
 | M3 somun, 50 adet | 30 | 1 | 1,30 | https://www.robotistan.com/m3-somun-50-adet |
 | M3 pul, 50 adet | 4 | 1 | 1,37 | https://www.robotistan.com/m3-pul-50-adet |
 
-## 2. direnc.net (≈ 558 TL; Robotistan'da yok ya da tükendi)
-
-| Ürün | Adet | TL | Link |
-|---|---|---|---|
-| 12 V 3 A adaptör, masa tipi (FSP, 5,5 mm fiş) | 1 | 496,80 | https://www.direnc.net/12v-3a-adaptor-masa-tipi |
-| Su geçirmez DS18B20 sıcaklık sensörü, 1,2 m (Robotistan'da tükendi) | 1 | 60,86 | https://www.direnc.net/ds18b20-sicaklik-sensoru-su-gecirmez |
-
-Adaptör gelince fişin ortasının **+** olduğunu multimetreyle ölçün (kablolama kontrolü E1).
-
-## 3. Trendyol (su yolu, akış hücresi, ışık; ≈ 2.166 TL)
-
-| Ürün | Adet | TL | Link |
-|---|---|---|---|
-| Gıda sınıfı silikon hortum 3×5 mm, 1 m | 2 | 238,99 | https://www.trendyol.com/dyzer/gida-sinifi-silikon-hortum-3x5-1-metre-ic-cap-3-mm-dis-cap-5-mm-p-1027654640 |
-| Hortum bağlantı seti (1 düz + 1 T, yedek) | 1 | 53,00 | https://www.trendyol.com/renkmar/akvaryum-hava-hortumu-baglanti-seti-1-adet-duz-ek-1-adet-t-baglanti-p-1173241415 |
-| Mikroskop lamı **76 × 26 mm**, 50 adet | 1 | 175,66 | https://www.trendyol.com/mr-crowley/lam-50-adet-1-kutu-kenari-rodajli-cam-boyutu-76x26m-3x1-mikroskop-icin-p-1155680719 |
-| Akvaryum silikonu, şeffaf | 1 | 450,00 | https://www.trendyol.com/sista/akvaryum-silikonu-seffaf-1-adet-p-85585821 |
-| 200 µm filtre torbası (polipropilen; şerit kesilecek) | 1 | 410,00 | https://www.trendyol.com/isis-filtre/isis-torba-filtre-pp-200-mikron-cap-7-boy-32-plastik-baslik-p-654480733 |
-| A5 LED ışıklı çizim tableti (arka ışık) | 1 | 599,00 | https://www.trendyol.com/techtic/a5-led-isikli-cizim-kopyalama-cizim-yansitma-cizim-tahtasi-grafik-tahtasi-cizim-tableti-p-784561560 |
-
-**Dikkat:**
-- **Lam 76 × 26:** bu lamlar standart cebe girmez. Kerem hücre, kelepçe ve çerçeve numunesini [`stl/v2/slide_76x26/`](../../hardware/flow-cell/stl/v2/slide_76x26/) klasöründen basmalı. Gelince kalınlığı ölçün (1,0–1,2 mm olmalı).
-- **Silikon:** ambalajda "küf önleyici", "anti-bakteriyel" ya da "fungisit" yazıyorsa kullanmayın (Daphnia'ya zararlı); o zaman başka saf akvaryum silikonu alın.
-- **Filtre torbası:** ağ yerine keçe dokuluysa da hayvanları tutar ama daha çabuk tıkanır.
-- **Bağlantı seti** 4 mm akvaryum hortumu için; 3 mm iç çaplı silikon hortum gerilerek geçer. Pompa hortumu doğrudan hücreye bağlanabiliyorsa hiç gerekmez.
-
-## 4. Evden / ekipte var
+## 2. Evden / ekipte var
 
 | Ne | Not |
 |---|---|
@@ -102,7 +76,21 @@ Adaptör gelince fişin ortasının **+** olduğunu multimetreyle ölçün (kabl
 | Taban levhası (≈ 5 mm sunta/kontrplak/pleksi) | Evde ya da hırdavat |
 | Çift taraflı köpük bant, aydınger/yağlı kâğıt, kauçuk ped, mat siyah mukavva | Evde |
 
-## 5. Bilerek alınmayanlar
+## 3. Robotistan'da satılmayanlar: sipariş edilmiyor, elden bulunacak
+
+16 Ara'da Robotistan'da aranıp bulunamayan ya da tükenmiş olanlar. **12 V adaptör olmadan cihaz çalışmaz.**
+
+| Ne | Nereden | Not |
+|---|---|---|
+| **12 V adaptör, en az 2 A**, fiş 5,5×2,1 mm, ortası + | Evdeki eski modem/monitör adaptörü | Üstündeki etikette 12 V yazmalı. İlk bağlamadan önce multimetreyle ölçün (E1). Robotistan'daki 12 V adaptörler tükenmiş ya da satışta değil |
+| Silikon hortum 3 mm iç × 5 mm dış, 1–2 m | Akvaryumcu / eczane / medikal | Pompanın kendi hortumu yetmezse |
+| Mikroskop lamı, 2+ adet | Okul laboratuvarı | Ölçüp dosyayı seçin: 75×25 ise `stl/v2/`, 76×26 ise `stl/v2/slide_76x26/` |
+| Akvaryum silikonu (%100, küf önleyicisiz) | Akvaryumcu / hırdavat | |
+| ~200 µm ağ | İnce naylon tül / süzgeç bezi | Göz açıklığı tahmini; yavruların geçip geçmediğine bakın |
+| Arka ışık | İkinci bir telefon/tabletin beyaz ekranı ya da evdeki LED panel | Denenmedi; parlaklık sabit kalmalı |
+| DS18B20 sıcaklık sensörü | Şimdilik yok | Robotistan'da tükendi. Cihaz onsuz çalışır, su sıcaklığı kaydedilmez |
+
+## 4. Bilerek alınmayanlar
 
 | Ürün | Neden |
 |---|---|
@@ -113,11 +101,6 @@ Adaptör gelince fişin ortasının **+** olduğunu multimetreyle ölçün (kabl
 
 ## Toplam
 
-| Mağaza | TL |
-|---|---|
-| Robotistan | ≈ 1.198 |
-| direnc.net | ≈ 558 |
-| Trendyol (birkaç satıcı) | ≈ 2.166 |
-| **Toplam (kargo hariç)** | **≈ 3.922** |
+**Robotistan, tek sepet: ≈ 1.198 TL** (kargo hariç; diyot paketi gerekirse +0,94 TL). Başka mağazadan sipariş yok.
 
 Değişen parçaların kablolamadaki karşılığı: LR7843 uç adları [`03-kablolama.md`](03-kablolama.md) ve [`hardware/wiring/README.md`](../../hardware/wiring/README.md).
