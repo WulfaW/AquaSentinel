@@ -2,6 +2,8 @@
 
 Güncel: 16 Ara 2026 (vidalar ve filament; fiyatlar 30 Kas'tan). Kaynak: [`hardware/bom.md`](../../hardware/bom.md) v3. Sepeti Kerem yapacak ([#2](https://github.com/WulfaW/AquaSentinel/issues/2)); fiyatlar KDV dahil, WulfaW tek tek kontrol etti. Yarışma kuralı: Robotistan satıyorsa oradan alınır.
 
+**16 Ara stok kontrolü:** şu dördü Robotistan'da **tükendi**: D4184 MOSFET modülü, DS18B20 sensörü, 4×6 cm perfboard, M-F jumper (20 cm). Listedeki diğer linkler stokta. Vida, somun ve pul fiyatları 16 Ara'nın, kalanlar 30 Kas'ın.
+
 **Durum işaretleri:** ✅ Robotistan, onaylandı · 🔎 Robotistan'da ara (bulunduysa link yok) · 🛒 Başka yerden · 🏠 Önce evde bak · ⏸ Beklemede
 
 ## 1. Ana sistem parçaları
@@ -59,10 +61,10 @@ Güncel: 16 Ara 2026 (vidalar ve filament; fiyatlar 30 Kas'tan). Kaynak: [`hardw
 | Isıyla daralan makaron 4,8 mm, 1 m | 1 | 15,00 | ✅ https://www.robotistan.com/4-mm-makaron-1-metre |
 | M3 × 8 mm vida (10'lu; her hücre için 4 + kelepçe) | 2 paket | 0,75 | ✅ https://www.robotistan.com/m3-8mm-ysb-yildiz-silindirik-bas-metrik-vida-10-adet |
 | M3 × 10 mm vida (10'lu) | 2 paket | 0,82 | ✅ https://www.robotistan.com/m3-10mm-ysb-yildiz-silindirik-bas-metrik-vida-10-adet |
-| M3 × 12 mm vida (12 adet gerekli: tepsi köşeleri) | 2 paket (10'lu) | — | 🔎 |
-| M3 × 25 mm vida (4 adet gerekli: kutu kulakları → ayak → taban) | 1 paket (10'lu) | — | 🔎 |
+| M3 × 12 mm vida (12 adet gerekli: tepsi köşeleri) | 2 paket (10'lu) | 1,34 | ✅ https://www.robotistan.com/m3-12mm-ysb-yildiz-silindirik-bas-metrik-vida-10-adet |
+| M3 × 30 mm vida (4 adet gerekli: kutu kulakları → ayak → taban; Robotistan'da 25 mm yok, 30 mm'nin fazlası tabanın altından çıkar) | 1 paket (10'lu) | 3,43 | ✅ https://www.robotistan.com/m3-30mm-ysb-yildiz-silindirik-bas-metrik-vida-10-adet |
 | M3 somun (50'li; 30 gerekli) | 1 | 0,96 | ✅ https://www.robotistan.com/m3-somun-50-adet |
-| M3 pul (4 gerekli; M3 × 25 ile) | 10 | — | 🔎 |
+| M3 pul (50'li; 4 gerekli) | 1 | 1,37 | ✅ https://www.robotistan.com/m3-pul-50-adet |
 | 0,5–0,75 mm² kablo, kırmızı/siyah | 2 m'şer | — | 🛒 |
 | Havya ve lehim teli | — | — | ✅ Ekipte var (30 Kas) |
 
@@ -111,7 +113,7 @@ PLA makarasını tart · ~~multimetre~~ (ekipte var) · ~~havya ve lehim teli~~ 
 | 2. Elektrik besleme (jack, şalter, 5 sigorta, 2 kondansatör) | 54,32 |
 | 3. Kontrol devresi (3 MOSFET, 100 nF, dirençler, 3 BC337) | 170,49 |
 | 4. Kullanıcı kontrolü (2 buzzer, buton) | 35,81 |
-| 5. Devre montajı (breadboard … somun; pul, M3 × 12 ve M3 × 25 hariç) | 303,76 |
+| 5. Devre montajı (breadboard … somun; pul, M3 × 12 ve M3 × 30 hariç) | 303,76 |
 | **Toplam** | **≈ 1.060,21 TL** |
 
-Multimetre ve havya ekipte olduğu için sepete eklenmiyor. 1.500 TL altında olduğu için kargo ücretli olabilir. Diyot (50'li paket ≈46 TL), M3 pul, M3 × 12 ve M3 × 25 toplama eklenmedi.
+Multimetre ve havya ekipte olduğu için sepete eklenmiyor. 1.500 TL altında olduğu için kargo ücretli olabilir. Diyot (50'li paket ≈46 TL), M3 pul, M3 × 12 ve M3 × 30 toplama eklenmedi.
