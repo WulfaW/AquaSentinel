@@ -1,6 +1,6 @@
 # Sipariş listesi (kategorilere göre)
 
-Güncel: 30 Kas 2026. Kaynak: [`hardware/bom.md`](../../hardware/bom.md) v3. Sepeti Kerem yapacak ([#2](https://github.com/WulfaW/AquaSentinel/issues/2)); fiyatlar KDV dahil, WulfaW tek tek kontrol etti. Yarışma kuralı: Robotistan satıyorsa oradan alınır.
+Güncel: 16 Ara 2026 (vidalar ve filament; fiyatlar 30 Kas'tan). Kaynak: [`hardware/bom.md`](../../hardware/bom.md) v3. Sepeti Kerem yapacak ([#2](https://github.com/WulfaW/AquaSentinel/issues/2)); fiyatlar KDV dahil, WulfaW tek tek kontrol etti. Yarışma kuralı: Robotistan satıyorsa oradan alınır.
 
 **Durum işaretleri:** ✅ Robotistan, onaylandı · 🔎 Robotistan'da ara (bulunduysa link yok) · 🛒 Başka yerden · 🏠 Önce evde bak · ⏸ Beklemede
 
@@ -59,8 +59,10 @@ Güncel: 30 Kas 2026. Kaynak: [`hardware/bom.md`](../../hardware/bom.md) v3. Sep
 | Isıyla daralan makaron 4,8 mm, 1 m | 1 | 15,00 | ✅ https://www.robotistan.com/4-mm-makaron-1-metre |
 | M3 × 8 mm vida (10'lu; her hücre için 4 + kelepçe) | 2 paket | 0,75 | ✅ https://www.robotistan.com/m3-8mm-ysb-yildiz-silindirik-bas-metrik-vida-10-adet |
 | M3 × 10 mm vida (10'lu) | 2 paket | 0,82 | ✅ https://www.robotistan.com/m3-10mm-ysb-yildiz-silindirik-bas-metrik-vida-10-adet |
-| M3 somun (50'li) | 1 | 0,96 | ✅ https://www.robotistan.com/m3-somun-50-adet |
-| M3 pul (10–20 adet) | 1 | — | 🔎 |
+| M3 × 12 mm vida (12 adet gerekli: tepsi köşeleri) | 2 paket (10'lu) | — | 🔎 |
+| M3 × 25 mm vida (4 adet gerekli: kutu kulakları → ayak → taban) | 1 paket (10'lu) | — | 🔎 |
+| M3 somun (50'li; 30 gerekli) | 1 | 0,96 | ✅ https://www.robotistan.com/m3-somun-50-adet |
+| M3 pul (4 gerekli; M3 × 25 ile) | 10 | — | 🔎 |
 | 0,5–0,75 mm² kablo, kırmızı/siyah | 2 m'şer | — | 🛒 |
 | Havya ve lehim teli | — | — | ✅ Ekipte var (30 Kas) |
 
@@ -78,7 +80,7 @@ Güncel: 30 Kas 2026. Kaynak: [`hardware/bom.md`](../../hardware/bom.md) v3. Sep
 
 | Ürün | Adet | Durum |
 |---|---|---|
-| PETG filament, doğal renk, katkısız (1 kg) | 1 | 🏠 Ekipte yoksa Robotistan'dan 743,79 TL |
+| PLA filament, doğal/düz renk, katkısız (tüm parçalar ≈ 570 g, yeniden baskı payıyla ≈ 740 g) | — | 🏠 Ekipte var, **satın alınmıyor** (önce makarayı tart). PETG yalnızca PLA hücre sızdırırsa veya PLA kutu 45 °C'yi geçerse, onayla |
 | Cam mikroskop lamı 75×25 mm | 6–10 | 🛒 "mikroskop lamı 75x25" |
 | ~200 µm naylon mesh (boyasız) | küçük parça | 🛒 "naylon filtre ağı 200 mikron" / "plankton ağı" |
 | %100 akvaryum silikonu (küf önleyicisiz) | 1 tüp | 🛒 |
@@ -99,7 +101,7 @@ Kamera kiti çekle alınacak ([#51](https://github.com/WulfaW/AquaSentinel/issue
 
 ## 9. Evde kontrol edilecekler
 
-PETG · ~~multimetre~~ (ekipte var) · ~~havya ve lehim teli~~ (ekipte var) · 1N400x diyotlar · USB şarj adaptörü · kablo bağları ve etiket · kauçuk titreşim pedi
+PLA makarasını tart · ~~multimetre~~ (ekipte var) · ~~havya ve lehim teli~~ (ekipte var) · 1N400x diyotlar · USB şarj adaptörü · kablo bağları ve etiket · kauçuk titreşim pedi
 
 ## Robotistan sepeti toplamı
 
@@ -109,7 +111,7 @@ PETG · ~~multimetre~~ (ekipte var) · ~~havya ve lehim teli~~ (ekipte var) · 1
 | 2. Elektrik besleme (jack, şalter, 5 sigorta, 2 kondansatör) | 54,32 |
 | 3. Kontrol devresi (3 MOSFET, 100 nF, dirençler, 3 BC337) | 170,49 |
 | 4. Kullanıcı kontrolü (2 buzzer, buton) | 35,81 |
-| 5. Devre montajı (breadboard … somun, pulsuz) | 303,76 |
+| 5. Devre montajı (breadboard … somun; pul, M3 × 12 ve M3 × 25 hariç) | 303,76 |
 | **Toplam** | **≈ 1.060,21 TL** |
 
-Multimetre ve havya ekipte olduğu için sepete eklenmiyor. 1.500 TL altında olduğu için kargo ücretli olabilir. Diyot (50'li paket ≈46 TL) ve M3 pul eklenmedi.
+Multimetre ve havya ekipte olduğu için sepete eklenmiyor. 1.500 TL altında olduğu için kargo ücretli olabilir. Diyot (50'li paket ≈46 TL), M3 pul, M3 × 12 ve M3 × 25 toplama eklenmedi.
