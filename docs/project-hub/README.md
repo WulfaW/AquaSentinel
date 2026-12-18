@@ -80,4 +80,4 @@ It refuses to ship a ZIP that contains `config.json`, `.env`, device keys or the
 - [ ] `scripts/build_submission.py` run with the final team name, media and Project Hub link; `dist/EKSIKLER.txt` lists no missing file and no placeholder
 - [ ] App Lab ZIP, schematic (`hardware/wiring/kicad/`: KiCad project + PDF), BOM, STL attached
 - [ ] Robotistan links in the components list wherever Robotistan sells the part
-- [ ] Published by **30 Dec**: engagement points (Respect, views, comments) are ranked against other teams
+- [ ] Published by **17 Jan 2027** (was 30 Dec): engagement points (Respect, views, comments) are ranked against other teams

@@ -1,6 +1,6 @@
 # AquaSentinel: proje belleği
 
-Güncel: **1 Aralık 2026** (son tarih ve Project Hub yayını **30 Aralık 2026**, yayın penceresi ~15 Ocak'ta kapanabilir). Kısa kurallar ve mimari özeti: [`CLAUDE.md`](CLAUDE.md). Burada karar gerekçeleri, durum ve yapılacaklar var. Gizli bilgi (token, anahtar, şifre, e-posta) bu dosyaya yazılmaz.
+Güncel: **1 Aralık 2026** (son tarih ve Project Hub yayını **17 Ocak 2027**: 30 Aralık'tan uzatıldı, 18 Ara'da ekip bildirdi). Kısa kurallar ve mimari özeti: [`CLAUDE.md`](CLAUDE.md). Burada karar gerekçeleri, durum ve yapılacaklar var. Gizli bilgi (token, anahtar, şifre, e-posta) bu dosyaya yazılmaz.
 
 ## 1. Durum (yaklaşık %35–40)
 

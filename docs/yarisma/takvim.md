@@ -1,5 +1,7 @@
 # 30 Aralık'a görev takvimi (gerçekçi plan)
 
+> **Teslim ve yayın tarihi 17 Ocak 2027'ye uzatıldı (18 Ara 2026'da ekip bildirdi; resmî duyuruyu doğrulayın).** Aşağıdaki "30 Aralık" ifadeleri eski tarihtir.
+
 **Hazırlandı: 1 Aralık 2026 (Salı).** [`docs/roadmap.md`](../roadmap.md)'deki ilk plan Ekim'de yazıldı ve donanımın Kasım'da geleceğini varsayıyordu; şu an **hiçbir parça sipariş edilmedi, hücre basılmadı.** Bu takvim o gerçeğe göre yeniden kuruldu. Kişi bazlı görevler [`docs/ekip/gorev-dagilimi.md`](../ekip/gorev-dagilimi.md) ve GitHub Issue'larında; bu dosya **tarih ve bağımlılık** görünümüdür.
 
 ## Hızlandırılamayan süreler

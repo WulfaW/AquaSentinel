@@ -1,6 +1,6 @@
 # Yarışma hazırlık dosyaları
 
-Teslim ve yayın: **30 Aralık 2026** (Arduino UNO Q Türkiye İnovasyon Proje Yarışması, Project Hub + maker.robotistan). Puanlama ve yükleme listesi: [`docs/competition-checklist.md`](../competition-checklist.md). Yazı taslakları: [`docs/project-hub/`](../project-hub/).
+Teslim ve yayın: **17 Ocak 2027** (30 Aralık'tan uzatıldı) (Arduino UNO Q Türkiye İnovasyon Proje Yarışması, Project Hub + maker.robotistan). Puanlama ve yükleme listesi: [`docs/competition-checklist.md`](../competition-checklist.md). Yazı taslakları: [`docs/project-hub/`](../project-hub/).
 
 | Dosya | Ne için | Kim kullanır |
 |---|---|---|

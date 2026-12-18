@@ -10,7 +10,7 @@
 
 # Proje
 
-AquaSentinel: *Daphnia magna* davranışını kamerayla izleyip su kirliliğini erken uyaran prototip (Arduino UNO Q yarışması, Robotistan Project Hub). **Son tarih ve yayın: 30 Aralık 2026.** Takım: WulfaW (yazılım, test, tedarik), Kerem (3B baskı, laboratuvar, biyoloji), Dorukhan (rolü belirsiz).
+AquaSentinel: *Daphnia magna* davranışını kamerayla izleyip su kirliliğini erken uyaran prototip (Arduino UNO Q yarışması, Robotistan Project Hub). **Son tarih ve yayın: 17 Ocak 2027 (30 Aralık'tan uzatıldı, 18 Ara).** Takım: WulfaW (yazılım, test, tedarik), Kerem (3B baskı, laboratuvar, biyoloji), Dorukhan (rolü belirsiz).
 
 ## Mimari (özet)
 
