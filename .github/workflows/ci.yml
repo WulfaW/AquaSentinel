@@ -38,7 +38,10 @@ jobs:
         # Headless OpenCV: the runner has no display libraries.
         run: |
           python -m pip install --upgrade pip
-          pip install opencv-python-headless numpy matplotlib pytest pyflakes manifold3d trimesh python-docx openpyxl
+          # manifold3d pinned to 3.x: 4.0.0 (9 Dec 2026) dropped FillRule, which
+          # hardware/enclosure/enclosure.py uses, and the printed parts were checked
+          # against 3.x. Porting means re-auditing the STLs, so not before the deadline.
+          pip install opencv-python-headless numpy matplotlib pytest pyflakes "manifold3d<4" trimesh python-docx openpyxl
 
       - name: Lint
         run: python -m pyflakes app/python vision scripts hardware/flow-cell hardware/camera-holder hardware/parts hardware/wiring hardware/enclosure hardware/assembly hardware/audit hardware/production docs/images
