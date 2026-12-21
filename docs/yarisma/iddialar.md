@@ -93,7 +93,7 @@ Her satırın testi [`fiziksel-dogrulama.md`](fiziksel-dogrulama.md) listesinded
 | MCU açılırken 10 kΩ pull-down'lar MOSFET'leri kapalı tutar | Devre kurulmadı | #11, Konu 4 |
 | MCU kilitlenirse sistem güvenli kalır | **Donanım watchdog'u yok** (Konu 1 yeniden araştırdı, 1 Ara: sketch için API yok; saf Zephyr Bridge'i kaldırıyor). Kilitlenme NORMAL'deyken olursa valf açık kalabilir. Önlem: bloklamayan döngü, elle ana şalter, Linux'ta `MCU link error` logu | T10, [`mcu-fault-injection-plan.md`](../mcu-fault-injection-plan.md) |
 | Pompa kalkışı kartı resetlemez (1000 µF) | Ölçülmedi | #11, Konu 4 |
-| DS18B20 UNO Q'da okunur | Forumda bilinen sorun; denenmedi | #11 |
+| DS18B20 UNO Q'da okunur | Forumda bilinen sorun; denenmedi. **16 Ara: Robotistan'da tükendi, siparişe girmedi** → ilk cihazda sıcaklık sensörü yok, su sıcaklığı kaydedilmiyor ve Q10 telafisi kapalı | #11 |
 | Kamera USB-C OTG ile kart VIN'den beslenirken çalışır | Kamera seçilmedi; şu an tablet Wi-Fi | #51, Konu 5 |
 | Akış hücresi v2 sızdırmaz, üst cam sökülebilir | Hiç basılmadı. Bağımsız STL denetimi ([`mekanik-denetim.md`](../mekanik-denetim.md), #66): 8 STL kapalı ve tek parça [Y]; `coupon_frame_fit` hatası düzeltildi; **piyasadaki 76 × 26 mm lamlar 75,4 × 25,4 mm cebe girmez** → elinizdeki lamı ölçüp `stl/v2/` ya da `stl/v2/slide_76x26/` seçin; dikenler havada başlıyor (bilinen risk) | #55, #56 |
 | Kamera tutucusu 22–155 mm ayarlanır ve rijit | Tasarlandı (`hardware/camera-holder/`, #66), basılmadı | #57 |
@@ -110,7 +110,9 @@ Her satırın testi [`fiziksel-dogrulama.md`](fiziksel-dogrulama.md) listesinded
 
 ## 4. Taslak metinlerde düzeltilecek ifadeler
 
-`docs/project-hub/project-hub-en.md` ve `maker-robotistan-tr.md` **4 Ara'da aşağıdaki tabloya göre düzeltildi**; doğrulanmayanlar `[TODO]` / `[YAPILACAK]` içinde. Taslaklar 15–21 Aralık'ta yeniden gözden geçirilecek (bkz. [`takvim.md`](takvim.md)); tablo, eski ifadeler geri gelmesin diye duruyor.
+`docs/project-hub/project-hub-en.md` ve `maker-robotistan-tr.md` **4 Ara'da aşağıdaki tabloya göre düzeltildi**; doğrulanmayanlar `[TODO]` / `[YAPILACAK]` içinde. Tablo, eski ifadeler geri gelmesin diye duruyor.
+
+**20 Ara gözden geçirmesi yapıldı** (takvimdeki 15–21 Aralık maddesi). 16–18 Aralık kararları iki taslağa da işlendi: D4184 → **LR7843**; kamera **ESP32-CAM OV5640** (tablet geliştirme yedeği); **DS18B20 ilk cihazda yok** (tükendi; su sıcaklığı kaydedilmiyor, Q10 telafisi kapalı); arka ışık LED paneli ya da beyaz ekranlı tablet; maliyet satırı tek Robotistan sepeti **≈ 2.540 TL** (16 Ara fiyatları, ödenmedi). "Yapım aşamaları" bölümüne bütünleşik cihazın **CAD görseli** eklendi, altında "basılmadı, monte edilmedi" yazıyor. Test sayıları 20 Ara'da yeniden koşuldu ve değişmedi: **123 pytest**, **59 SQL kontrolü**, **32 MCU testi** (2641 kontrol, test dosyası 4 Ara'dan beri değişmedi). Hâlâ **hiçbir [F] satırı yok**: parça sipariş edilmedi, hiçbir şey basılmadı.
 
 | Taslaktaki ifade | Sorun | Önerilen düzeltme |
 |---|---|---|

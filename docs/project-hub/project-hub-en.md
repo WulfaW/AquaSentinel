@@ -3,7 +3,7 @@
 > **Draft for Arduino Project Hub.** Paste section by section into the Project Hub editor.
 > `[TODO …]` marks a photo, video or result still to come from the lab. Images are listed in [README.md](README.md).
 >
-> **Claims checked on 4 Dec 2026** against [`docs/yarisma/iddialar.md`](../yarisma/iddialar.md): the software is tested, **nothing is physically verified** (no flow cell printed, no actuator or sensor wired). The story describes the design; before publishing, every hardware sentence must be backed by a test or removed.
+> **Claims re-checked on 20 Dec 2026** against [`docs/yarisma/iddialar.md`](../yarisma/iddialar.md): the software is tested, **nothing is physically verified** — no parts ordered, nothing printed, no actuator or sensor wired. The story describes the design; before publishing, every hardware sentence must be backed by a test or removed.
 
 ---
 
@@ -43,8 +43,8 @@ A few Daphnia live in a thin glass flow cell. Sample water is to be pumped throu
 
 `[TODO: a labelled photo of the real setup, to go with the diagram. The diagram shows Telegram and the "device silent" alert: remove them if they are not set up]`
 
-1. **Sense.** A peristaltic pump moves sample water through the flow cell; inside the pump the water only touches its tubing. The pump is meant to run in short pulses, because its full flow is too strong for the animals `[TODO: pulse setting confirmed with live animals]`. A white LED pad underneath lights the cell from behind.
-2. **Measure.** A camera feeds the UNO Q's Linux side (during development, a tablet streaming over Wi-Fi) `[TODO: the camera finally used]`. Computer vision compares each frame with a picture of the empty cell, by brightness or by colour, so an animal that *stops moving* is still counted. It follows each animal from frame to frame, and every 10 s works out the median swimming speed, the share of animals that are active, and where they are.
+1. **Sense.** A peristaltic pump moves sample water through the flow cell; inside the pump the water only touches its tubing. The pump is meant to run in short pulses, because its full flow is too strong for the animals `[TODO: pulse setting confirmed with live animals]`. A white panel underneath lights the cell from behind: an LED tracing pad, or a second tablet showing a white screen `[TODO: the backlight actually used]`.
+2. **Measure.** A camera feeds the UNO Q's Linux side over Wi-Fi: an ESP32-CAM OV5640 module in the build, with a tablet running DroidCam as the stand-in during development `[TODO: confirm once the camera is here and has been tried]`. Computer vision compares each frame with a picture of the empty cell, by brightness or by colour, so an animal that *stops moving* is still counted. It follows each animal from frame to frame, and every 10 s works out the median swimming speed, the share of animals that are active, and where they are.
 3. **Decide.** During the first windows in clean water, the detector learns what "normal" looks like. After that it scores every window against that baseline and adds up persistent deviations (a two-sided CUSUM). One slightly odd window does little; a sustained slowdown, or the sudden hyperactivity some toxicants cause first, builds up evidence.
 4. **Act.** When the evidence crosses the alarm threshold, the UNO Q's microcontroller stops the pump (and closes the valve, if fitted), sounds a buzzer and shows a warning on its built-in LED matrix. The live dashboard shows it all, in Turkish and English. `[TODO: keep only if the bot is set up and tried: the board also sends a Telegram message with a camera image to the team.]` Once the water is safe again, a person resets the alarm with the button on the device.
 
@@ -54,7 +54,7 @@ AquaSentinel uses both halves of the UNO Q for what each does best, and the spli
 
 | | Linux side (Qualcomm QRB2210) | Microcontroller (STM32U585) |
 |---|---|---|
-| **Job** | Camera, computer vision, anomaly detection, logging, uploads | Pump, valve, buzzer, reset button, water temperature, LED matrix |
+| **Job** | Camera, computer vision, anomaly detection, logging, uploads | Pump, valve, buzzer, reset button, LED matrix, water temperature (probe optional) |
 | **Why here** | Needs compute power and a network | Must react in real time, independently of Linux |
 | **Talks over** | Bridge (RPC): heartbeat every 2 s, alarm request, state and temperature queries | |
 
@@ -76,6 +76,10 @@ AquaSentinel uses both halves of the UNO Q for what each does best, and the spli
 
 ## Building it
 
+![The device as designed](../../hardware/assembly/renders/assembled_iso.png)
+
+*The whole device as designed: sample and waste jars in the spill tray, the pump, the flow cell on its light cabinet, the camera on its column, and the electronics enclosure on the dry side. This is the CAD model — **nothing has been printed or assembled yet**. Dimensioned drawings are in [`hardware/assembly/drawings/`](../../hardware/assembly/drawings/).* `[TODO: replace with a photo of the built device]`
+
 ### 1. The flow cell
 
 The cell is a 3D-printed frame closed by two glass microscope slides. The bottom one is glued flat under the frame; the top one is **removable**, is meant to seal against a silicone bead in a groove and is held by a printed clamp with four M3 screws, so the cell can be cleaned. The water layer is 4 mm deep (a 5 mm variant exists), so the animals stay close to the camera's focal plane. Two strips of about 200 µm mesh in slots keep the Daphnia in the 40 × 15 mm viewing chamber, and hose barbs are sized for 3 mm silicone tubing.
@@ -90,7 +94,7 @@ The cell is a 3D-printed frame closed by two glass microscope slides. The bottom
 
 ### 2. Electronics and wiring
 
-In the design, one 12 V, 3 A supply feeds the board and the actuators through a 3 A fuse (the LED pad has its own USB charger): the UNO Q through its VIN pin (always powered), and the pump and valve through a main switch and two D4184 MOSFET modules (a third is a spare). The switch cuts the pump and valve by hand without cutting power to Linux. Each load has a flyback diode and a 100 nF capacitor, with a 1000 µF capacitor at the modules.
+In the design, one 12 V, 3 A supply feeds the board and the actuators through a 3 A fuse (the backlight and the camera have their own supplies): the UNO Q through its VIN pin (always powered), and the pump and valve through a main switch and two LR7843 MOSFET modules (a third is a spare). The switch cuts the pump and valve by hand without cutting power to Linux. Each load has a flyback diode and a 100 nF capacitor, with a 1000 µF capacitor at the modules.
 
 ![Wiring schematic](../../hardware/wiring/kicad/aquasentinel.png)
 
@@ -98,7 +102,7 @@ In the design, one 12 V, 3 A supply feeds the board and the actuators through a 
 
 | UNO Q pin | Connected to |
 |---|---|
-| D2 | DS18B20 water temperature probe (4.7 kΩ pull-up) `[TODO: confirm it reads on the UNO Q]` |
+| D2 | DS18B20 water temperature probe (4.7 kΩ pull-up) — **not in the first build**: the part was out of stock and the device runs without it, logging no water temperature `[TODO: fit it and confirm it reads on the UNO Q, if one is bought]` |
 | D4 | Reset button |
 | D5 | MOSFET → 12 V normally-closed valve, if fitted (+ 1N4007 flyback diode, 10 kΩ pull-down) |
 | D6 | MOSFET → 12 V peristaltic pump (+ 1N4007 flyback diode, 10 kΩ pull-down) |
@@ -127,7 +131,7 @@ All code is in the project repository `[TODO: public GitHub link]`.
 | **Vision** (Python + OpenCV) | Detection against an empty-cell background, frame-to-frame tracking, behaviour metrics per 10 s window |
 | **Anomaly detector** | Robust baseline (median and MAD), two-sided CUSUM; the alarm latches until a human resets it |
 | **Telemetry** | Uploads every judged window to Supabase from a background thread and buffers in SQLite when offline. Detection and the pump/valve decision don't need the internet. |
-| **Dashboard** (Next.js) | Live state, speed with its normal range, activity, evidence score, temperature, camera image, event log, browser alerts, CSV download, Turkish / English. Team login to request an alarm reset (recorded only). |
+| **Dashboard** (Next.js) | Live state, speed with its normal range, activity, evidence score, water temperature (when a probe is fitted), camera image, event log, browser alerts, CSV download, Turkish / English. Team login to request an alarm reset (recorded only). |
 | **Telegram** `[TODO: keep only if set up]` | Messages on warning, alarm (with the camera image), fail-safe and back to normal |
 | **Lab tools** (laptop) | Replay a recorded video through the same vision and detector code, set the scale by clicking two points on a ruler, generate test videos with a known answer, and analyse long clean-water runs to choose the alarm thresholds |
 
@@ -149,7 +153,7 @@ All code is in the project repository `[TODO: public GitHub link]`.
 - The microcontroller's safety rules are plain C++, so 32 tests (2641 checks) run them on a laptop. They cover booting with the water off, the 6 s timeout, the pump pulses, the latched alarm, never restarting by itself, the `millis()` rollover after 49 days and the button debounce.
 - The dashboard is built and the firmware is compiled for the UNO Q.
 
-`[TODO: update the test counts before publishing]`
+`[TODO: re-run the three test commands and update these counts just before publishing; last checked 20 Dec 2026]`
 
 ---
 
@@ -191,10 +195,11 @@ On 28 November the vision app ran on the UNO Q with a tablet as the camera, watc
 | | |
 |---|---|
 | Arduino UNO Q | competition kit |
-| Parts from Robotistan (pump, MOSFET modules, temperature probe, buzzer, button, wiring and small parts) | planned cart ≈ 1,060 TL (30 Nov 2026) `[TODO: amount actually paid]` |
-| PLA filament | about 570 g for all printed parts (estimate) `[TODO: weight actually used and price]` |
-| Camera, valve (if fitted), 12 V supply, LED pad, tubing and other parts from other suppliers | `[TODO: actual prices paid]` |
-| Glass slides, mesh, Daphnia | `[TODO: source and price]` |
+| Parts from Robotistan: pump, camera, MOSFET modules, buzzer, button, fuse, switch, wiring and small parts | one cart ≈ 2,540 TL (prices checked 16 Dec 2026; shipping free above 1,500 TL) `[TODO: amount actually paid]` |
+| PLA filament | about 570 g of printed parts, 740 g with waste (estimate), from the team's own spool `[TODO: weight actually used]` |
+| From home, school or a local shop | 12 V supply, backlight, sample and waste jars, spill tray, base board, glass slides, tubing, aquarium silicone, mesh `[TODO: anything that had to be bought]` |
+| Valve and temperature probe | not ordered: the valve must open at zero pressure and is still being chosen, the DS18B20 was out of stock `[TODO: prices, if bought]` |
+| Daphnia | `[TODO: source and price]` |
 | **Running costs** | **0 TL** planned: database, dashboard hosting and Telegram have free plans |
 
 `[TODO: total, and a sentence comparing it with the price of commercial biological early-warning systems, with a source]`
@@ -210,7 +215,7 @@ On 28 November the vision app ran on the UNO Q with a tablet as the camera, watc
 - A behaviour change says "something is wrong", not *what* is wrong. A real installation would pair it with a lab analysis after each alarm.
 - The microcontroller has **no hardware watchdog** in the current UNO Q sketch environment. The heartbeat catches a frozen Linux side, but not a frozen microcontroller; the manual switch is the backup.
 - Without a valve, stopping the water relies on the stopped pump's rollers holding the tube closed `[TODO: measured leak-through]`.
-- Swimming speed depends on temperature. The detector can compensate for it (Q10 normalisation to 20 °C, tested in simulation). It stays off until our own baseline run has measured the animals' real Q10.
+- Swimming speed depends on temperature. The detector can compensate for it (Q10 normalisation to 20 °C, tested in simulation), but the first build has **no temperature probe fitted**, so the water temperature is neither logged nor compensated and the room has to be kept at a steady temperature instead.
 - Speeds in mm/s depend on a scale calibration, and animals at different depths appear at slightly different scales.
 - Daphnia are delicate and need care (temperature, feeding, replacing animals). A longer-term version would automate the exchange of animals.
 
