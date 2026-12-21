@@ -3,7 +3,7 @@
 > Katılımcı kılavuzundaki e-posta şablonuna göre hazırlandı. Bilgiler **Project Hub'a girilenlerle birebir aynı** olmalıdır.
 > `[YAPILACAK …]` ile işaretli yerler laboratuvar sonuçları, fotoğraflar ve takım bilgileriyle doldurulacak.
 >
-> **İddialar 4 Ara 2026'da** [`docs/yarisma/iddialar.md`](../yarisma/iddialar.md) ile karşılaştırıldı: yazılım testli, **fiziksel olarak hiçbir şey doğrulanmadı** (akış hücresi basılmadı, aktüatör ve sensör bağlanmadı). Metin tasarımı anlatır; yayından önce donanımla ilgili her cümle bir teste dayanmalı ya da silinmeli.
+> **İddialar 20 Ara 2026'da yeniden** [`docs/yarisma/iddialar.md`](../yarisma/iddialar.md) ile karşılaştırıldı: yazılım testli, **fiziksel olarak hiçbir şey doğrulanmadı** — parçalar sipariş edilmedi, hiçbir şey basılmadı, aktüatör ve sensör bağlanmadı. Metin tasarımı anlatır; yayından önce donanımla ilgili her cümle bir teste dayanmalı ya da silinmeli.
 
 ---
 
@@ -21,7 +21,7 @@
 > **Proje Kategorisi:** Sosyal ve Çevresel Etki
 > **Kısa Proje Açıklaması:** Su pirelerini (*Daphnia magna*) canlı toksisite sensörü olarak kullanan bir su güvenliği cihazı. Arduino UNO Q, kamera görüntülerinden hayvanların yüzme davranışını ölçer; davranış kalıcı olarak değiştiğinde numune pompasını kendi başına durduracak ve yerel alarm verecek şekilde tasarlandı.
 >
-> **Kullanılan Cihaz ve Bileşenler:** Arduino UNO Q, kamera [YAPILACAK: kullanılan model], 12 V peristaltik pompa, 12 V normalde kapalı solenoid vana [YAPILACAK: yalnızca alınıp denendiyse], D4184 MOSFET modülleri, DS18B20 su geçirmez sıcaklık sensörü, aktif buzzer, buton, ana şalter, sigorta, LED arka ışık, 3D baskı akış hücresi (cam lamlar, yaklaşık 200 µm ağ) [YAPILACAK: kesin liste `hardware/bom.md` ile eşleşmeli]
+> **Kullanılan Cihaz ve Bileşenler:** Arduino UNO Q, ESP32-CAM OV5640 kamera [YAPILACAK: gelip denendikten sonra doğrula], 12 V peristaltik pompa, 12 V normalde kapalı solenoid vana [YAPILACAK: yalnızca alınıp denendiyse], LR7843 MOSFET modülleri, aktif buzzer, buton, ana şalter, sigorta, LED arka ışık, 3D baskı akış hücresi (cam lamlar, yaklaşık 200 µm ağ), DS18B20 su sıcaklığı sensörü [YAPILACAK: yalnızca alınıp takıldıysa] [YAPILACAK: kesin liste `hardware/bom.md` ile eşleşmeli]
 > **Kullanılan Donanım/Araçlar:** 3D yazıcı, lehim makinesi, multimetre [YAPILACAK]
 > **Kullanılan Yazılım ve Platformlar:** Arduino App Lab, Python, OpenCV, Supabase, Next.js [YAPILACAK: kurulduysa Telegram]
 >
@@ -61,8 +61,8 @@ Birkaç Daphnia, ince cam pencereli bir akış hücresinde yaşar. Numune suyunu
 
 [YAPILACAK: şemanın yanına gerçek düzeneğin etiketli bir fotoğrafı. Şemada Telegram ve "cihaz sessiz" uyarısı var: kurulmadılarsa şemadan çıkar]
 
-1. **Algıla:** Peristaltik pompa numune suyunu akış hücresinden geçirir; pompanın içinde su yalnızca hortuma dokunur. Pompanın tam debisi hayvanlar için fazla güçlü olduğundan pompa kısa darbelerle çalışacak şekilde tasarlandı [YAPILACAK: darbe ayarı canlı hayvanla doğrulanacak]. Alttaki beyaz LED panel hücreyi arkadan aydınlatır.
-2. **Ölç:** Bir kamera, UNO Q'nun Linux tarafına görüntü gönderir (geliştirme sırasında Wi-Fi üzerinden yayın yapan bir tablet) [YAPILACAK: sonunda kullanılan kamera]. Görüntü işleme her kareyi boş hücrenin görüntüsüyle parlaklık ya da renk farkına göre karşılaştırır; böylece *hareketsiz kalan* hayvan da sayılır. Her hayvanı kareden kareye izler ve her 10 saniyede medyan yüzme hızını, aktif hayvan oranını ve hayvanların konumunu hesaplar.
+1. **Algıla:** Peristaltik pompa numune suyunu akış hücresinden geçirir; pompanın içinde su yalnızca hortuma dokunur. Pompanın tam debisi hayvanlar için fazla güçlü olduğundan pompa kısa darbelerle çalışacak şekilde tasarlandı [YAPILACAK: darbe ayarı canlı hayvanla doğrulanacak]. Alttaki beyaz bir yüzey hücreyi arkadan aydınlatır: LED çizim paneli ya da beyaz ekran gösteren ikinci bir tablet [YAPILACAK: gerçekte kullanılan arka ışık].
+2. **Ölç:** Bir kamera, UNO Q'nun Linux tarafına Wi-Fi üzerinden görüntü gönderir: cihazda ESP32-CAM OV5640 modülü, geliştirme sırasında ise DroidCam çalıştıran bir tablet [YAPILACAK: kamera gelip denendikten sonra doğrula]. Görüntü işleme her kareyi boş hücrenin görüntüsüyle parlaklık ya da renk farkına göre karşılaştırır; böylece *hareketsiz kalan* hayvan da sayılır. Her hayvanı kareden kareye izler ve her 10 saniyede medyan yüzme hızını, aktif hayvan oranını ve hayvanların konumunu hesaplar.
 3. **Karar ver:** Temiz sudaki ilk pencerelerde dedektör "normal"in neye benzediğini öğrenir. Ardından her ölçümü bu referansla karşılaştırır ve kalıcı sapmaları biriktirir (iki yönlü CUSUM). Biraz tuhaf tek bir ölçüm pek bir şey değiştirmez; kalıcı bir yavaşlama ya da bazı toksik maddelerin ilk yol açtığı ani hiperaktivite kanıt biriktirir.
 4. **Harekete geç:** Kanıt alarm eşiğini aştığında UNO Q'nun mikrodenetleyicisi pompayı durdurur (takılıysa vanayı kapatır), buzzer'ı çalar ve kart üzerindeki LED matriste uyarı gösterir. Canlı panel her şeyi Türkçe ve İngilizce gösterir. [YAPILACAK: yalnızca bot kurulup denendiyse: kart ayrıca ekibe kamera görüntüsüyle birlikte Telegram mesajı gönderir.] Su tekrar güvenli olduğunda bir kişi alarmı cihazdaki butona basarak sıfırlar.
 
@@ -70,7 +70,7 @@ Birkaç Daphnia, ince cam pencereli bir akış hücresinde yaşar. Numune suyunu
 
 | | Linux tarafı (Qualcomm QRB2210) | Mikrodenetleyici (STM32U585) |
 |---|---|---|
-| **Görevi** | Kamera, görüntü işleme, anomali tespiti, kayıt, veri gönderimi | Pompa, vana, buzzer, sıfırlama butonu, su sıcaklığı, LED matris |
+| **Görevi** | Kamera, görüntü işleme, anomali tespiti, kayıt, veri gönderimi | Pompa, vana, buzzer, sıfırlama butonu, LED matris, su sıcaklığı (sensör isteğe bağlı) |
 | **Neden burada** | İşlem gücü ve ağ bağlantısı gerekir | Gerçek zamanlı tepki vermeli, Linux'tan bağımsız çalışmalı |
 | **Haberleşme** | Bridge (RPC): 2 saniyede bir "hayattayım" sinyali, alarm isteği, durum ve sıcaklık sorgusu | |
 
@@ -89,6 +89,10 @@ Aşağıdaki güvenlik kuralları yazılımda test edildi; kablolanmış cihazda
 
 ### 4. Yapım aşamaları
 
+![Tasarlandığı hâliyle cihaz](../../hardware/assembly/drawings/device_general_arrangement.png)
+
+*Cihazın tasarımı: sızıntı tepsisinde numune ve atık kapları, pompa, ışık kabininin üstünde akış hücresi, kolon üzerinde kamera ve kuru tarafta elektronik kutusu. Bu bir **CAD çizimidir; hiçbir parça henüz basılmadı ya da monte edilmedi**.* [YAPILACAK: bitmiş cihazın fotoğrafıyla değiştir]
+
 **Akış hücresi:** 3D baskı çerçeve ve iki cam mikroskop lamı. Alt lam çerçevenin düz alt yüzüne yapıştırılır. Üst lam **sökülebilir**: bir oluktaki silikon şeritle sızdırmazlık sağlaması hedeflenir ve dört M3 vidalı basılı bir kelepçeyle bastırılır, böylece hücre temizlenebilir. Su katmanı 4 mm'dir (5 mm'lik seçenek de var), böylece hayvanlar kameranın odak düzlemine yakın kalır. Yuvalara yerleşen iki adet yaklaşık 200 µm ağ şerit Daphnia'ları 40 × 15 mm'lik izleme haznesinde tutar; hortum girişleri 3 mm silikon hortuma göre ölçülendirildi. Model parametriktir (Python) ve PLA ile köprüsüz basılacak şekilde tasarlandı. En riskli ayrıntı hortum dikenleri olduğu için önce küçük deneme parçaları basılacak [YAPILACAK: kullanılan malzeme ve destek, baskı sonucu, sızdırmazlık testi]. Gerçek ölçümlerden önce bitmiş hücre 48 saat kültür suyunda bekletilecek ve bu sudaki Daphnia'lar kontrol grubuyla karşılaştırılacaktır [YAPILACAK: sonuç].
 
 ![Akış hücresi kesitleri](../../hardware/flow-cell/preview_v2_d4.png)
@@ -97,7 +101,7 @@ Aşağıdaki güvenlik kuralları yazılımda test edildi; kablolanmış cihazda
 
 ### 5. Bağlantılar
 
-Tasarımda tek bir 12 V 3 A adaptör, 3 A sigorta üzerinden kartı ve aktüatörleri besler (LED panelin ayrı USB adaptörü vardır): UNO Q'yu VIN pininden (hep açık), pompa ve vanayı ise bir ana şalter ve iki D4184 MOSFET modülü (üçüncüsü yedek) üzerinden. Şalter, Linux'un elektriğini kesmeden pompa ve vanayı elle keser. Her yükün üzerinde ters akım diyodu ve 100 nF kondansatör, modüllerin girişinde 1000 µF kondansatör bulunur.
+Tasarımda tek bir 12 V 3 A adaptör, 3 A sigorta üzerinden kartı ve aktüatörleri besler (arka ışığın ve kameranın kendi beslemeleri vardır): UNO Q'yu VIN pininden (hep açık), pompa ve vanayı ise bir ana şalter ve iki LR7843 MOSFET modülü (üçüncüsü yedek) üzerinden. Şalter, Linux'un elektriğini kesmeden pompa ve vanayı elle keser. Her yükün üzerinde ters akım diyodu ve 100 nF kondansatör, modüllerin girişinde 1000 µF kondansatör bulunur.
 
 ![Bağlantı şeması](../../hardware/wiring/kicad/aquasentinel.png)
 
@@ -105,7 +109,7 @@ Tasarımda tek bir 12 V 3 A adaptör, 3 A sigorta üzerinden kartı ve aktüatö
 
 | UNO Q pini | Bağlantı |
 |---|---|
-| D2 | DS18B20 su sıcaklığı sensörü (4,7 kΩ pull-up) [YAPILACAK: UNO Q'da okunduğunu doğrula] |
+| D2 | DS18B20 su sıcaklığı sensörü (4,7 kΩ pull-up) — **ilk cihazda yok**: parça tükenmişti, cihaz onsuz çalışıyor ve su sıcaklığı kaydedilmiyor [YAPILACAK: alınırsa tak ve UNO Q'da okunduğunu doğrula] |
 | D4 | Sıfırlama butonu |
 | D5 | MOSFET → 12 V normalde kapalı vana, takılırsa (+ 1N4007 diyot, 10 kΩ pull-down) |
 | D6 | MOSFET → 12 V peristaltik pompa (+ 1N4007 diyot, 10 kΩ pull-down) |
@@ -130,7 +134,7 @@ Elektronik, döküntü tepsisinin yanında ayaklar üzerinde yükseltilmiş **3D
 - **Görüntü işleme (Python + OpenCV):** boş hücre referansına göre tespit, kareden kareye takip, her 10 saniyede davranış ölçümleri.
 - **Anomali dedektörü:** sağlam istatistikle (medyan, MAD) referans ve iki yönlü CUSUM. Alarm, bir insan sıfırlayana kadar kilitli kalır.
 - **Veri gönderimi:** Değerlendirilen her ölçüm arka planda Supabase'e gönderilir; internet yoksa SQLite'ta biriktirilir. Tespit ve pompa/vana kararı internete bağlı değildir.
-- **Canlı panel (Next.js):** anlık durum, normal aralığıyla birlikte yüzme hızı, aktivite, kanıt skoru, sıcaklık, kamera görüntüsü, olay günlüğü, tarayıcı bildirimleri, CSV indirme; Türkçe ve İngilizce. Ekip girişiyle alarm sıfırlama isteği bırakılır (yalnızca kaydedilir).
+- **Canlı panel (Next.js):** anlık durum, normal aralığıyla birlikte yüzme hızı, aktivite, kanıt skoru, su sıcaklığı (sensör takılıysa), kamera görüntüsü, olay günlüğü, tarayıcı bildirimleri, CSV indirme; Türkçe ve İngilizce. Ekip girişiyle alarm sıfırlama isteği bırakılır (yalnızca kaydedilir).
 - **Telegram** [YAPILACAK: yalnızca kurulduysa]: uyarıda, alarmda (kamera görüntüsüyle), güvenli moda geçişte ve normale dönüşte ekibe mesaj.
 - **Laboratuvar araçları (bilgisayarda):** kaydedilmiş bir videoyu kartla aynı görüntü işleme ve dedektör kodundan geçirme, cetvel üzerinde iki noktaya tıklayarak ölçek ayarlama, doğru cevabı bilinen test videoları üretme ve alarm eşiklerini seçmek için uzun temiz su kayıtlarını analiz etme.
 - **Herkese açık ama suyu başlatamayan bir panel:** Jüri dahil herkes canlı paneli hesap açmadan izleyebilir. Yazma izinleri doğrudan veritabanında kilitlidir:
@@ -143,7 +147,7 @@ Elektronik, döküntü tepsisinin yanında ayaklar üzerinde yükseltilmiş **3D
   - mikrodenetleyicinin güvenlik kuralları sade C++ ile yazıldığı için bilgisayarda 32 testle (2641 kontrol) sınanır: su kapalı açılış, 6 saniyelik zaman aşımı, pompa darbeleri, kilitli alarm, kendiliğinden asla yeniden başlatmama, 49 gün sonra `millis()` sayacının başa dönmesi ve buton titreşimi
   - panelin derlenmesi ve UNO Q için firmware derlemesi
 
-[YAPILACAK: yayından önce test sayılarını güncelle]
+[YAPILACAK: yayından hemen önce üç test komutunu yeniden çalıştırıp sayıları güncelle; son kontrol 20 Ara 2026]
 
 ![Canlı panel](../../dashboard/screenshot-demo-tr.jpg)
 
@@ -184,10 +188,11 @@ Asıl açık soru yanlış alarmlar. Sentetik çalışmamız, bunların sıklı�
 | | |
 |---|---|
 | Arduino UNO Q | yarışma kiti |
-| Robotistan'dan parçalar (pompa, MOSFET modülleri, sıcaklık sensörü, buzzer, buton, kablolar ve küçük parçalar) | planlanan sepet ≈ 1.060 TL (30 Kasım 2026) [YAPILACAK: gerçekte ödenen] |
-| PLA filament | tüm basılı parçalar için yaklaşık 570 g (tahmin) [YAPILACAK: gerçekte kullanılan ağırlık ve fiyat] |
-| Diğer tedarikçilerden kamera, vana (takılırsa), 12 V adaptör, LED panel, hortum ve diğer parçalar | [YAPILACAK: gerçekte ödenen fiyatlar] |
-| Cam lamlar, ağ, Daphnia | [YAPILACAK: kaynak ve fiyat] |
+| Robotistan'dan parçalar: pompa, kamera, MOSFET modülleri, buzzer, buton, sigorta, şalter, kablolar ve küçük parçalar | tek sepet ≈ 2.540 TL (fiyatlar 16 Aralık 2026'da kontrol edildi; 1.500 TL üzeri kargo ücretsiz) [YAPILACAK: gerçekte ödenen] |
+| PLA filament | basılı parçalar yaklaşık 570 g, fireyle 740 g (tahmin); ekibin kendi makarasından [YAPILACAK: gerçekte kullanılan ağırlık] |
+| Evden, okuldan ya da mahalleden | 12 V adaptör, arka ışık, numune ve atık kabı, sızıntı tepsisi, taban levhası, cam lamlar, hortum, akvaryum silikonu, ağ [YAPILACAK: satın alınması gerekenler] |
+| Vana ve sıcaklık sensörü | sipariş edilmedi: vananın 0 bar'da açması gerekiyor ve model hâlâ seçiliyor, DS18B20 tükenmişti [YAPILACAK: alınırsa fiyatlar] |
+| Daphnia | [YAPILACAK: kaynak ve fiyat] |
 | **İşletme maliyeti** | planlanan **0 TL**: veritabanı, panel barındırma ve Telegram'ın ücretsiz planları var |
 
 [YAPILACAK: toplam tutar ve ticari biyolojik erken uyarı sistemlerinin fiyatıyla, kaynak göstererek bir karşılaştırma cümlesi]
@@ -201,7 +206,7 @@ Asıl açık soru yanlış alarmlar. Sentetik çalışmamız, bunların sıklı�
 - Davranış değişimi "bir sorun var" der; sorunun *ne* olduğunu söylemez. Gerçek bir kurulumda her alarmdan sonra laboratuvar analizi yapılmalıdır.
 - Mikrodenetleyicinin, UNO Q'nun bugünkü sketch ortamında **donanım watchdog'u yoktur**. "Hayattayım" sinyali donmuş Linux tarafını yakalar, donmuş mikrodenetleyiciyi yakalamaz; yedek önlem elle şalterdir.
 - Vana olmadan suyun durması, duran pompanın makaralarının hortumu kapalı tutmasına dayanır [YAPILACAK: ölçülen sızıntı].
-- Yüzme hızı sıcaklığa bağlıdır. Dedektör bunu telafi edebilir (Q10 ile 20 °C'ye normalizasyon, simülasyonda sınandı). Kendi temiz su kaydımız hayvanların gerçek Q10 değerini ölçene kadar kapalıdır.
+- Yüzme hızı sıcaklığa bağlıdır. Dedektör bunu telafi edebilir (Q10 ile 20 °C'ye normalizasyon, simülasyonda sınandı), ancak ilk cihazda **sıcaklık sensörü takılı değil**: su sıcaklığı ne kaydediliyor ne de telafi ediliyor, bunun yerine odanın sıcaklığı sabit tutulmalı.
 - mm/sn cinsinden hızlar ölçek kalibrasyonuna bağlıdır; farklı derinlikteki hayvanlar biraz farklı ölçekte görünür.
 - Daphnia hassastır ve bakım ister (sıcaklık, besleme, hayvanların değiştirilmesi). Uzun süreli bir sürümde hayvan değişimi otomatikleştirilebilir.
 
