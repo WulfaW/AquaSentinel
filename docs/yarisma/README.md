@@ -1,6 +1,6 @@
 # Yarışma hazırlık dosyaları
 
-Teslim ve yayın: **17 Ocak 2027** (30 Aralık'tan uzatıldı) (Arduino UNO Q Türkiye İnovasyon Proje Yarışması, Project Hub + maker.robotistan). Puanlama ve yükleme listesi: [`docs/competition-checklist.md`](../competition-checklist.md). Yazı taslakları: [`docs/project-hub/`](../project-hub/).
+Teslim ve yayın: **17 Ocak 2027** (Arduino UNO Q Türkiye İnovasyon Proje Yarışması, Project Hub + maker.robotistan). Tarihi ekip bildirdi, resmî duyuru doğrulanacak. Puanlama ve yükleme listesi: [`docs/competition-checklist.md`](../competition-checklist.md). Yazı taslakları: [`docs/project-hub/`](../project-hub/).
 
 | Dosya | Ne için | Kim kullanır |
 |---|---|---|
@@ -10,9 +10,9 @@ Teslim ve yayın: **17 Ocak 2027** (30 Aralık'tan uzatıldı) (Arduino UNO Q T�
 | [`dayanim-testi-48s.md`](dayanim-testi-48s.md) | Yazdırılabilir 48 saat test formu (sızıntı / malzeme / sistem) | Laboratuvar |
 | [`risk-matrisi.md`](risk-matrisi.md) | Proje riskleri + arıza senaryoları (FMEA) | Planlama, jüri |
 | [`juri-sorulari.md`](juri-sorulari.md) | Olası jüri soruları ve kanıta bağlı cevaplar | Sunum |
-| [`takvim.md`](takvim.md) | 30 Aralık'a gerçekçi takvim, kapılar, B planı | Planlama |
+| [`takvim.md`](takvim.md) | Ocak planı ve arşivdeki Aralık takvimi | Planlama |
 
-Sistem mimarisi: [`docs/architecture.md`](../architecture.md). Laboratuvar adımları: [`docs/ekip/`](../ekip/) rehberleri 01–08.
+Sistem mimarisi: [`docs/architecture.md`](../architecture.md). Laboratuvar adımları: [`docs/ekip/`](../ekip/) rehberleri 01–09.
 
 ## İlgili ayrıntılı belgeler (1 Aralık çalışmaları)
 

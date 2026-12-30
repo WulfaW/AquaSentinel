@@ -1,5 +1,7 @@
 # PROJECT_HANDOFF — AquaSentinel
 
+> **Geçmiş belge (1 Aralık).** Güncel durum [`MEMORY.md`](MEMORY.md) içinde; yayın tarihi artık **17 Ocak 2027**.
+
 Hazırlanma: **1 Aralık 2026**, Claude Projects bulut oturumundan local Claude Code oturumuna devir. Son tarih ve Project Hub yayını: **30 Aralık 2026**.
 Bu dosya, bulut oturumunda (1 Aralık) yapılan her şeyin özetidir. Kalıcı kararlar ve gerekçeler [`MEMORY.md`](MEMORY.md), kısa kurallar [`CLAUDE.md`](CLAUDE.md) içindedir. **Bu dosyada token, şifre, anahtar veya secret yoktur, eklenmez.**
 

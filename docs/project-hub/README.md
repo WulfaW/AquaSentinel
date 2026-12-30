@@ -22,7 +22,7 @@ Documentation is the biggest part of the score that doesn't depend on the hardwa
 
 ## What the texts may claim
 
-Every claim must match a line in [`../yarisma/iddialar.md`](../yarisma/iddialar.md). The flow cell is **v2** (3D-printed frame, glass slides, removable top slide with clamp); the old acrylic render (`hardware/flow-cell/renders/akis_hucresi_parcalar.png`) shows a design that is not being built, so don't publish it. The valve, Telegram, the "device silent" alert and the final camera stay inside `[TODO]` / `[YAPILACAK]` until bought or set up and tried. The system diagram shows Telegram and the alert: edit it if they are dropped.
+Every claim must match a line in [`../yarisma/iddialar.md`](../yarisma/iddialar.md). The flow cell is **v2** (3D-printed frame, glass slides, removable top slide with clamp); the old acrylic render (`hardware/flow-cell/renders/akis_hucresi_parcalar.png`) shows a design that is not being built, so don't publish it. The ESP32-CAM is the primary camera. Telegram alerts reach the group. Verify the separate "device silent" alert before including it. D5 is reserved. The pump is unwired and flow after shutdown has not been tested. Check diagrams against the actual build.
 
 ## Images
 
@@ -40,15 +40,15 @@ Already in the repo:
 
 Still needed from the lab (`[TODO]` in the drafts):
 
-- [ ] Cover: the finished device, LED matrix showing OK
-- [ ] Short clip of Daphnia swimming in the flow cell, ideally with the tracking overlay
+- [ ] Cover: the current build with the LED matrix as it appeared during the demo
+- [ ] Tracking overlay from a live run, if available. Otherwise show the dry fit and the safety demo, explicitly labelled as animal-free.
 - [ ] Building the flow cell: printed frame, gluing, mesh, finished cell with tubing
 - [ ] Finished wiring and enclosure
 - [ ] Dashboard screenshot from the real device during a test
-- [ ] Demo video: normal → pollutant → speed drops → ALARM → flow stops → reset. Shot list, narration (TR) and subtitles (EN): [team guide 05](../ekip/05-demo-videosu.md)
+- [ ] Demo video: show the actual response. If no live animals are available, say so and film the safety demo (FAILSAFE, buzzer, Telegram). [Shot list, Turkish narration and English subtitles](../ekip/05-demo-videosu.md)
 - [ ] Wiring schematic re-exported as v2 (`python hardware/wiring/kicad/generate.py --export`, needs KiCad)
 - [ ] Team photo
-- [ ] Results: baseline, dose-response, OECD 202 comparison, fail-safe tests, animal survival
+- [ ] Report only completed runs. State explicitly if baseline and pollutant tests were skipped.
 
 ## Building the submission files
 
@@ -80,4 +80,4 @@ It refuses to ship a ZIP that contains `config.json`, `.env`, device keys or the
 - [ ] `scripts/build_submission.py` run with the final team name, media and Project Hub link; `dist/EKSIKLER.txt` lists no missing file and no placeholder
 - [ ] App Lab ZIP, schematic (`hardware/wiring/kicad/`: KiCad project + PDF), BOM, STL attached
 - [ ] Robotistan links in the components list wherever Robotistan sells the part
-- [ ] Published by **17 Jan 2027** (was 30 Dec): engagement points (Respect, views, comments) are ranked against other teams
+- [ ] Published by **17 Jan 2027** (team report, check the official announcement): engagement points (Respect, views, comments) are ranked against other teams

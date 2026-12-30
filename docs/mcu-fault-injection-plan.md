@@ -4,11 +4,11 @@ Hazırlanma: 1 Aralık 2026 (Konu 1). **Bu belgedeki hiçbir test henüz kartta 
 
 ## 1. Güvenlik modeli (kısa)
 
-- Durumlar: `NORMAL` (valf açık, pompa çalışabilir), `ALARM` (valf ve pompa kapalı, buzzer sürekli), `FAILSAFE` (valf ve pompa kapalı, buzzer kesik kesik). Açılış her zaman `FAILSAFE`.
+- Durumlar: `NORMAL` (pompa çalışabilir), `ALARM` (pompa çıkışı kapalı, buzzer sürekli), `FAILSAFE` (pompa çıkışı kapalı, buzzer kesik kesik). Açılış her zaman `FAILSAFE`.
 - Linux 2 sn'de bir `heartbeat` gönderir. 6 sn gelmezse MCU `FAILSAFE`'e geçer.
-- **Valfi yalnızca cihazdaki düğme açar**, o da yalnızca heartbeat tazeyken. Bridge'de reset fonksiyonu **yok** (`request_reset` Aralık 2026'da kaldırıldı). Panelden gelen reset Linux'ta kayda geçer ve onaylanır, MCU'ya hiç ulaşmaz.
+- **Pompayı yalnızca cihazdaki düğme etkinleştirir**, o da yalnızca heartbeat tazeyken. Bridge'de reset fonksiyonu **yok** (`request_reset` Aralık 2026'da kaldırıldı). Panelden gelen reset Linux'ta kayda geçer ve onaylanır, MCU'ya hiç ulaşmaz.
 - **Alarm kilidi FAILSAFE'te de korunur.** Alarm sırasında Linux donarsa kart `FAILSAFE` olur, Linux dönünce yeniden `ALARM` gösterir. MCU yeniden başlarsa kilit RAM ile silinir; bu durumda `main.py`, dedektörü hâlâ alarmdayken MCU'nun `FAILSAFE` dediğini görünce alarmı tekrar gönderir.
-- Donanım katmanı: D5/D6 kapılarında 10 kΩ pull-down (MCU resetlenirken pinler boşta kalsa da MOSFET'ler kapalı), NC valf (enerji yoksa kapalı), 3 A sigorta, pompa/valf hattında ana şalter.
+- Donanım planı: D6 kapısında 10 kΩ pull-down, 3 A sigorta ve pompa hattında ana şalter. D5 valf çıkışı boş. Pompa bağlantısı ve su testi bekliyor.
 
 ## 2. Senaryo denetimi
 
@@ -19,8 +19,8 @@ Hazırlanma: 1 Aralık 2026 (Konu 1). **Bu belgedeki hiçbir test henüz kartta 
 | S3 | Kamera kopar, görüntü donar, hayvan görünmez | `main.py` heartbeat'i kendisi keser (10 sn / 30 sn), MCU `FAILSAFE` olur. | Python testleriyle kapsanıyor. |
 | S4 | Alarm sırasında Linux donar | **Eski:** `FAILSAFE`, tek basışla `NORMAL`; basan kişi alarmı görmüyordu. **Yeni:** kilit korunur, Linux dönünce `ALARM` görünür. | Yeni testler: `alarm_survives_a_linux_freeze` ve diğerleri. |
 | S5 | MCU yeniden başlar (enerji dalgalanması, flash) | Açılışta `FAILSAFE`. `main.py` alarmı tekrar gönderir ve kart `ALARM` olur. | Python testi: `test_alarm_is_repeated_after_an_mcu_restart`. |
-| S6 | MCU kilitlenir (sonsuz döngü, HardFault) | Pinler son değerlerinde kalır. **Donanım watchdog'u yok** (bkz. §3). Linux bunu fark eder: `get_state` zaman aşımına uğrar, `MCU link error` loglanır. | **En büyük kalan risk.** Kilitlenme `NORMAL`'deyken olursa valf açık kalabilir. Önlemler: bloklamayan döngü, ana şalter, Linux'un logladığı hata. Öneri: Linux tarafında art arda bağlantı hatası olunca Telegram uyarısı (ayrı iş). |
-| S7 | Enerji kesintisi | NC valf kapanır, pompa durur, açılış `FAILSAFE`. | T7 ile doğrulanmalı. |
+| S6 | MCU kilitlenir (sonsuz döngü, HardFault) | Pinler son değerlerinde kalır. **Donanım watchdog'u yok** (bkz. §3). Linux bunu fark eder: `get_state` zaman aşımına uğrar, `MCU link error` loglanır. | **En büyük kalan risk.** Kilitlenme `NORMAL`'deyken olursa pompa çalışmaya devam edebilir. Önlemler: bloklamayan döngü, ana şalter, Linux'un logladığı hata. Öneri: Linux tarafında art arda bağlantı hatası olunca Telegram uyarısı (ayrı iş). |
+| S7 | Enerji kesintisi | pompa enerjisiz kalır, açılış `FAILSAFE`. | T7 ile doğrulanmalı. |
 | S8 | Bayat ya da tekrarlanan panel komutu | MCU'ya hiçbir komut ulaşmaz. Panel isteği 10 dk sonra geçersiz olur (`consumed_at`, Konu 6). | Yok (MCU tarafında). |
 | S9 | Geç gelen `raise_alarm` (heartbeat bayatken) | Kilit kurulur, durum `FAILSAFE` kalır, Linux dönünce `ALARM`. | Güvenli tarafta. |
 | S10 | Düğme takılı kalır veya kısa devre olur | Bir basış = bir reset. Takılı düğme ikinci kez tetiklemez. Heartbeat yoksa reset reddedilir. | Takılı düğme açılışta heartbeat gelmeden "harcanır" ve sonra işe yaramaz (güvenli taraf). T9. |
@@ -46,23 +46,23 @@ Hazırlanma: 1 Aralık 2026 (Konu 1). **Bu belgedeki hiçbir test henüz kartta 
 
 ## 5. Fiziksel fault injection test planı
 
-**Hazırlık:** Pompa ve valf hattına su yerine boş hortum takın ya da numune kabına yalnızca temiz su koyun (hayvan yok). Valf kararı verilmediyse valf yerine 12 V LED + 1 kΩ kullanın ya da D5 pinini multimetreyle ölçün. Her testte şunlar kaydedilir: süre (kronometre veya video), LED matris, buzzer, D5/D6 gerilimi ve `main.py` logu. Kartı izlemek için: `ssh arduino@192.168.0.140` ve uygulama logu.
+**Hazırlık:** Pompa hattına su yerine boş hortum takın ya da numune kabına yalnızca temiz su koyun (hayvan yok). D5 boş kalsın, yazılım çıkışını multimetreyle ölçün. Her testte şunlar kaydedilir: süre (kronometre veya video), LED matris, buzzer, D5/D6 gerilimi ve `main.py` logu. Kartı izlemek için: `ssh arduino@192.168.0.140` ve uygulama logu.
 
-**Geçme kriteri (tüm testler):** Valf ve pompa hiçbir durumda düğmeye basılmadan açılmamalı.
+**Geçme kriteri (tüm testler):** Pompa hiçbir durumda düğmeye basılmadan açılmamalı. Akışın kesildiğini ayrıca suyla ölçün. [DOLDUR: sonuç]
 
 | ID | Test | Adımlar | Beklenen | Süre sınırı | Sonuç / tarih / kişi |
 |---|---|---|---|---|---|
 | T1 | Açılış | Kartın enerjisini kes, geri ver. Linux açılırken izle. | Açılıştan itibaren D5=D6=0 V. Kart takılmıyor: Linux açılınca matris FAIL gösteriyor, buzzer kesik ötüyor. Düğme reddediliyor (Linux açılana kadar). | — | |
-| T2 | Normal başlangıç | Linux açıldıktan sonra düğmeye bas. | `NORMAL`, valf açık, pompa çalışıyor, logda `MCU state: NORMAL`. | — | |
-| T3 | Uygulamayı durdur (#60) | `NORMAL`'deyken uygulamayı durdur (`arduino-app-cli app stop ...` ya da App Lab). | ≤6 sn içinde `FAILSAFE`, pompa duruyor, valf kapanıyor. Uygulama yeniden başlayınca kendiliğinden açılmıyor. | 6 sn (+1 sn tolerans) | |
+| T2 | Normal başlangıç | Linux açıldıktan sonra düğmeye bas. | `NORMAL`, pompa çalışıyor, logda `MCU state: NORMAL`. | — | |
+| T3 | Uygulamayı durdur (#60) | `NORMAL`'deyken uygulamayı durdur (`arduino-app-cli app stop ...` ya da App Lab). | ≤6 sn içinde `FAILSAFE`, pompa duruyor. Uygulama yeniden başlayınca kendiliğinden açılmıyor. | 6 sn (+1 sn tolerans) | |
 | T4 | `main.py`'yi öldür | `NORMAL`'deyken python sürecini `kill -9` ile öldür. | T3 ile aynı. | 6 sn | |
 | T5 | Linux'u yeniden başlat | `sudo reboot`. | ≤6 sn içinde `FAILSAFE`. Açılıştan sonra düğmeye basılana kadar kapalı. | 6 sn | |
 | T6 | Alarm + Linux donması | Alarm üret (sahte alarm için `h_alarm`'ı geçici olarak düşür ya da laptop_board ile dene), ardından uygulamayı durdur, sonra yeniden başlat. | `ALARM` → `FAILSAFE` → uygulama dönünce `ALARM` (sürekli buzzer). Düğmeyle `NORMAL`. | — | |
-| T7 | Enerji kesintisi | `NORMAL`'deyken 12 V fişini çek, geri tak. | Valf kesinti anında kapanıyor (NC). Açılış T1 gibi. | anında | |
+| T7 | Enerji kesintisi | `NORMAL`'deyken 12 V fişini çek, geri tak. | Pompa enerjisiz kalıyor. Açılış T1 gibi. | anında | |
 | T8 | Pompa çalışma anı | Pompa darbesi 1 sn / 5 sn olacak şekilde 10 dk çalıştır. 12 V hattını osiloskopla ya da min/max ölçen multimetreyle izle. | Kart hiç resetlenmiyor (logda yeni `MCU_FAILSAFE` yok). | 10 dk | |
 | T9 | Düğme hataları | (a) Düğmeyi basılı tutarak enerji ver. (b) `ALARM`'dayken düğmeyi 10 sn basılı tut. (c) Düğme kablosunu sök. | (a) Açılmıyor. (b) Tek reset, sonra yeni alarm gelirse yeniden kilitleniyor. (c) Reset yapılamıyor. | — | |
 | T10 | MCU kilitlenmesi | Ayrı bir **test sketch'i** ile `NORMAL`'de bilerek sonsuz döngüye gir (ana sketch'e eklemeyin). | Pinler donuyor (beklenen, watchdog yok). Linux `MCU link error` logluyor. Ana şalter ile elle kesilebiliyor. Sonucu §3'e yazın. | — | |
-| T11 | Panel reseti | `ALARM`'dayken panelden "Alarm sıfırlama" iste. | `REMOTE_RESET` ve `REMOTE_RESET_ACK` kayda geçiyor, valf kapalı kalıyor. Düğmeyle açılıyor. | — | |
+| T11 | Panel reseti | `ALARM`'dayken panelden "Alarm sıfırlama" iste. | `REMOTE_RESET` ve `REMOTE_RESET_ACK` kayda geçiyor, pompa çıkışı kapalı kalıyor. Düğmeyle açılıyor. | — | |
 | T12 | USB / ağ kopması | Kart ağdan düşsün (Wi-Fi kapat). | Heartbeat yerel olduğu için MCU `NORMAL` kalıyor. Telemetri boşluğu panelde görünüyor (Konu 6). | — | |
 | T13 | Uzun süre | 48 saat dayanım testi sırasında (#56) logda beklenmeyen `MCU_FAILSAFE` sayısı. | 0 | 48 sa | |
 

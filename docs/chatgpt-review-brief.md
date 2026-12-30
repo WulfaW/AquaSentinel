@@ -1,5 +1,7 @@
 > **Güncelleme (1 Ara 2026):** Bu metin Kasım'daki incelemeler için yazıldı. Sonradan değişenler: pompa PWM'siz aç/kapa, diyot 1N4007, 12 V → 3 A sigorta → kart VIN (hep açık) + ana şalter → yalnızca pompa/valf hattı. Güncel bağlantı tablosu: [`hardware/wiring/README.md`](../hardware/wiring/README.md). Yeni bir incelemeye göndermeden önce oradan kontrol edin.
 
+> **Arşiv:** Aşağıdaki kamera, valf, fiyat ve teslim varsayımları eski incelemeye aittir. Güncel durum için [proje belleğine](../MEMORY.md) ve [takvime](yarisma/takvim.md) bakın.
+
 Aşağıda bir donanım projesinin özeti var. Sıfırdan, bağımsız bir gözle incelemeni istiyorum: malzeme listesi (BOM), voltaj/akım uyumu, mimari ve kamera seçimi. Sorular en sonda.
 
 # 1) Proje: AquaSentinel

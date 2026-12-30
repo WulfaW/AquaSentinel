@@ -2,7 +2,7 @@
 
 **Amaç:** Jürinin ve Project Hub ziyaretçilerinin AquaSentinel'i **çalışırken** görmesi. Video iki puanı doğrudan etkiler: **çalışan prototip (20 puan)** ve **Project Hub etkileşimi (20 puan:** görüntülenme, Respect, yorum). İyi bir video, yazının okunmasını da sağlar.
 
-**Ne zaman:** Cihaz laboratuvarda çalışır hale gelip temiz su referansı öğrenildikten sonra. **En geç 20 Aralık**, böylece kurgu ve yükleme için zaman kalır. **Süre:** Çekim günü yaklaşık yarım gün, kurgu 1–2 gün.
+**Ne zaman:** 12–15 Ocak çekim, 16–17 Ocak son kontrol ve yayın (ekip takvimi, resmî duyuru doğrulanacak). **Süre:** Çekim günü yaklaşık yarım gün, kurgu 1–2 gün.
 
 ## Kurallar
 
@@ -22,57 +22,63 @@
 
 Süreler yaklaşıktır. Anlatım Türkçe; İngilizce altyazı Project Hub için gerekli (jüri dışındaki ziyaretçiler de oy veriyor).
 
+**Canlı yoksa güvenlik demosu (mevcut düzenek):** Kültür tamamen öldü, yeni *Daphnia magna* aranıyor. 1. sahnede kuru hücreyi gösterin: "Kültürümüzü kaybettik. Bu çekimde canlı yok. Kartın güvenli modunu gösteriyoruz." / "We lost our culture. There are no animals in this demo. We are showing the board in fail-safe."
+
+5a–5e ve 6 yerine kartın açılışını çekin. ESP32-CAM yayınını, matrisi, buzzer'ı ve Telegram grubuna gelen uyarıyı gösterin. Kart açılışta zaten FAILSAFE durumundaysa bunu söyleyin. Geçiş süresi yazmayın. Pompa ve deney durumunu çekim günü kontrol edin. Bugünkü kurulum için ekrana yazın: "Pompa bağlı değil. Su akışı test edilmedi. Temiz su referansı ve kirletici sonucu yok." / "The pump is disconnected. Flow is untested. We have no baseline or pollutant results."
+
+**Canlıyla çekim:** 1 ve 5a–5e için sağlıklı kültür, güvenlik ve malzeme kontrolleri, kalibrasyon ve temiz su referansı gerekir. Yalnızca gerçekleşen olayları anlatın. Canlı bulunduğu hâlde deney koşulları sağlanmadıysa güvenlik demosunu çekip gerçek nedeni yazın.
+
 | # | Süre | Görüntü | Anlatım (TR) | Altyazı (EN) |
 |---|---|---|---|---|
-| 1 | 0:00–0:10 | Akış hücresinde yüzen Daphnia'lar, yakın plan; takip çerçeveleri üstünde | Bu küçük canlılar suyun içinde bir sorun olduğunu bizden önce fark ediyor. | These tiny animals notice something is wrong with the water before we do. |
+| 1 | 0:00–0:10 | Canlı varsa Daphnia yakın planı, yoksa yukarıdaki giriş | Bu su pirelerinin yüzme davranışını izlemek istiyoruz. | We want to track how these water fleas swim. |
 | 2 | 0:10–0:30 | Musluk, laboratuvar tezgâhı; ekranda "pH · klor · nitrat" yazıları tek tek belirir | Su sensörlerinin çoğu tek bir maddeyi ölçer. Kimsenin beklemediği bir kirletici ya da maddelerin karışımı gözden kaçar. Laboratuvar sonucu geldiğinde ise su çoktan kullanılmıştır. | Most water sensors measure one substance at a time. An unexpected pollutant, or a mix of them, slips through, and lab results come back after the water has been used. |
-| 3 | 0:30–0:50 | Cihazın genel görüntüsü; ardından "nasıl çalışır" şeması (`docs/images/how-it-works-tr.png`), yavaşça yakınlaşarak | Su pireleri, yani Daphnia magna, birçok zehirli maddeye dakikalar içinde yüzme davranışlarını değiştirerek tepki verir. AquaSentinel onları sürekli izler ve davranışları bozulduğunda suyu kendisi keser. | Water fleas, Daphnia magna, react to many toxic substances within minutes by changing how they swim. AquaSentinel watches them all the time and shuts off the water by itself when their behaviour changes. |
-| 4 | 0:50–1:20 | Hızlandırılmış: akış hücresinin baskısı, lamların yapıştırılması, kablolama, kutu. Devre şeması bir an ekranda. | Akış hücresini 3D yazıcıda bastık; hayvanlar cam lamlar arasında, 4 milimetrelik bir su katmanında yaşıyor. Arduino UNO Q pompayı, vanayı ve sıcaklık sensörünü yönetiyor. | We 3D-printed the flow cell: the animals live between glass slides in a 4 mm layer of water. The Arduino UNO Q runs the pump, the valve and the temperature sensor. |
-| 5a | 1:20–1:35 | **Normal:** cihaz çalışıyor, LED matriste **OK**. Köşede panel: yeşil **NORMAL**, hız grafiği | Kamera her hayvanı izliyor ve her 10 saniyede yüzme hızını ölçüyor. Önce temiz suda "normal"in ne olduğunu öğreniyor. | The camera tracks every animal and measures swimming speed every 10 seconds. First it learns what normal looks like in clean water. |
-| 5b | 1:35–1:45 | **Kirletici:** numune suyuna referans madde eklenir. Şişenin etiketi ve saat görünür. | Şimdi numune suyuna düşük derişimde bir kirletici ekliyoruz. | Now we add a low dose of a pollutant to the sample water. |
-| 5c | 1:45–2:00 | Panelde hız düşüyor; **UYARI**, sonra **ALARM**. "×10 hızlandırıldı" yazısı | Hayvanlar yavaşlıyor. Tek bir tuhaf an hiçbir şey yapmaz; ama değişim sürerse kanıt birikir. | The animals slow down. One odd moment does nothing, but a lasting change builds up evidence. |
-| 5d | 2:00–2:15 | **ALARM:** LED matriste yanıp sönen üçgen, buzzer sesi, vananın "tık" sesi, **çıkıştaki suyun durması**. Telefonda fotoğraflı Telegram mesajı | Alarm! Mikrodenetleyici vanayı kapatıyor ve su kesiliyor. Ekip, kamera görüntüsüyle birlikte telefona uyarı alıyor. | Alarm! The microcontroller closes the valve and the water stops. The team gets an alert with a camera image on their phones. |
-| 5e | 2:15–2:25 | Temiz su verilir; bir ekip üyesi cihazdaki butona basar (panelden **Sıfırlama iste** yalnızca istek bırakır, vanayı açmaz); vana açılır | Suyu yeniden açmak her zaman bir insan kararıdır. Yazılım alarmı kendi kendine kaldıramaz. | Reopening the water is always a human decision. Software can never clear an alarm on its own. |
-| 6 | 2:25–2:40 | **Güvenli mod:** kameranın USB kablosu çekilir. Yaklaşık 15 sn sonra (10 sn görüntüsüz kalınca, en fazla 6 sn içinde) LED matriste **FAIL**, vana kapanır; telefonda "İzleme kesildi" mesajı. Ardından adaptör çekilir, vana kapalı kalır | Bir şey ters giderse ne olur? Kamera görmezse, Linux tarafı durursa ya da elektrik kesilirse vana kapanır. Sistem güvenli tarafta hata yapar. | And if something goes wrong? If the camera goes blind, the Linux side stops or the power fails, the valve closes. The system fails safe. |
-| 7 | 2:40–2:50 | Şemada iki işlemci vurgulanır: Linux ↔ mikrodenetleyici | UNO Q'nun iki beyni var: biri görüntüyü işliyor, diğeri ne olursa olsun vanayı koruyor. | The UNO Q has two brains: one processes the images, the other guards the valve no matter what. |
+| 3 | 0:30–0:50 | UNO Q ve ESP32-CAM yayını | Kamera Wi-Fi üzerinden görüntü gönderiyor. Kart, yüzme davranışındaki kalıcı değişimleri arıyor. | The camera streams over Wi-Fi. The board looks for persistent changes in swimming behaviour. |
+| 4 | 0:50–1:20 | İki hücre ve kelepçeler, dört M3 × 8 vida ile kuru prova | Kerem iki hücre bastı. Kelepçenin ve somunların oturduğunu kontrol ettik. | Kerem printed two cells. We checked the fit of the clamp and nuts. |
+| 5a | 1:20–1:35 | **NORMAL görülürse:** cihaz çalışıyor, LED matriste **OK**. Köşede panel: yeşil **NORMAL**, hız grafiği | Kamera her hayvanı izliyor ve her 10 saniyede yüzme hızını ölçüyor. Önce temiz suda "normal"in ne olduğunu öğreniyor. | The camera tracks every animal and measures swimming speed every 10 seconds. First it learns what normal looks like in clean water. |
+| 5b | 1:35–1:45 | **Onaylı koşuda kirletici:** numune suyuna referans madde eklenir. Şişenin etiketi ve saat görünür. | Şimdi numune suyuna düşük derişimde bir kirletici ekliyoruz. | Now we add a low dose of a pollutant to the sample water. |
+| 5c | 1:45–2:00 | Gerçek grafik ve saat. Hızlandırma oranını belirtin | [DOLDUR: gözlenen değişim ya da değişim görülmedi] | [TODO: actual observation] |
+| 5d | 2:00–2:15 | Alarm olduysa matris ve grup mesajı. Pompa bağlıysa motoru ve çıkışı birlikte çekin. | Alarmda kart pompayı durdurma komutu verir. D5 valf için ayrıldı. [DOLDUR: pompa ve akış gözlemi] | On alarm, the board commands the pump to stop. D5 is reserved for a valve. [TODO: pump and flow observations] |
+| 5e | 2:15–2:25 | Deney bitip izleme geri gelince D4 butonunu deneyin. Sonucu kaydedin | Panel yalnızca istek bırakır. Alarmı sıfırlamak için cihazdaki düğmeye basmak gerekir. | The dashboard only logs a request. Resetting the alarm requires the physical button. |
+| 6 | 2:25–2:40 | Yalnız kameranın Wi-Fi yayınını durdurun. Karttaki durumu ve buzzer sesini kaydedin. | İzleme kaybolunca kart güvenli moda geçecek şekilde programlandı. [DOLDUR: gözlenen durum] | The board is programmed to enter fail-safe if monitoring is lost. [TODO: observed state] |
+| 7 | 2:40–2:50 | Kartta Linux ve MCU tarafını işaretleyin | Linux görüntüyü işler, mikrodenetleyici pompa çıkışını yönetir. | Linux processes the images. The microcontroller controls the pump output. |
 | 8 | 2:50–3:00 | Takım, laboratuvarda; son kart: proje adı, Project Hub bağlantısı | Biz AquaSentinel ekibiyiz. Projeyi beğendiyseniz Project Hub'da bir "Respect" verin! | We're the AquaSentinel team. If you like the project, give it a Respect on Project Hub! |
 
 ## Çekim listesi
 
 İşaretleyerek ilerleyin. Her çekimi **en az 5 saniye** sabit tutun; kurguda kısaltmak kolaydır, eksik çekim sonradan tamamlanamaz.
 
-**Daphnia ve cihaz**
+**Daphnia ve cihaz** (canlı yoksa ilk iki maddeyi atlayın)
 - [ ] Daphnia yakın plan: USB mikroskop kamerasının görüntüsü ya da telefona takılan makro lens (sahne 1)
 - [ ] Takip çerçeveli görüntü: kartın `data/snapshot.jpg` dosyası ya da panelin kamera görüntüsü (sahne 1, 5a)
 - [ ] Cihazın genel görüntüsü, üç açıdan (sahne 3)
-- [ ] LED matriste **OK**, **ALARM** ve **FAIL**: odayı biraz karartın, matris daha net görünür
+- [ ] LED matriste yalnızca gözlenen durumlar; odayı biraz karartın
 
 **Yapım (cihaz kurulurken çekin, sonra tekrarlanamaz)**
-- [ ] 3D yazıcı akış hücresini basarken (hızlandırılmış çekim)
-- [ ] Lamların yapıştırılması, ağın takılması
+- [ ] Basılmış iki hücre ve iki kelepçe
+- [ ] Montaj yapılırsa alt lamın yapıştırılması, ağın takılması
 - [ ] Kablolama: üstten genel görüntü ve MOSFET modülünün yakın planı
-- [ ] Kutunun kapanması
+- [ ] Kutu hazırsa kapağın kapanması
 
 **Demo (tek seferde, kesintisiz çekim)**
-- [ ] Ana kamera cihazı ve çıkıştaki suyu görsün; kadrajda **bir saat** olsun
+- [ ] Kart ve saat kadrajda; su testi yapılırsa pompa ve çıkış da görünsün
 - [ ] Aynı anda bilgisayarda panelin ekran kaydı (OBS ya da Windows'ta Win+Alt+R)
 - [ ] Telefonun ekran kaydı (Telegram mesajı gelirken)
-- [ ] Ses: vananın "tık" sesi ve buzzer net duyulsun (harici mikrofon ya da sessiz oda)
+- [ ] Ses: FAILSAFE'te buzzer net duyulsun
 
 **Güvenli mod**
-- [ ] Kamera kablosunun çekilmesi, ardından **FAIL** ve vananın kapanması
-- [ ] Adaptörün çekilmesi: vana kapalı kalır
+- [ ] ESP32-CAM yayını, kesinti ve kartın tepkisi
+- [ ] Pompa bağlanıp suyla denenirse durduktan sonra hortumdan geçen suyu da gösterin. [DOLDUR: sonuç]
 
 **Fotoğraflar (yazı ve ZIP için, aynı gün)**
-- [ ] `kapak`: bitmiş cihaz, LED matriste **OK**, temiz arka plan
+- [ ] `kapak`: gerçek düzenek, temiz arka plan
 - [ ] `proje`: cihaz çalışırken, panel ekranı arkada
 - [ ] Takım fotoğrafı, laboratuvarda
 
 ## Çekim günü kontrol listesi
 
-- [ ] Laboratuvar sorumlusunun onayı alındı; referans madde ve derişimi belirlendi
-- [ ] Daphnia'lar en az 30 dakikadır akış hücresinde; temiz su referansı öğrenildi (panelde **NORMAL**)
-- [ ] Temiz su ve kirletici için ayrı, etiketli kaplar; atık kabı hazır
+- [ ] Kirletici koşusu varsa laboratuvar sorumlusunun onayı alındı; referans madde ve derişimi belirlendi
+- [ ] Canlı çekimde temiz su referansı öğrenildi. Canlı yoksa güvenlik demosu açıklaması hazır.
+- [ ] Kirletici koşusu varsa temiz su ve kirletici için ayrı, etiketli kaplar; atık kabı hazır
 - [ ] Panel bilgisayarda açık; telefonda Telegram grubu açık
 - [ ] Telefon ve bilgisayarda **Rahatsız Etmeyin** açık (çekimde kişisel bildirim çıkmasın)
 - [ ] Kamera: yatay, 1080p, 30 FPS; tripod; **odak ve pozlama kilitli**

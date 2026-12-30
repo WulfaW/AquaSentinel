@@ -21,7 +21,7 @@ Maps the official scoring (from the participant guide) to the things we have to 
 | Views | 7 | Ranked the same way: 7 / 6 / 5 / 3 / 1 |
 | Comments | 3 | Valid comments: 1–5 → 1, 6–10 → 2, 11+ → 3. Team members' own comments and spam don't count. |
 
-Publish early (30 Dec) and share widely. Comments must be genuine questions or feedback.
+Publish by **17 Jan 2027** (team report, official announcement pending verification) and share widely. Comments must be genuine questions or feedback.
 
 ## Project Hub upload checklist
 

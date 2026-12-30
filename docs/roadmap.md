@@ -2,7 +2,7 @@
 
 > **Superseded for December:** this October plan assumed parts in November. The current schedule (1 Dec 2026, nothing ordered yet) is [`yarisma/takvim.md`](yarisma/takvim.md).
 
-Deadline moved from 30 Dec 2026 to **17 Jan 2027** (team report, 18 Dec; check the official notice). Original development window: **20 Oct – 30 Dec 2026**. Publish on Project Hub on **30 Dec**: engagement points are ranked against the other teams and the publishing window may close as early as **15 Jan**.
+The team reports a **17 Jan 2027** publication deadline, pending official confirmation. See the [January schedule](yarisma/takvim.md). The original dates and hardware assumptions below are historical.
 
 **US** = software and docs (remote) · **TR** = hands-on build and biology (lab)
 
@@ -16,8 +16,8 @@ Deadline moved from 30 Dec 2026 to **17 Jan 2027** (team report, 18 Dec; check t
 | 6 | 24–30 Nov | Calibrate detector thresholds from the baseline data | Pollutant dose-response round 1; fail-safe tests (pull the plug, kill the app) |
 | 7 | 1–7 Dec | Detector tuning; fix issues found in tests | OECD 202 comparison test; round 2 |
 | 8 | 8–14 Dec | **Feature freeze**; schematic (KiCad/Fritzing); final BOM | Build photos; tidy the setup for filming |
-| 9 | 15–21 Dec | Project Hub draft (EN); maker.robotistan text (TR) | **Film the demo video**: normal flow → pollutant → alarm → valve closes → fail-safe |
-| 10 | 22–30 Dec | Final review; publish 30 Dec | Final retakes; review the write-up |
+| 9 | 15–21 Dec | Project Hub draft (EN); maker.robotistan text (TR) | **Film the demo video**: normal flow → pollutant → alarm → pump stop command → fail-safe |
+| 10 | 22–30 Dec | Final review; original publication target 30 Dec | Final retakes; review the write-up |
 | — | 30 Dec → | Share the Project Hub link (Respect, views, real comments) | Same, through university and lab networks |
 
 ## Critical path

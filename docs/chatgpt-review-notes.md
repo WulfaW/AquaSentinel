@@ -1,5 +1,7 @@
 # ChatGPT bağımsız inceleme notları (28 Kasım 2026)
 
+> **Arşiv:** Aşağıdakiler Kasım ayındaki öneriler. Mevcut cihazda valf yok. D5 boş, pompa bağlı değil. Güncel durum ve yayın planı için [proje belleğine](../MEMORY.md) bakın.
+
 Kaynak: `docs/chatgpt-review-brief.md` özetini ChatGPT'ye verdik, cevabının ekran görüntülerini (31 adet) bana attın. Bu dosya o cevabı bölüm bölüm özetler, her maddeyi repodaki koda ve belgelerimize karşı kontrol eder ve sonunda yapılacaklar listesini verir.
 
 **Okuma notu.** Önce 31 ekran görüntüsü geldi, onlarda bazı kısımlar eksikti (8.3, 8.4, 3.1'in yarısı, bütçe hesaplayıcısının son satırı ve birkaç ek paragraf). Sonra ChatGPT cevabının tam metni geldi. Eksik kısımlar **bu dosyanın sonundaki 14. bölümde** tamamlandı; ilgili alt bölümlerdeki "bana ulaşmadı" ifadeleri artık geçerli değil.

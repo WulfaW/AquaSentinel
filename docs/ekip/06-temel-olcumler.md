@@ -21,17 +21,17 @@
 
 ## Gerekenler
 
-- [ ] Çalışan cihaz: akış hücresi, pompa, vana, kamera, ışık (rehber 03 ve 04)
+- [ ] Çalışan cihaz: akış hücresi, pompa, kamera, ışık (rehber 03 ve 04)
 - [ ] Daphnia kültürü: aynı kültürden, benzer boyda **8–10 hayvan** (her koşu için yeni hayvanlar)
 - [ ] Kültür ortamı: kayıt boyunca yetecek kadar, önceden hazırlanmış, oda sıcaklığında (aşağıdaki hesaba bakın)
 - [ ] İki kap: temiz ortam (giriş) ve atık (çıkış)
 - [ ] Ölçekli silindir ya da şırınga, kronometre
 - [ ] Gıda boyası (birkaç damla, gecikme testi için)
-- [ ] Termometre (cihazın DS18B20'si de ölçer; ikisini karşılaştırın)
+- [ ] Haricî termometre (DS18B20 takılı değil)
 
 ## Adım 1 · Akışı ayarlayın
 
-Pompa tam güçte dakikada yaklaşık 80 ml basar. Bu, hücredeki suyu 2 saniyede değiştirir ve hayvanları savurur. Bu yüzden pompa **kısa aralıklarla** çalışır. Ayar kartın `config.json` dosyasındadır ve Doruk uzaktan değiştirir. Örneğin `"pump_on_s": 1, "pump_period_s": 60` dakikada bir 1 saniye demektir (3 saniye yaklaşık 4 ml basar, bu da hücrenin tamamından fazla). Darbeden sonra `pump_settle_s` (varsayılan 8 saniye) boyunca ölçüm yargılanmaz: su durulur, hayvanlar sürüklenmez. Alarm olunca pompa vana ile birlikte durur.
+Pompa henüz bağlı değil. Önce temiz suyla debiyi ölçün. Tam debi hayvanları savurabileceği için pompa **kısa darbelerle** çalışacak. Ayar kartın `config.json` dosyasındadır ve Doruk uzaktan değiştirir. Örneğin `"pump_on_s": 1, "pump_period_s": 60` dakikada bir 1 saniye demektir. Darbeden sonra `pump_settle_s` (varsayılan 8 saniye) boyunca ölçüm yargılanmaz: su durulur, hayvanlar sürüklenmez. Alarmda pompa durdurma komutu verilir. D5 boş. Akışın durduğunu önce suyla sınayın.
 
 1. **Tam akışı ölçün (hayvansız):** Pompayı sürekli çalıştırın ve çıkıştan 1 dakika boyunca su toplayın. Sonuç `tam_akis_ml_dk` olsun.
 2. **Ortalama akışı hesaplayın:** `tam_akis_ml_dk × pump_on_s / pump_period_s`. Başlangıç önerisi **3 sn / 60 sn**; bu yaklaşık 4 ml/dk eder. Hücrenin izleme haznesi yaklaşık 2–3 ml'dir, yani su dakikada 1–2 kez yenilenir.

@@ -1,16 +1,16 @@
 # Mekanik entegrasyon planı: tezgâh yerleşimi
 
-Numune kabı, valf, pompa, akış hücresi + kamera tutucusu, atık kabı ve elektronik kutusunun masada nasıl duracağı. **Plan; hiçbiri birlikte kurulmadı.** Valf ve kamera henüz seçilmedi (#50, #51), pompa ve LED panel sipariş edilmedi; ölçüler parçalar gelince kesinleşir. Elektrik bağlantıları Konu 4'ün işi ([`hardware/wiring/README.md`](../hardware/wiring/README.md)); burada yalnızca yer, yükseklik, hortum ve kablo yolu var.
+Numune kabı, pompa, akış hücresi + kamera tutucusu, atık kabı ve elektronik kutusunun masada nasıl duracağı. **Plan; hiçbiri birlikte kurulmadı.** Valf yok. Pompa ve ESP32-CAM alındı. Kamera tutucusu basılmadı; ölçüleri montajda kontrol edin. Elektrik bağlantıları Konu 4'ün işi ([`hardware/wiring/README.md`](../hardware/wiring/README.md)); burada yalnızca yer, yükseklik, hortum ve kablo yolu var.
 
 ![Tezgâh yerleşimi](images/mekanik-yerlesim.png)
 
-Su yolu (mimariyle aynı): **numune kabı → NC valf → peristaltik pompa → akış hücresi → atık kabı.**
+Su yolu (mimariyle aynı): **numune kabı → peristaltik pompa → akış hücresi → atık kabı.**
 
 ## 1. Yerleşim kuralları ve nedenleri
 
 | Kural | Neden |
 |---|---|
-| Islak her şey (kaplar, valf, pompa, hücre, hortumlar) **bir damlama tepsisinin içinde** | Sızıntı masaya ve kablolara değil tepsiye gider. Pompa ve valfin de suyla teması var, onlar da tepside, 2–3 cm'lik bir yükseltinin üstünde |
+| Islak her şey (kaplar, pompa, hücre, hortumlar) **bir damlama tepsisinin içinde** | Sızıntı masaya ve kablolara değil tepsiye gider. Pompa ve valfin de suyla teması var, onlar da tepside, 2–3 cm'lik bir yükseltinin üstünde |
 | Elektronik kutusu **tepsinin dışında, tepsi kenarından yüksek bir rafta, ıslak bölgeden ≥ 30 cm** | Kutu yalnızca sıçramaya dayanıklı, su geçirmez değil (`hardware/enclosure/README.md`) |
 | Kutuya giren her kablo **altta bir damla halkası** yapar, kutuya arka duvarın alt deliklerinden girer | Kablo boyunca akan su halkanın en alt noktasından damlar, kutuya ulaşmaz |
 | Numune kabındaki **su yüzeyi hücreyle aynı seviyede veya en fazla 5 cm aşağıda** | Peristaltik pompa durunca hortumu sıkıştırıp akışı keser, ama kap çok yüksekte olursa pompa hortumunun aşınmasıyla yerçekimi akışı riski doğar; kap alçakta olursa pompa gereksiz emiş yapar |
@@ -30,7 +30,7 @@ Pompanın darbe hacmi README'deki tahmine göre (3 sn ≈ 4 mL, yani **~1,3 mL/s
 | 3 mm iç çaplı hortum hacmi | ~7 mL/m | π × 1,5² mm² |
 | Hücre hacmi (plenumlar dahil) | 3,0 mL (4 mm), 3,7 mL (5 mm) | model |
 | 1 sn darbe | ~1,3 mL | tahmin |
-| 40 cm giriş hortumu (valf + pompa dahil) | ~2,8 mL ≈ **2 darbe** | yeni numunenin hücreye ulaşması |
+| 40 cm giriş hortumu (pompa dahil) | ~2,8 mL ≈ **2 darbe** | yeni numunenin hücreye ulaşması |
 | Hücre suyunun ~%95'inin yenilenmesi | ~3 hücre hacmi ≈ 9 mL ≈ **7 darbe** | karışık hacim varsayımı |
 | `pump_on_s = 1`, `pump_period_s = 60` ile | **≈ 9 dakika** | kirletici geldikten sonra hücredeki suyun çoğunun değişmesi |
 | Darbe sırasında haznede ortalama akış | ~22 mm/sn | 1,3 mL/sn ÷ (15 × 4 mm²) |
@@ -44,8 +44,8 @@ Sonuçlar: (1) Algılama süresi iddiası bu taşıma gecikmesini de içermeli (
 1. Tepsiyi ve elektronik rafını yerleştirin; aradaki mesafeyi ölçün (≥ 30 cm).
 2. Kamera tutucusu tabanını LED panelin üstüne, pencere ışıklı alanın ortasında olacak şekilde koyun. Gerekirse iki şerit çift taraflı bantla sabitleyin.
 3. Hücreyi (sızdırmazlık ve 48 saat testlerinden geçmiş) tutucudaki durdurucuların arasına koyun: giriş (alçak diken) numune tarafında.
-4. Hortumlar: numune kabı → valf → pompa → hücre girişi; hücre çıkışı → tepe (hücreden yüksek) → atık kabı (uç açık). Her bağlantıyı itip çekerek deneyin.
-5. Valf ve pompayı yükseltinin üstüne, pompayı ped üstüne koyun. Kablolarını tepsi kenarından yukarı alıp damla halkasıyla kutuya götürün.
+4. Hortumlar: numune kabı → pompa → hücre girişi; hücre çıkışı → tepe (hücreden yüksek) → atık kabı (uç açık). Her bağlantıyı itip çekerek deneyin.
+5. Pompayı yükseltideki ped üstüne koyun. Kablolarını tepsi kenarından yukarı alıp damla halkasıyla kutuya götürün.
 6. Kamerayı plakaya takın, yüksekliği ayarlayın, kalibrasyon (tutucu README'si).
 7. Işık kabinini kapatın. Önce **sadece su** ile 1 saat çalıştırıp sızıntı, kabarcık ve titreşime bakın; sonra hayvanlar.
 
@@ -56,4 +56,4 @@ Sonuçlar: (1) Algılama süresi iddiası bu taşıma gecikmesini de içermeli (
 - [ ] Pompa darbesinde görüntüde hazne kenarları kımıldamıyor.
 - [ ] LED panel 1 saatte hücre suyunu ısıtmıyor (DS18B20).
 - [ ] Bir bardak suyu tepsiye dökün: hiçbir kablo ve elektronik ıslanmıyor.
-- [ ] Valf seçilince: valfin gövdesi ve bağlantıları bakır/pirinç içermiyor (#50).
+- [ ] Pompa durduğunda su geçişini ölç (#50). [DOLDUR: sonuç]

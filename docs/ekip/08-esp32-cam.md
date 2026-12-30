@@ -1,13 +1,13 @@
-# 08 · ESP32-CAM kamera (yedek, satın alma onayı bekliyor)
+# 08 · ESP32-CAM kamera (OV5640)
 
-**Durum:** Robotistan'ın cevabı ve çek koşulları gelmeden sipariş verilmedi ([#51](https://github.com/WulfaW/AquaSentinel/issues/51)). Bu rehber kamera gelirse ne yapılacağını anlatır. Tablet (DroidCam) bu sırada çalışmaya devam eder.
+**Durum:** Ana kamera ESP32-CAM + OV5640 (AI-Thinker pin dizilimi). Wi-Fi üzerinden `http://<IP>:81/stream` adresinde MJPEG yayını çalışıyor. Önceki kamera tablet (DroidCam) yedekte.
 
-**Neden:** Kamera hücreye sabitlenir, tablete bağlı kalmayız, DroidCam'in "tek istemci" sınırı kalkar. Uygulama zaten ağ akışı okuyabiliyor (`camera_source`, `streamcam.py`), yeni kod gerekmez.
+**UNO Q üzerinden ölçüm:** VGA (640×480), 6 sn'de yaklaşık 10 FPS. 15 sn'lik denemede bir kez 5 sn kesinti görüldü. Kamera ısındığı için XCLK 10 MHz'e indirildi. Tutucu basılmadı, kamera takılmadı; kalibrasyon ve uzun süreli test bekliyor. [DOLDUR: ölçüm tarihi ve kayıt]
 
 ## Gerekenler
 
-- ESP32-CAM OV5640 (ürün kodu 25288) ve FTDI programlama kartı (3,3/5 V seçilebilir)
-- Evdeki 5 V / 2 A USB şarj adaptörü ve kablo (kameranın beslemesi; 12 V hattından beslemeyin)
+- ESP32-CAM OV5640, FTDI programlama kartı ve 150 cm Mini USB-B veri kablosu
+- Ayrı 5 V / 2 A adaptör ve dişi jak (12 V hattından beslemeyin)
 - Arduino IDE veya `arduino-cli`, ESP32 kart paketi
 
 ## 1 · Programı yükleyin
@@ -23,7 +23,7 @@ Kendi kodumuzu yazmıyoruz; Espressif'in hazır örneğini kullanıyoruz:
 ## 2 · Görüntüyü ayarlayın
 
 Örnek sayfanın sol panelinde:
-- **Çözünürlük:** uygulama varsayılan olarak VGA (640×480) kullanır. FPS çözünürlük, JPEG kalitesi ve Wi-Fi'ye bağlı; ölçmeden değer vermeyin.
+- **Çözünürlük:** VGA (640×480).
 - **Otomatik pozlama (AEC) ve otomatik kazanç (AGC) kapalı**, pozlama ve kazancı elle sabitleyin. Otomatik pozlama hayvan sayımını oynatır.
 - **Otomatik beyaz dengesi kapalı.**
 - Odak: lensi elle çevirerek 8–12 cm'de netleyin. Lens yapışkanlıysa yavaşça açın. Netleme için hücrenin üstüne bir cetvel veya baskılı desen koyun.
@@ -38,7 +38,7 @@ Kartın `config.json` dosyasında (Doruk uzaktan değiştirir, ya da ortam deği
 { "camera_source": "http://<IP>:81/stream" }
 ```
 
-ya da `AQUASENTINEL_CAMERA=http://<IP>:81/stream`. `vision/live_webcam.py` ile aynı adresi önce laptopta deneyip görüntüyü ve FPS'yi kontrol edin. Kamera 8–12 cm yükseklikte olduğundan `mm_per_px` yeniden kalibre edilir (`vision/calibrate.py`, [#53](https://github.com/WulfaW/AquaSentinel/issues/53)).
+ya da `AQUASENTINEL_CAMERA=http://<IP>:81/stream`. `vision/live_webcam.py` ile aynı adresi önce laptopta deneyip görüntüyü ve FPS'yi kontrol edin. Kamera sabitlenince `mm_per_px` yeniden kalibre edilir (`vision/calibrate.py`, [#53](https://github.com/WulfaW/AquaSentinel/issues/53)).
 
 ### Güç kesilince ayarların geri yüklenmesi
 
@@ -48,10 +48,10 @@ ESP32-CAM güç kesilince ayarlarını unutur. Uygulama her bağlantıda `http:/
 
 ## 4 · Başarı kriterleri
 
-[#51](https://github.com/WulfaW/AquaSentinel/issues/51)'deki listeyle aynı: net görüntü, yavru ve yetişkin ayrımı, gerçek FPS, sabit pozlama, MJPEG bağlantısı, kopunca FAILSAFE, 48 saat kesintisiz yayın, tablet ile hız karşılaştırması. Kamera donarsa (aynı kare tekrar ederse) uygulama zaten izlemeyi kaybedilmiş sayar ve valfi kapatır.
+[#51](https://github.com/WulfaW/AquaSentinel/issues/51): Hücrede netliği, yavru ve yetişkin ayrımını, sabit pozlamayı, bağlantı kopunca FAILSAFE'i ve 48 saatlik yayını kontrol edin. Kamera donarsa uygulama heartbeat'i keser. MCU pompayı durdurma komutu verir. D5 valf çıkışı boş.
 
 ## Bilinen belirsizlikler
 
-- 720p'de Wi-Fi FPS'i kesin değil; 5 MP görüntü almak yayın çözünürlüğü demek değil, kırpınca Daphnia başına piksel azalır.
-- OV5640'ın otomatik odak donanımı bu kartta varsa ayarlamak için ek bir firmware gerekir; Robotistan'a sorulacak.
+- Kısa ölçüm uzun yayındaki FPS'i ve kopma sıklığını göstermez.
+- Hücre takılınca odağı ve mm/px ölçeğini kontrol edin.
 - ESP32-CAM ısınır; 48 saat testinde kopma olursa Wi-Fi kalitesi ve besleme önce kontrol edilir.

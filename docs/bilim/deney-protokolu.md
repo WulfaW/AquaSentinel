@@ -30,7 +30,7 @@ Deneye başlamadan önce Issue'ya yazın ve sonra değiştirmeyin:
 |---|---|---|
 | Işık | Yalnız alttan, eşit (tracing pad); yan ışık kapalı | Deney başı ve sonu, sabit pozlamayla hücre fotoğrafı; `mean_x`/`mean_y` |
 | Kamera pozlaması / beyaz dengesi / odak | Elle sabit, otomatik kapalı | Ayar ekran görüntüsü; ortam parlaklığı değişirse not |
-| Sıcaklık | Oda 20 ± 2 °C, cereyan ve güneşten uzak | DS18B20 (`temp_c`) + bağımsız termometre başta/sonda |
+| Sıcaklık | Oda 20 ± 2 °C, cereyan ve güneşten uzak | Haricî termometre (DS18B20 yok) başta/sonda |
 | Akış | Rehber 06 adım 1'deki darbe ayarı | `config.json` yedeği |
 | Hayvan sayısı | 8–10 | Başta ve sonda elle sayım |
 | Hücre derinliği | Aynı hücre (4 veya 5 mm) | Not |
@@ -49,7 +49,7 @@ Her biri bir öğleden sonra sürer. Kayıt videosu saklanır (git dışı, orta
 
 **K4 · Ölçek (#53).** Cetvel veya milimetrik kâğıtla `vision/calibrate.py`, hücrenin üst camı takılıyken ve su doluyken. 3 ölçümün ortalaması ve yayılımı yazılır.
 
-**K5 · Kamera kesintisi.** Kayıt sırasında akışı 3 s ve 15 s kesin. Beklenen: 3 s'de pencere atlanır (NO_DATA yok, sahte "speed down" yok), 15 s'de izleme kaybı ve valf kapanması. (Konu 5'in testleriyle ortak.)
+**K5 · Kamera kesintisi.** Kayıt sırasında akışı 3 s ve 15 s kesin. Beklenen: 3 s'de pencere atlanır (NO_DATA yok, sahte "speed down" yok), 15 s'de izleme kaybı ve pompa çıkışının kapanması. (Konu 5'in testleriyle ortak.)
 
 ## 5. Temiz su baseline'ı
 

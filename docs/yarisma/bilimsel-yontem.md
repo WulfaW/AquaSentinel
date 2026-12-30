@@ -29,7 +29,7 @@ H0 (her biri için): kirleticili ve kirleticisiz koşular arasında alarm oranı
 | `active_fraction` | Eşikten hızlı hayvanların oranı | 0–1 | Hareketsizlik toksik etkinin ana göstergesi |
 | `n_detected`, `n_tracks` | Karede görünen hayvan sayısı (medyan), ölçülebilen iz sayısı | adet | Takip kalitesi göstergesi, alarm metriği değil |
 | `mean_y` | Ortalama dikey konum | 0–1 | Işığa yönelme (phototaxis) belirtisi olabilir |
-| `temp_c` | DS18B20 su sıcaklığı | °C | Hız sıcaklığa bağlı (Q10) |
+| `temp_c` | DS18B20 alınmadı. Haricî termometreyle ölçülürse forma yazın | °C | Hız sıcaklığa bağlı (Q10) |
 | `fps` | Gerçek işleme hızı | kare/s | Düşük FPS hız ölçümünü bozar |
 
 Pencere 10 sn. Dedektör: robust z (medyan, MAD) + iki taraflı CUSUM, `k = 1`, uyarı `h = 4`, alarm `h = 7`, öğrenme 180 pencere (30 dk, kart ayarı). **Bu eşikler temiz su verisi gelmeden değiştirilmez.**
@@ -39,10 +39,10 @@ Pencere 10 sn. Dedektör: robust z (medyan, MAD) + iki taraflı CUSUM, `k = 1`, 
 | Unsur | Karar | Gerekçe |
 |---|---|---|
 | Hayvan | Aynı kültürden, benzer boyda 8–10 genç/yetişkin; her koşuda yeni hayvan | Bağımsız tekrar; aynı hayvanı tekrar kullanmak alışma ve stres taşır |
-| Kültür sağlığı | Ölüm < %10, kokusuz su, yavru veriyor olmalı. **1 Aralık itibarıyla kültür stresli (`MEMORY.md` §6); bu hâlde baseline alınmaz** | Stresli hayvanın baseline'ı anlamsız |
+| Kültür sağlığı | Ölüm < %10, kokusuz su, yavru veriyor olmalı. **Kültür tamamen öldü. Yeni *Daphnia magna* aranıyor. Sağlıklı kültür olmadan baseline alınmaz** | Stresli hayvanın baseline'ı anlamsız |
 | Alışma | 30 dk, sonra 30 dk öğrenme, sonra ≥ 30 dk NORMAL öncesi kayıt | Kirletici öncesi iç kontrol |
 | Işık | Yalnızca alttan, eşit, sabit parlaklık; kabin ile dış ışık kesilir | Phototaxis (bkz. §5) |
-| Sıcaklık | 20 ± 2 °C, sürekli kayıt | Hız Q10 ile değişir |
+| Sıcaklık | 20 ± 2 °C, haricî termometreyle başlangıç ve bitiş kaydı | Hız Q10 ile değişir |
 | Besleme | Kayıt boyunca yok | Yem/alg yanlış tespit üretir; OECD 202 de beslemez |
 | Akış | Darbeli pompa (ör. 1–3 sn / 60 sn); pompa durduktan sonra `window_s + pump_settle_s` (10 + 8 = 18 sn) dolmadan biten pencereler yargılanmaz | Sürekli akış hayvanları savurur |
 | Kör/rastgele | Koşu sırası rastgele; test kabını hazırlayan, panel okumasını yapandan farklı kişi olabilirse yazılır | Beklenti yanlılığını azaltır |
@@ -70,7 +70,7 @@ Bir metrik değişimi görüldüğünde, "kirlilik" demeden önce şunlar elenme
 | Phototaxis / yönlü ışık | `mean_y` kayar, `n_detected` düşer, hayvanlar bir uçta toplanır | Eşit alt ışık, kabin, ilk 15 dk toplanma notu |
 | Takip kaybı (üst üste binme, kenar, odak dışı) | `n_tracks` / `n_detected` oranı düşer, hız sıçrar | `n_tracks` kaydı; hayvan sayısını 8–10'da tutmak; 4/5 mm derinlik |
 | Düşük/değişken FPS, düşen kareler | `fps` düşer, hız yanlı | `fps` sütunu; Konu 5 gerçek kare zamanını inceliyor |
-| Sıcaklık | `temp_c` ile hız birlikte değişir | Sıcaklık kaydı, 20 ± 2 °C, gerekirse Q10 telafisi (ölçülünce) |
+| Sıcaklık | Haricî ölçüm varsa hızla karşılaştır | Sıcaklık kaydı, 20 ± 2 °C, gerekirse Q10 telafisi (ölçülünce) |
 | Oksijen azalması / su bayatlaması | Saatler içinde yavaş düşüş, yüzeye çıkma | Darbeli akışla su yenilenmesi; uzun koşuda kontrol kabı |
 | Açlık / yaşlanma / gün ritmi | Yavaş sürüklenme | Rolling baseline bunu takip eder; koşular aynı saat aralığında |
 | Kültür stresi | Baştan düşük aktivite, ölümler | Kültür sağlık ölçütü (§3) |

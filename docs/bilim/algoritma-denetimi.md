@@ -139,15 +139,15 @@ Yorum:
 
 Sorun [KOD + SENTETİK]: DroidCam/ESP32 akışı donunca veya aynı kareyi tekrar gönderince her hayvan o kare için 0 hız alıyordu; donma bitince ilk hareket kapıdan büyük olduğu için izler kopuyordu. 0,8 s'lik donmada hız %9 düştü, iz sayısı 4'ten 6'ya çıktı. Uzun donmada (10 s'ye kadar, `blind_timeout_s` devreye girene kadar) bu "hız düştü" kanıtı olarak CUSUM'a girebilirdi.
 
-Çözüm: kare bir öncekiyle piksel piksel aynıysa kare boru hattına girmez (`skipped_repeats` sayacı). Gerçek sensör gürültüsü yüzünden iki gerçek kare hiç aynı olmaz; `main.py`'deki donmuş kare kontrolü de aynı varsayımı kullanıyor. Donma tamamen sürerse pencere kapanmaz, `main.py`'nin 10 s kuralı valfi kapatır (değişmedi).
+Çözüm: kare bir öncekiyle piksel piksel aynıysa kare boru hattına girmez (`skipped_repeats` sayacı). Gerçek sensör gürültüsü yüzünden iki gerçek kare hiç aynı olmaz; `main.py`'deki donmuş kare kontrolü de aynı varsayımı kullanıyor. Donma tamamen sürerse pencere kapanmaz, `main.py`'nin 10 s kuralı pompa çıkışını kapatır (değişmedi).
 
 ### 5.2 Zaman boşlukları ve kare kapsamı
 
-- `max_frame_gap_s = 1,0`: iki kare arası > 1 s ise izler sıfırlanır; pencere devam eder ve boşluğu `max_gap_s` ile bildirir, böylece seyrek ama taze kareler gelse bile pencereler kapanır ve `streamhealth.py` akışı kullanılamaz sayıp valfi kapatabilir (ilk sürümde pencere atılıyordu; Sourcery incelemesinin haklı bulgusu üzerine düzeltildi). Önceden 5 s'lik bir takılmadan sonra kapı `max_speed × 5 s` = yüzlerce piksel oluyordu, başka hayvana bağlanma mümkündü.
+- `max_frame_gap_s = 1,0`: iki kare arası > 1 s ise izler sıfırlanır; pencere devam eder ve boşluğu `max_gap_s` ile bildirir, böylece seyrek ama taze kareler gelse bile pencereler kapanır ve `streamhealth.py` akışı kullanılamaz sayıp pompa çıkışını kapatabilir (ilk sürümde pencere atılıyordu; Sourcery incelemesinin haklı bulgusu üzerine düzeltildi). Önceden 5 s'lik bir takılmadan sonra kapı `max_speed × 5 s` = yüzlerce piksel oluyordu, başka hayvana bağlanma mümkündü.
 - Zaman damgası öncekinden büyük değilse kare atlanır (`skipped_out_of_order`).
 - `WindowMetrics.n_frames` ve `max_gap_s`: pencerenin kaç kareden yapıldığı ve en uzun boşluğu.
 - Pencerenin yargılanıp yargılanmayacağına (< 5 FPS ya da > 1 s boşluk, `config.json`: `stream_min_fps`, `stream_max_gap_s`) **tek kaynak** `aquasentinel/streamhealth.py` ve `main.py`'dir (Konu 5, PR #67). Bu PR'ın ilk sürümündeki aynı amaçlı dedektör kapısı, iki ayrı kural olmasın diye kaldırıldı. `n_frames`/`max_gap_s` yalnızca bilgi olarak pencere çıktısında kaldı.
-- **Güvenlik etkisi:** kötü akış `stream_bad_timeout_s` (30 s) sürerse `main.py` izleme kaybı ilan edip heartbeat'i durduruyor → MCU valfi kapatır (PR #67). Bu PR'ın boru hattı korumaları buna ek olarak sahte "hız düştü" kanıtının oluşmasını engeller. Alarm kilidi değişmedi.
+- **Güvenlik etkisi:** kötü akış `stream_bad_timeout_s` (30 s) sürerse `main.py` izleme kaybı ilan edip heartbeat'i durduruyor → MCU pompa çıkışını kapatır (PR #67). Bu PR'ın boru hattı korumaları buna ek olarak sahte "hız düştü" kanıtının oluşmasını engeller. Alarm kilidi değişmedi.
 
 ### 5.3 Hız ölçümü ve FPS (`track.py`, `speed_interval_s`, varsayılan 0 = kapalı)
 
@@ -175,7 +175,7 @@ Pencere çıktısına yatay konum ortalaması eklendi. Kartın CSV'sine ve Supab
 | Gerçek pencere korelasyonu ve yanlış alarm oranı | ≥ 48 saat temiz su kaydı yok | Protokol bölüm 3, `baseline_report.py` |
 | Gerçek kirleticide tespit gecikmesi | Kirletici testi yok | Protokol bölüm 5 |
 | Kalabalıkta sayım doğruluğu | Elle sayılmış kare yok | Protokol K1 |
-| Akış hücresinde (4–5 mm) dikey göçün etkisi | Hücre basılmadı | Hücre gelince K1 tekrar |
+| Akış hücresinde (4–5 mm) dikey göçün etkisi | İki hücre basıldı, cam ve su testi bekliyor | Montajdan sonra K1 tekrar |
 
 ---
 

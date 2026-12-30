@@ -1,6 +1,6 @@
 # Bütünleşik cihaz (montaj modeli)
 
-AquaSentinel'in bütün parçalarını tek koordinat sisteminde birleştiren parametrik model: **ıslak bölge** (hazır sızıntı tepsisi içinde) ve **kuru bölge** (tepsi dışında, yükseltilmiş elektronik kutusu) hazır bir taban levhası üzerinde. **Tasarım; hiçbir parça basılmadı, montaj denenmedi.** Islak bölgedeki tutucular `hardware/parts` (Konu 1) betiğinden kurulu yönde alınır (pompa ped yuvası + beşik + pedler, valf tabanı + V adaptör, kap yuvaları, kapak geçişleri, LED köşeleri, difüzör çerçevesi, ESP32-CAM adaptörü, kabin konum ayakları, kabin ölçüleri). Pompa, valf, kaplar, LED panel ve ESP32-CAM kartı ölçülmediği için gövdeleri zarftır.
+AquaSentinel'in bütün parçalarını tek koordinat sisteminde birleştiren parametrik model: **ıslak bölge** (hazır sızıntı tepsisi içinde) ve **kuru bölge** (tepsi dışında, yükseltilmiş elektronik kutusu) hazır bir taban levhası üzerinde. **Tasarım; iki v2 hücre ile iki kelepçe basıldı ve kuru prova yapıldı. Kamera tutucusu basılmadı. Valf yalnızca modelde var.** Islak bölgedeki tutucular `hardware/parts` (Konu 1) betiğinden kurulu yönde alınır (pompa ped yuvası + beşik + pedler, valf tabanı + V adaptör, kap yuvaları, kapak geçişleri, LED köşeleri, difüzör çerçevesi, ESP32-CAM adaptörü, kabin konum ayakları, kabin ölçüleri). Pompa, valf, kaplar, LED panel ve ESP32-CAM kartı ölçülmediği için gövdeleri zarftır.
 
 ![Birleşik cihaz](renders/assembled_iso.png)
 
@@ -75,6 +75,6 @@ Açık konu: BOM satır 35 "atık kabı hücre çıkışından aşağıda" diyor
 1. Levhayı kes, tepsiyi ortala, 4 köşe tutucusunun ve 4 kutu ayağının deliklerini levhaya işaretle (genel montaj resmi), Ø3,4 del.
 2. Köşe tutucularını M3 × 10 + somunla vidala; tepsiyi oturt.
 3. Elektronik kutusunu kur ([enclosure README](../enclosure/README.md)), ayaklarla levhaya M3 × 25 + somunla bağla.
-4. Tepside: LED panel → kamera tutucu → hücre; pompa ped yuvası, valf braketi, kaplar.
-5. Hortumlar: numune → valf → pompa → hücre girişi → hücre çıkışı → atık. Kablolar: kutudan aşağı sarkıt (damla döngüsü), tepsi kenarından içeri.
+4. Tepside: LED panel → kamera tutucu → hücre; pompa ped yuvası, kaplar.
+5. Hortumlar: numune → pompa → hücre girişi → hücre çıkışı → atık. Kablolar: kutudan aşağı sarkıt (damla döngüsü), tepsi kenarından içeri.
 6. Işık kabinini en son tak.

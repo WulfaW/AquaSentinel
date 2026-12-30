@@ -121,7 +121,7 @@ def md_tables(text):
 
 
 # maker.robotistan.com texts must be Turkish (participant guide, step 9).
-SHEETS_TR = {"From Robotistan": "Robotistan", "From other suppliers": "Diger tedarikciler", "Fallback": "Yedek"}
+SHEETS_TR = {"From Robotistan": "Robotistan", "From other suppliers": "Diger tedarikciler", "Still to buy": "Alinacaklar", "Fallback": "Yedek"}
 HEADERS_TR = {"Item": "Parça", "Qty": "Adet", "Product": "Ürün", "Unit TL": "Birim TL", "Purpose": "Amaç",
               "Status": "Durum", "Required spec": "Gerekli özellik", "Product / spec": "Ürün / özellik"}
 

@@ -14,19 +14,19 @@ AquaSentinel: *Daphnia magna* davranışını kamerayla izleyip su kirliliğini 
 
 ## Mimari (özet)
 
-- **Linux tarafı** (`app/python/main.py`): kamera → renk tabanlı hayvan tespiti → izleme → 10 sn'lik pencere metrikleri → iki taraflı CUSUM dedektörü (uyarı 4, alarm 7, öğrenme 180 pencere = 30 dk) → Supabase telemetrisi ve Telegram. Kamera kaynağı: `camera_source` (şimdilik tablet/DroidCam MJPEG, sonra ESP32-CAM).
+- **Linux tarafı** (`app/python/main.py`): kamera → renk tabanlı hayvan tespiti → izleme → 10 sn'lik pencere metrikleri → iki taraflı CUSUM dedektörü (uyarı 4, alarm 7, öğrenme 180 pencere = 30 dk) → Supabase telemetrisi ve Telegram. Kamera kaynağı: `camera_source` (ESP32-CAM OV5640 MJPEG, `:81/stream`; tablet/DroidCam yedek).
 - **MCU tarafı** (`app/sketch/safety.h`, `sketch.ino`, STM32U585): durumlar NORMAL / ALARM / FAILSAFE, **açılışta FAILSAFE**. Linux'tan 2 sn'de bir heartbeat, **6 sn gelmezse FAILSAFE**. Pompa yalnızca NORMAL'de çalışır; ALARM ve FAILSAFE'te pompa ve valf kapalı. Çıkış **yalnızca cihazdaki düğmeyle**; alarm kilidi FAILSAFE boyunca korunur (Linux dönünce yeniden ALARM). Bridge fonksiyonları: `heartbeat`, `raise_alarm`, `set_pump`, `get_state`, `get_pump_quiet_ms`, `get_temperature`; **reset fonksiyonu yok** (`request_reset` 1 Ara'da kaldırıldı, #69). MCU donanım watchdog'u **yok** (UNO Q belgelerinde desteklenmiyor, bkz. `docs/architecture.md`).
 - **Ek güvenlik (Linux):** donmuş kare tespiti, kamera yok (10 sn) / hayvan yok (30 sn) → izleme kaybı → valf kapanır; pompa durduktan sonra `window_s + pump_settle_s` (18 sn) dolmadan biten pencere yargılanmaz; akış sağlıksızsa (< 5 FPS ya da > 1 sn boşluk) pencere yargılanmaz, 30 sn sürerse izleme kaybı.
 - **Dashboard** (`dashboard/`, Next.js 16.4.6 + Supabase `aqlsjwmlqecarfrqvooz`, Vercel `aquasentinel-wulfas-projects.vercel.app`; `aquasentinel-jet.vercel.app` de var, resmî adres seçilmedi). Ekip girişi ve `team_members` tablosu. **Panelden reset valfi açmaz:** kart isteği kaydedip onaylar (`REMOTE_RESET`, `REMOTE_RESET_ACK`), valfi yalnızca cihazdaki düğme açar.
-- **Su yolu:** numune kabı → (NC valf, beklemede) → peristaltik pompa → akış hücresi → atık. Valf giriş tarafında.
-- **Akış hücresi v2** (`hardware/flow-cell/`): alt cam yapıştırılı, **üst cam sökülebilir** (oluğa silikon şerit/0,8 mm kordon + 4 M3 vidalı kelepçe, kulaklarda somun yuvası). 4 ve 5 mm derinlik. STL: `hardware/flow-cell/stl/v2/` (hücre, kelepçe, 4 numune). Henüz hiç basılıp denenmedi.
-- **Elektrik** (`hardware/wiring/README.md` tablosu doğrudur, KiCad resmi geride): 12 V 3 A → 3 A sigorta → kart VIN (hep açık) ve ana şalter (yalnızca pompa/valf hattı) → 3× LR7843 MOSFET modülü (valf D5, pompa D6, 1 yedek; D4184 16 Ara'da tükendi), 1N4007 + 100 nF, 1000 µF, buzzer BC337 (D7), buton D4, DS18B20 D2.
+- **Su yolu:** numune kabı → peristaltik pompa → akış hücresi → atık. Valf yok; akışı pompanın durması keser (suyla denenmedi).
+- **Akış hücresi v2** (`hardware/flow-cell/`): alt cam yapıştırılı, **üst cam sökülebilir** (oluğa silikon şerit/0,8 mm kordon + 4 M3 vidalı kelepçe, kulaklarda somun yuvası). 4 ve 5 mm derinlik. STL: `hardware/flow-cell/stl/v2/` (hücre, kelepçe, 4 numune). İki hücre ve iki kelepçe basıldı, vidalar kuru provada uydu; cam, silikon ve su denenmedi.
+- **Elektrik** (`hardware/wiring/README.md` tablosu doğrudur, KiCad resmi geride): 12 V ≥ 2 A → 3 A sigorta → kart VIN (hep açık) ve ana şalter (yalnızca pompa/valf hattı) → tek LR7843 MOSFET modülü (pompa D6; valf alınmadı, D5 boş), 1N4007 + 100 nF, 1000 µF, buzzer BC337 (D7), buton D4. DS18B20 (D2) alınmadı.
 
 ## Komutlar
 
 ```bash
 CXX=".venv/Scripts/python -m ziglang c++" bash scripts/test-firmware.sh   # MCU kuralları (32 test, 2641 kontrol)
-.venv/Scripts/python -m pytest -q                                          # 118 Python testi (python-docx openpyxl manifold3d trimesh matplotlib pyflakes kurulu olmalı)
+.venv/Scripts/python -m pytest -q                                          # 126 Python testi (python-docx openpyxl manifold3d trimesh matplotlib pyflakes kurulu olmalı)
 cd dashboard && npm run typecheck && npm run build                         # dashboard
 python hardware/flow-cell/flow_cell.py --preview                           # hücre STL'leri ve geometri kontrolleri
 python scripts/deploy_board.py --host 192.168.0.140                        # karta yükle (ayarlar korunur)

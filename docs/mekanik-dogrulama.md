@@ -2,7 +2,7 @@
 
 Bu belge, depodaki **bütün basılabilir STL dosyalarının** ve bunlardan kurulan montajların bağımsız denetimini özetler. Önceki denetim ([`mekanik-denetim.md`](mekanik-denetim.md), yalnızca akış hücresi v2 ve numuneler) yerinde duruyor; bu belge onu genişletir.
 
-> **Önemli:** Buradaki her şey **geometri ve basit hesap**tır. Hiçbir parça yazıcıda basılmadı, gerçek cam, vida, kordon veya suyla denenmedi. "Denetimden geçti" = "dosya tutarlı ve basılabilir görünüyor"; **"üretime hazır" değildir**. Her parçanın açık fiziksel testleri 6. bölümde.
+> **30 Aralık 2026:** Aşağıdaki değerlendirme geometri ve basit hesaba dayanıyor. Kerem iki v2 hücre ve iki kelepçe bastı. Somunlar, kelepçe ve dört M3×8 vida kuru provada uydu. Gerçek cam, silikon, su ve sızdırmazlık testi bekliyor.
 
 ## 1. Araçlar
 
@@ -153,7 +153,7 @@ Kutu v2 (taban, kapak, marka plakası, ayak) ve tepsi köşesi: hepsi kapalı, t
 | GLB montajı | **Katı parçalar arasında çakışma yok.** Kablo modeli atık kabının içinden 120 mm boyunca (x 272–392, z 55–76), pompa gövdesinin içinden ve tepsi duvarının içinden (x ≈ 403) geçiyor; hortum kabinin duvarı boyunca (x 192–276, y 120–279, z 50–74) ve tutucu tabanının arkasından (x 138–153, y 257) geçiyor | Gerçek güzergâh: kablo tepsi kenarının üstünden, kabın etrafından; kabin için hortum yarığı |
 | GLB montajı | Kelepçe – tutucu tabanı 0,10 mm (3. bölüm #1, Konu 1'de düzeltilecek) | `stop_h` 4,0 |
 
-Hortumun numune/atık kabına, pompa ve valf ağızlarına girmesi ve sıcaklık probunun suda olması beklenen temaslardır.
+Hortumun numune/atık kabına, pompa ağızlarına girmesi beklenen temaslardır.
 
 ### 7.2 Konu 1 ara denetimi (PR #74, dal `claude/project-thread-st1uob`)
 

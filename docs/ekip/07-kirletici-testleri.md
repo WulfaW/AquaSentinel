@@ -56,7 +56,7 @@ Her **koşu** bir derişimdir ve **yeni hayvanlarla** yapılır.
    - **Saati tam olarak not edin.** Telefonla saati gösteren bir fotoğraf ya da video, en güvenilir kayıttır.
 4. **Bekleme:** Çözelti hücreye `T0 + gecikme_sn` anında ulaşır. Panelde **UYARI** ve **ALARM** saatlerini not edin; bunlar olay günlüğünde de kayıtlıdır.
 5. **Alarmda:**
-   - Vananın kapandığını kontrol edin: çıkıştan su gelmemeli.
+   - Pompanın durduğunu ve çıkıştaki akışı ayrı kaydedin. Su geliyorsa koşuyu durdurun.
    - Telegram mesajının geldiğini kontrol edin.
 6. **Süre sınırı:** Alarm gelmezse koşuyu **2 saat** sonra bitirin ve "alarm yok" yazın. Bu da bir sonuçtur.
 7. **Bitiş:**

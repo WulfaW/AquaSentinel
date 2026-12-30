@@ -1,8 +1,8 @@
-# Görev dağılımı (29 Kasım – 30 Aralık 2026)
+# Görev dağılımı (30 Aralık 2026 – 17 Ocak 2027)
 
-Kaynaklar: [`docs/roadmap.md`](../roadmap.md), [#12 Ekip görev listesi](https://github.com/WulfaW/AquaSentinel/issues/12), [`hardware/bom.md`](../../hardware/bom.md) v3. Her görevin sorumlusu GitHub Issue'da atanır; bitince Issue'ya not düşüp kapatın. Araç olarak GitHub Issues yeterli, ayrı bir görev aracı (Linear vb.) açılmıyor.
+Kaynaklar: [`docs/roadmap.md`](../roadmap.md), [#12 Ekip görev listesi](https://github.com/WulfaW/AquaSentinel/issues/12), [`hardware/bom.md`](../../hardware/bom.md). Her görevin sorumlusu GitHub Issue'da atanır; bitince Issue'ya not düşüp kapatın. Araç olarak GitHub Issues yeterli, ayrı bir görev aracı (Linear vb.) açılmıyor.
 
-**Durum:** Takvimde 6. haftadayız (24–30 Kas). Yazılım tarafı büyük ölçüde hazır; geriye kalan işin çoğu **donanım ve canlı hayvanla yapılan testlere** bağlı ve bunlar hızlandırılamaz. Bu yüzden siparişin ve baskıların bu hafta başlaması kritik.
+**Durum:** Kartta uygulama çalışıyor, FAILSAFE'te buzzer ötüyor, Telegram grubuna uyarılar geliyor. D4 bağlı, tüm sistemde denenmedi. Pompa 12 V adaptör bekliyor. Kültür tamamen öldü; yeni *Daphnia magna* aranıyor.
 
 ## Kişiler
 
@@ -14,7 +14,7 @@ Kaynaklar: [`docs/roadmap.md`](../roadmap.md), [#12 Ekip görev listesi](https:/
 
 ## Kritik yol
 
-Parça siparişi → kart ve kablolama → akış hücresi baskısı → **eşit ışıkta baseline (1–2 gün)** → kirletici testleri → demo videosu.
+Eksikler → alt cam ve silikon → sızıntı ve malzeme testi → **eşit ışıkta baseline (1–2 gün)** → koşullar uygunsa kirletici testleri → demo videosu.
 
 Zaman alan, hızlandırılamayan işler: silikonun kürlenmesi (2–3 gün), 48 saat sızıntı/bekletme testi, baseline kaydı, canlı Daphnia gözlemi. Bunların her biri başladığı gün bitiş tarihini belirler.
 
@@ -22,52 +22,47 @@ Zaman alan, hızlandırılamayan işler: silikonun kürlenmesi (2–3 gün), 48 
 
 | Hafta | Tarih | WulfaW (yazılım/test) | Kerem (baskı) | Sahipsiz (Dorukhan?) |
 |---|---|---|---|---|
-| 6 | 29 Kas – 7 Ara | Royal Green yanıtını bekle; board uygulamasını yeni koddan çalıştır; **eşit ışık baseline hazırlığı** (siyah kart, üstten ışık); mm/px için cetvel fotoğrafı | **Tolerans numuneleri** bas (cam cebi, mesh slotu, hortum dikeni, M3 boss); akış hücresi v2 STL gelince yazdır | **Sipariş (#2)**: Robotistan listesi ≈ 914 TL; kamera kararı 5 Ara; Daphnia kültürünü kontrol et (#3) |
-| 7 | 8–14 Ara | Kart ve kablolama (#5, #11), pompa/MOSFET testleri; baseline kaydı başlasın; fail-safe testi (fişi çek, uygulamayı kapat) | Akış hücresi v2 (4 ve 5 mm) bas; **su sızıntı testi 48 saat** (canlısız); kutuyu gerçek parçalar gelince ölçerek bas | Silikon montajı ve kürlenme (2–3 gün); 24–48 sa bekletme suyuyla 5–10 hayvanda kontrol |
-| 8 | 15–21 Ara | **Feature freeze (14 Ara).** Baseline'dan eşikleri ayarla (`vision/baseline_report.py`); kirletici testleri (#47) | Kamera tutucusunu bas (kamera gelince ölçü kesinleşir); kabin | Kirletici testi malzemeleri; demo çekimi hazırlığı |
-| 9 | 22–28 Ara | Demo çekimi (#43): normal akış → kirletici → alarm → valf kapanır → fail-safe | Yedek baskılar | Çekim |
-| 10 | 29–30 Ara | Son kontrol, Project Hub yayını (30 Ara) | — | — |
+| 1 | 1–6 Oca | [Eksikler](siparis-sepeti.md), 12 V ve pompa bağlantısı | Alt lam ve silikon (2–3 gün kürlenme), yeni kültür ara | Montaj çekimi |
+| 2 | 7–11 Oca | Kamera kalibrasyonu, güvenlik testleri, temiz su kaydı | 48 sa sızıntı ve malzeme testi, kamera tutucusu | Işık düzeni |
+| 3 | 12–15 Oca | Koşullar uygunsa kirletici koşusu ve demo; canlı yoksa açıkça canlısız güvenlik demosu | Yedek baskılar | Çekim |
+| 4 | 16–17 Oca | Son kontrol ve yayın | — | — |
 
-Tarihler 30 Aralık'a geri sayımla kaba hesaptır. Donanım sipariş gecikirse 8. hafta kayar, yazılım ise laptop ve kayıtlı videoyla ilerleyebilir.
+[Takvim](../yarisma/takvim.md) ekip bildirimine dayanıyor; resmî duyuru doğrulanacak.
 
 ## Görev listesi (Issue'lar)
 
 | # | Görev | Sorumlu | Bağımlılık |
 |---|---|---|---|
-| #2 | Parça siparişi | WulfaW | Valf kararı ve kamera kararı (5 Ara) |
-| #3 | Daphnia kültürü | Kerem | Kültür var, canlı tutulmalı |
+| #2 | Eksik parçalar | WulfaW | [Liste](siparis-sepeti.md) |
+| #3 | Yeni Daphnia magna bul | Kerem | Kültür tamamen öldü |
 | #4 | İlk test videoları | Kerem | #3 |
-| #5 | Kart kurulumu ve uzaktan erişim | WulfaW | Kart elde |
-| #10 | Akış hücresi baskı ve montaj | Kerem | v2 tasarım (Claude) |
-| #11 | Kablolama ve bileşen testi | WulfaW | #2, #5 |
-| #46 | Temiz suda temel ölçümler | WulfaW | #10, #11 |
+| #5 | Kart kurulumu ve uzaktan erişim | WulfaW | Uygulama kartta çalışıyor |
+| #10 | Alt lam, silikon ve ağ montajı | Kerem | İki hücre basıldı. Kuru prova geçti |
+| #11 | Kablolama ve bileşen testi | WulfaW | 12 V adaptör, #5 |
+| #46 | Temiz suda temel ölçümler | WulfaW | #3, #10, #11, #53 |
 | #47 | Kirletici testleri, OECD 202 | WulfaW | #46, laboratuvar sorumlusunun onayı |
-| #43 | Demo videosu çekimi | WulfaW | #47 |
-| #50 | Valf: Royal Green soruları | WulfaW | 3 Ara |
-| #51 | Kamera kararı | WulfaW | 5 Ara |
-| #52 | Eşit ışıkta baseline | WulfaW | Tablet, ışık düzeni |
+| #43 | Demo videosu çekimi | WulfaW | #47 veya canlısız güvenlik demosu |
+| #50 | Valf alınmadı, D5 ayrıldı | WulfaW | Pompa durduğunda akışı suyla kontrol et |
+| #51 | ESP32-CAM OV5640 | WulfaW | Wi-Fi çalışıyor, uzun test bekliyor |
+| #52 | Eşit ışıkta baseline | WulfaW | ESP32-CAM, ışık düzeni |
 | #53 | mm/px kalibrasyonu | WulfaW | Sabit kamera yüksekliği |
 | #54 | Reset davranışı | WulfaW (kodu Claude) | — |
-| #55 | Akış hücresi v2 + numuneler | Kerem (tasarım Claude) | — |
+| #55 | Akış hücresi v2 + numuneler | Kerem (tasarım Claude) | İki gövde, iki kelepçe ve yalnız somun numunesi basıldı |
 | #56 | 48 saat sızıntı ve malzeme testi | Kerem | #55, silikon kürlenmesi |
 | #57 | Kamera tutucusu ve ışık kabini | Kerem | #51 |
 | #58 | Kutu revizyonu | Kerem | Parçaların gelmesi |
-| #59 | Telegram botu | WulfaW | — |
+| #59 | Telegram botu | WulfaW | Karttan gruba uyarılar geliyor |
 | #60 | Fail-safe testi | WulfaW | #11 |
 
 ## Claude'un tarafı (yazılım ve tasarım yardımı)
 
 - Akış hücresi v2 (sökülebilir üst cam, montaj kulakları, sıkıştırmalı mesh, kabarcık tahliyesi, 4 ve 5 mm) ve tolerans numuneleri STL'leri
-- Ayarlanabilir kamera kolu (kamera seçilince boyutlar)
+- Ayarlanabilir kamera kolu (ESP32-CAM ölçüleri)
 - Kutu revizyonu (gerçek parça ölçüleri gelince)
-- Reset davranışı (dashboard reset valfi nasıl açsın) ve MCU watchdog
+- Fiziksel reset testi ve MCU watchdog
 - Baseline analizi, eşik önerisi ve kalibrasyon
-- Valf: Royal Green üç soruya iyi yanıt verirse alınır, yoksa pompa kapatması tek kapama olarak kalır
 
 ## Açık kararlar
 
 1. **Dorukhan'ın rolü** (şu an görev almadı).
-2. **Valf:** Royal Green'e mesaj gönderildi mi?
-3. **Kamera:** tablet mi, ESP32-CAM mi (5 Ara).
-4. **Reset:** dashboard reset yalnızca "hazır" yapsın, valfi fiziksel düğme mi açsın? (önerilen: evet)
-5. **Resmî site adresi:** `aquasentinel-jet.vercel.app` ve `aquasentinel-wulfas-projects.vercel.app` iki ayrı adres var.
+2. **Resmî site adresi:** `aquasentinel-jet.vercel.app` ve `aquasentinel-wulfas-projects.vercel.app` iki ayrı adres var.

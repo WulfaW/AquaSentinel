@@ -22,6 +22,6 @@
 
 ## Electrical safety
 
-- 12 V (pump, valve) and the board's logic are separate circuits joined only through the MOSFET modules and a common ground.
+- 12 V (pump) and the board's logic are separate circuits joined only through the pump MOSFET module and a common ground.
 - Electronics go in their own enclosure, above and away from any water; use drip loops on the cables.
 - Use the wiring guide's checklist before powering on for the first time.

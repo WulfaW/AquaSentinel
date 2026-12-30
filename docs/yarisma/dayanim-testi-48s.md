@@ -22,12 +22,12 @@ Yazdırıp test boyunca cihazın yanında tutun. Her satır elle doldurulur; bo�
 | Koşudan önce eski `metrics.csv` arşive taşındı mı (yalnızca bu koşunun satırları) | |
 | Hücre sürümü ve derinlik (v2 4 mm / 5 mm), malzeme (PLA/PETG, renk) | |
 | Conta (silikon şerit / kordon çapı), silikon kürlenme süresi | |
-| Kamera (tablet / ESP32-CAM / diğer), yükseklik (mm) | |
-| Valf takılı mı? Model | |
+| Kamera (ESP32-CAM, yedek tablet veya diğer), yükseklik (mm) | |
+| D5 valf çıkışı | Boş |
 | Işık (kaynak, parlaklık ayarı, kabin var mı) | |
 | Hayvan sayısı, kaynak kültür, boy (C ve B için) | |
 | Su: tür (kültür ortamı / dinlendirilmiş), hazırlanan hacim (L) | |
-| Başlangıç su sıcaklığı (termometre / DS18B20) | |
+| Başlangıç su sıcaklığı (haricî termometre) | |
 
 ## 2. Başlangıç kontrolleri
 
