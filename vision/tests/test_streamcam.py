@@ -8,6 +8,7 @@ ESP32-CAM: Wi-Fi drops, their real frame rate and their camera-to-board delay ne
 """
 
 import http.server
+import io
 import socketserver
 import sys
 import threading
@@ -20,7 +21,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "app" / "python"))
 
-from aquasentinel.streamcam import StreamCamera  # noqa: E402
+from aquasentinel.streamcam import StreamCamera, configure_esp32cam  # noqa: E402
 from aquasentinel.streamhealth import StreamHealth  # noqa: E402
 
 
@@ -53,6 +54,62 @@ class FakeCapture:
 
 def frame(value, w=64, h=48):
     return np.full((h, w, 3), value, np.uint8)
+
+
+ESP_STREAM = "http://cam:81/stream"
+ESP_SETTINGS = {"hmirror": 1, "framesize": 10, "xclk": 10}
+
+
+def test_esp32cam_only_changes_differing_settings_clock_first(monkeypatch):
+    calls = []
+
+    def get(url, timeout):
+        calls.append(url)
+        return io.BytesIO(b'{"xclk":20,"framesize":10,"hmirror":0}')
+
+    monkeypatch.setattr("aquasentinel.streamcam.urlopen", get)
+    configure_esp32cam(ESP_STREAM, ESP_SETTINGS)
+    assert calls == ["http://cam/status", "http://cam/xclk?xclk=10", "http://cam/control?var=hmirror&val=1"]
+
+    calls.clear()
+    configure_esp32cam(ESP_STREAM, {"xclk": 20, "framesize": 10, "hmirror": 0})
+    assert calls == ["http://cam/status"]
+
+
+def test_esp32cam_skips_other_streams_and_null(monkeypatch):
+    calls = []
+    monkeypatch.setattr("aquasentinel.streamcam.urlopen", lambda url, timeout: calls.append(url))
+    for url in ("http://phone:8080/video", "rtsp://cam:81/stream", "https://cam:81/stream",
+                "http://cam:81/video", "http://cam:80/stream"):
+        configure_esp32cam(url, ESP_SETTINGS)
+    configure_esp32cam(ESP_STREAM, None)
+    assert calls == []
+
+
+def test_esp32cam_opens_after_timeout_and_restores_settings_on_reconnect(monkeypatch):
+    calls = []
+    script, gate = [None, frame(1)], threading.Semaphore(2)
+
+    def get(url, timeout):
+        calls.append(url)
+        if len(calls) == 1:
+            raise TimeoutError
+        return io.BytesIO(b'{"framesize":13}')
+
+    def open_stream(url):
+        calls.append(url)
+        return FakeCapture(script, gate)
+
+    monkeypatch.setattr("aquasentinel.streamcam.urlopen", get)
+    camera = StreamCamera(ESP_STREAM, esp32cam={"framesize": 10}, opener=open_stream, max_backoff_s=0.01)
+    camera.start()
+    try:
+        assert wait_until(lambda: camera.received == 1)
+        assert calls == ["http://cam/status", ESP_STREAM, "http://cam/status",
+                         "http://cam/control?var=framesize&val=10", ESP_STREAM]
+    finally:
+        gate.release()
+        camera.close()
 
 
 def test_only_the_newest_frame_is_used_and_it_carries_its_arrival_time():

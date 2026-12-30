@@ -12,9 +12,12 @@ it (4.6 and newer). The app never blocks on the network: capture() returns None 
 frame came in time, and main.py's blind timeout closes the valve if that goes on.
 """
 
+import json
 import threading
 import time
 from collections import deque
+from urllib.parse import urlsplit
+from urllib.request import urlopen
 
 import cv2
 import numpy as np
@@ -34,10 +37,33 @@ def open_capture(url: str, open_timeout_s: float, read_timeout_s: float):
     return cap
 
 
+def configure_esp32cam(url, settings):
+    """Restore settings after a power cycle. Repeating even the same xclk can crash the camera."""
+    if not settings:
+        return
+    try:
+        stream = urlsplit(url)
+        if stream.scheme != "http" or stream.port != 81 or stream.path != "/stream" or not stream.hostname:
+            return
+        base = f"http://{stream.hostname}"
+        with urlopen(f"{base}/status", timeout=3) as response:
+            status = json.load(response)
+        for name in ("xclk", "framesize", "hmirror"):
+            if name not in settings or name not in status or status[name] == settings[name]:
+                continue
+            value = settings[name]
+            path = f"/xclk?xclk={value}" if name == "xclk" else f"/control?var={name}&val={value}"
+            with urlopen(base + path, timeout=3):
+                pass
+    except Exception:  # noqa: BLE001 - a failed settings request must never prevent opening the stream
+        pass
+
+
 class StreamCamera:
     def __init__(self, url, width=None, *, open_timeout_s=5.0, read_timeout_s=5.0, max_backoff_s=4.0,
-                 wait_s=0.2, opener=None, clock=time.monotonic):
+                 wait_s=0.2, opener=None, clock=time.monotonic, esp32cam=None):
         self.url = url
+        self.esp32cam = esp32cam
         self.width = width  # shrink frames to this width (same pixel scale as the settings)
         self.open_timeout_s, self.read_timeout_s = open_timeout_s, read_timeout_s
         self.max_backoff_s = max_backoff_s
@@ -123,6 +149,7 @@ class StreamCamera:
         backoff = first
         stable_s = 5.0  # a connection counts as recovered after this long without a failure
         while not self._stop.is_set():
+            configure_esp32cam(self.url, self.esp32cam)
             try:
                 cap = self._open(self.url)
             except Exception as err:  # noqa: BLE001 - any driver error means: try again later

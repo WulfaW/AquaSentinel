@@ -23,7 +23,7 @@ Kendi kodumuzu yazmıyoruz; Espressif'in hazır örneğini kullanıyoruz:
 ## 2 · Görüntüyü ayarlayın
 
 Örnek sayfanın sol panelinde:
-- **Çözünürlük:** önce 1280×720 (HD) veya daha düşüğü (SVGA 800×600) deneyin. FPS çözünürlük, JPEG kalitesi ve Wi-Fi'ye bağlı; ölçmeden değer vermeyin.
+- **Çözünürlük:** uygulama varsayılan olarak VGA (640×480) kullanır. FPS çözünürlük, JPEG kalitesi ve Wi-Fi'ye bağlı; ölçmeden değer vermeyin.
 - **Otomatik pozlama (AEC) ve otomatik kazanç (AGC) kapalı**, pozlama ve kazancı elle sabitleyin. Otomatik pozlama hayvan sayımını oynatır.
 - **Otomatik beyaz dengesi kapalı.**
 - Odak: lensi elle çevirerek 8–12 cm'de netleyin. Lens yapışkanlıysa yavaşça açın. Netleme için hücrenin üstüne bir cetvel veya baskılı desen koyun.
@@ -39,6 +39,12 @@ Kartın `config.json` dosyasında (Doruk uzaktan değiştirir, ya da ortam deği
 ```
 
 ya da `AQUASENTINEL_CAMERA=http://<IP>:81/stream`. `vision/live_webcam.py` ile aynı adresi önce laptopta deneyip görüntüyü ve FPS'yi kontrol edin. Kamera 8–12 cm yükseklikte olduğundan `mm_per_px` yeniden kalibre edilir (`vision/calibrate.py`, [#53](https://github.com/WulfaW/AquaSentinel/issues/53)).
+
+### Güç kesilince ayarların geri yüklenmesi
+
+ESP32-CAM güç kesilince ayarlarını unutur. Uygulama her bağlantıda `http://<IP>/status` adresini okur ve yalnızca farklı değerleri gönderir. Aynı saat hızını tekrar göndermek kamerayı kilitleyebilir. Ayarlar okunamazsa uygulama yine de yayını açmayı dener.
+
+`config.json` dosyasında `esp32cam` yoksa uygulama `{"xclk": 10, "framesize": 10, "hmirror": 1}` kullanır. 10 MHz ısınmayı azaltır, `framesize: 10` ESP32 çekirdeği 4.0.0'da VGA'yı seçer, `hmirror: 1` aynalanmış görüntüyü düzeltir. Yalnızca değiştirmek istediğiniz alanları yazın. Otomatik ayarı kapatmak için `"esp32cam": null` yazın.
 
 ## 4 · Başarı kriterleri
 

@@ -48,6 +48,7 @@ DEFAULTS = {
     # null = the first USB camera. A stream URL (http/https/rtsp, e.g. a phone's IP-camera app
     # "http://192.168.x.x:8080/video") is passed to App Lab's Camera. AQUASENTINEL_CAMERA overrides it.
     "camera_source": None,
+    "esp32cam": {"xclk": 10, "framesize": 10, "hmirror": 1},
     "mm_per_px": None,  # measure with vision/calibrate.py at this resolution
     "window_s": 10.0,
     "learn_windows": 30,
@@ -160,7 +161,7 @@ class Monitor:
         source = os.environ.get("AQUASENTINEL_CAMERA") or config["camera_source"]
         if source and source.startswith(("http://", "https://")):
             # App Lab's IPCamera HEAD-checks the URL first and DroidCam-style apps answer that with 404.
-            self.camera = StreamCamera(source, width)
+            self.camera = StreamCamera(source, width, esp32cam=config["esp32cam"])
         else:
             self.camera = Camera(resolution=(width, height), fps=config["fps"], **({"source": source} if source else {}))
         self.camera.start()

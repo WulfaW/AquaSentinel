@@ -234,10 +234,20 @@ def test_camera_source_comes_from_the_environment_or_the_settings(tmp_path, monk
     assert FakeCamera.source is None  # default: App Lab picks the USB camera
 
     # An http(s) URL goes to the plain OpenCV stream camera: App Lab's IPCamera HEAD-checks it first.
-    monkeypatch.setattr(streamcam, "StreamCamera", lambda url, width: FakeCamera(SIZE, FPS, source="stream:" + url))
+    settings = []
+
+    def stream_camera(url, width, esp32cam):
+        settings.append(esp32cam)
+        return FakeCamera(SIZE, FPS, source="stream:" + url)
+
+    monkeypatch.setattr(streamcam, "StreamCamera", stream_camera)
     config = {"camera_source": "http://192.168.0.50:8080/video"}
     run_main(tmp_path, monkeypatch, FakeMcu(), FakeSupabase(), FakeTelegram(), extra=config)
     assert FakeCamera.source == "stream:http://192.168.0.50:8080/video"
+    assert settings == [{"xclk": 10, "framesize": 10, "hmirror": 1}]  # older config.json
+    for wanted in ({"framesize": 8}, None):
+        run_main(tmp_path, monkeypatch, FakeMcu(), FakeSupabase(), FakeTelegram(), extra={**config, "esp32cam": wanted})
+        assert settings[-1] == wanted
 
     monkeypatch.setenv("AQUASENTINEL_CAMERA", "rtsp://phone/stream")  # the environment wins, other schemes use App Lab's Camera
     run_main(tmp_path, monkeypatch, FakeMcu(), FakeSupabase(), FakeTelegram(), extra=config)
