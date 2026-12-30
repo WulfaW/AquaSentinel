@@ -93,6 +93,8 @@ M3 × 6 vida alınmadı. Kuru provada somunlar, kelepçe ve dört M3 × 8 vida u
 | Mikroskop lamı, 75×25 mm | Okul laboratuvarı | Montajdan önce ölçün |
 | Akvaryum silikonu (%100, mantar önleyicisiz) | Akvaryumcu / hırdavat | |
 | ~200 µm ağ | İnce naylon tül / süzgeç bezi | Göz açıklığı tahmini; yavruların geçip geçmediğine bakın |
+| Düz hortum ek parçası, 3 mm tırtıklı, 2 adet | Akvaryumcu | Pompanın uçlarında zaten varsa almayın |
+| Arka ışık | Evdeki tabletin beyaz ekranı ya da A5 LED çizim paneli | Denenmedi; parlaklık sabit kalmalı |
 
 Yeni *Daphnia magna* aranıyor. Önceki kültür tamamen öldü.
 

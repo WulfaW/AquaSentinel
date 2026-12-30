@@ -56,6 +56,8 @@ The single LR7843 is for the pump (D6). No solenoid valve, DS18B20, 4.7 kΩ resi
 | Aquarium silicone | No fungicide, fully cured before use | Seal the windows |
 | Mesh | ~200 µm opening | Keep Daphnia in the cell |
 | Silicone tubing | 3 m, 3 mm ID × 5 mm OD | Fluid lines |
+| Straight barbed connectors | 2, 3 mm (skip if the pump tube ends already have them) | Join the pump tube to the hose |
+| Backlight | White tablet screen from home, or an A5 USB LED tracing pad on its own charger | Even bright-field light (not tested) |
 
 ## Other supplies
 
